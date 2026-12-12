@@ -113,41 +113,82 @@ export default async function(req, res) {
           return { status: verifiedAuthz.status, body: { error: verifiedAuthz.error } };
         }
 
-        const { rows } = await tx.query(
-          `INSERT INTO truck_settings (
-             truck_id, location, lat, lng, location_source, location_accuracy,
-             is_open, opens_at, closes_at, observed_at, expires_at, updated_at
-           )
-           VALUES ($1, $2, $3, $4, 'owner_reported', $5, $6, $7, $8, $9, $10, now())
-           ON CONFLICT (truck_id) DO UPDATE
-             SET location = EXCLUDED.location,
-                 lat = EXCLUDED.lat,
-                 lng = EXCLUDED.lng,
-                 location_source = 'owner_reported',
-                 location_accuracy = EXCLUDED.location_accuracy,
-                 is_open = COALESCE($11, truck_settings.is_open),
-                 opens_at = CASE WHEN $12::boolean THEN NULL ELSE COALESCE(EXCLUDED.opens_at, truck_settings.opens_at) END,
-                 closes_at = CASE WHEN $13::boolean THEN NULL ELSE COALESCE(EXCLUDED.closes_at, truck_settings.closes_at) END,
-                 observed_at = EXCLUDED.observed_at,
-                 expires_at = EXCLUDED.expires_at,
-                 updated_at = now()
-           RETURNING *`,
-          [
-            authz.vendorId,
-            location,
-            coords.lat,
-            coords.lng,
-            locationAccuracy,
-            hasOpenFlag ? b.is_open : true,
-            rawOpens,
-            rawCloses,
-            observedAtIso,
-            expiry.expiresAtIso,
-            hasOpenFlag ? b.is_open : null,
-            b.opens_at === "" || b.opens_at === null,
-            b.closes_at === "" || b.closes_at === null
-          ]
-        );
+        let rows;
+        try {
+          ({ rows } = await tx.query(
+            `INSERT INTO truck_settings (
+               truck_id, location, lat, lng, location_source, location_accuracy,
+               is_open, service_status, opens_at, closes_at, observed_at, expires_at, updated_at
+             )
+             VALUES ($1, $2, $3, $4, 'owner_reported', $5, $6, NULL, $7, $8, $9, $10, now())
+             ON CONFLICT (truck_id) DO UPDATE
+               SET location = EXCLUDED.location,
+                   lat = EXCLUDED.lat,
+                   lng = EXCLUDED.lng,
+                   location_source = 'owner_reported',
+                   location_accuracy = EXCLUDED.location_accuracy,
+                   is_open = COALESCE($11, truck_settings.is_open),
+                   service_status = NULL,
+                   opens_at = CASE WHEN $12::boolean THEN NULL ELSE COALESCE(EXCLUDED.opens_at, truck_settings.opens_at) END,
+                   closes_at = CASE WHEN $13::boolean THEN NULL ELSE COALESCE(EXCLUDED.closes_at, truck_settings.closes_at) END,
+                   observed_at = EXCLUDED.observed_at,
+                   expires_at = EXCLUDED.expires_at,
+                   updated_at = now()
+             RETURNING *`,
+            [
+              authz.vendorId,
+              location,
+              coords.lat,
+              coords.lng,
+              locationAccuracy,
+              hasOpenFlag ? b.is_open : true,
+              rawOpens,
+              rawCloses,
+              observedAtIso,
+              expiry.expiresAtIso,
+              hasOpenFlag ? b.is_open : null,
+              b.opens_at === "" || b.opens_at === null,
+              b.closes_at === "" || b.closes_at === null
+            ]
+          ));
+        } catch (colErr) {
+          if (colErr?.code !== "42703") throw colErr;
+          ({ rows } = await tx.query(
+            `INSERT INTO truck_settings (
+               truck_id, location, lat, lng, location_source, location_accuracy,
+               is_open, opens_at, closes_at, observed_at, expires_at, updated_at
+             )
+             VALUES ($1, $2, $3, $4, 'owner_reported', $5, $6, $7, $8, $9, $10, now())
+             ON CONFLICT (truck_id) DO UPDATE
+               SET location = EXCLUDED.location,
+                   lat = EXCLUDED.lat,
+                   lng = EXCLUDED.lng,
+                   location_source = 'owner_reported',
+                   location_accuracy = EXCLUDED.location_accuracy,
+                   is_open = COALESCE($11, truck_settings.is_open),
+                   opens_at = CASE WHEN $12::boolean THEN NULL ELSE COALESCE(EXCLUDED.opens_at, truck_settings.opens_at) END,
+                   closes_at = CASE WHEN $13::boolean THEN NULL ELSE COALESCE(EXCLUDED.closes_at, truck_settings.closes_at) END,
+                   observed_at = EXCLUDED.observed_at,
+                   expires_at = EXCLUDED.expires_at,
+                   updated_at = now()
+             RETURNING *`,
+            [
+              authz.vendorId,
+              location,
+              coords.lat,
+              coords.lng,
+              locationAccuracy,
+              hasOpenFlag ? b.is_open : true,
+              rawOpens,
+              rawCloses,
+              observedAtIso,
+              expiry.expiresAtIso,
+              hasOpenFlag ? b.is_open : null,
+              b.opens_at === "" || b.opens_at === null,
+              b.closes_at === "" || b.closes_at === null
+            ]
+          ));
+        }
 
         await recordAuditLog(tx, {
           actorId: ctx.user.id,

@@ -496,18 +496,23 @@
       var selEl = document.getElementById('ownerTruckSelect');
       var modeBanner = document.getElementById('ownerModeBanner');
 
+      if (typeof setActiveOwnerTruckId === 'function') {
+        setActiveOwnerTruckId(v.id || vendorId);
+      }
+
       if (titleEl) titleEl.textContent = v.display_name || vendorId;
       if (subEl) subEl.textContent = v.summary || 'Read-only administrator vendor preview.';
       if (pillEl) pillEl.textContent = v.accepting_bookings ? '● Accepting bookings (Preview)' : '○ Bookings paused (Preview)';
       if (selEl) {
-        selEl.innerHTML = '<option value="' + rxEsc(v.id) + '">' + rxEsc(v.display_name || v.id) + ' (Read-Only Preview)</option>';
+        selEl.innerHTML = '<option value="' + rxEsc(v.id || vendorId) + '">' + rxEsc(v.display_name || v.id || vendorId) + ' (Read-Only Preview)</option>';
+        selEl.value = v.id || vendorId;
         selEl.disabled = true;
       }
       if (modeBanner) {
         modeBanner.hidden = false;
         modeBanner.innerHTML =
           '<span><b>Admin preview (read-only)</b> — Viewing <strong>' +
-          rxEsc(v.display_name || v.id) +
+          rxEsc(v.display_name || v.id || vendorId) +
           '</strong> (' +
           Number((data.customer_impact && data.customer_impact.open_bookings) || 0) +
           ' open bookings · ' +
@@ -520,10 +525,15 @@
       if (totalEl) totalEl.textContent = String((data.customer_impact && data.customer_impact.open_bookings) || 0);
       if (pendingEl) pendingEl.textContent = String((data.customer_impact && data.customer_impact.open_bookings) || 0);
 
-      // Disable all mutating controls on #ownerScreen during read-only preview
+      syncOwnerSupportCardContext();
+      if (window.bitesharkVendorOps && typeof window.bitesharkVendorOps.loadForVendor === 'function') {
+        await window.bitesharkVendorOps.loadForVendor(v.id || vendorId, { previewReadOnly: true });
+      }
+
+      // Disable all mutating controls on #ownerScreen during read-only preview (preserving read-only tab/preview navigation)
       document
         .querySelectorAll(
-          '#ownerScreen button.primary, #ownerScreen button.secondary, #ownerScreen #ownerEditProfileBtn, #ownerScreen #pagerCreateButton, #ownerScreen input:not([readonly]), #ownerScreen select:not(#ownerTruckSelect), #ownerRequests button'
+          '#ownerScreen button.primary:not([data-rx-allow-readonly="1"]), #ownerScreen button.secondary:not([data-rx-allow-readonly="1"]), #ownerScreen #ownerEditProfileBtn, #ownerScreen #pagerCreateButton, #ownerScreen input:not([readonly]), #ownerScreen select:not(#ownerTruckSelect), #ownerRequests button:not([data-rx-allow-readonly="1"])'
         )
         .forEach(function (b) {
           b.disabled = true;
@@ -581,7 +591,7 @@
       var supportBtn = document.createElement('button');
       supportBtn.type = 'button';
       supportBtn.id = 'rxSupportIssuesBtn';
-      supportBtn.innerHTML = '<span>🛟 Help &amp; feedback</span><span id="rxSupportUnreadBadge" class="rx-unread-badge" hidden>0</span>';
+      supportBtn.innerHTML = '<span>💬 Help &amp; feedback</span><span id="rxSupportUnreadBadge" class="rx-unread-badge" hidden>0</span>';
       supportBtn.onclick = function () {
         document.getElementById('profileMenu').open = false;
         openSupportIssuesModal();
@@ -703,6 +713,27 @@
       }
     });
 
+    // Inject 1-tap Topbar Vendor Hub shortcut for authorized vendor operators
+    var headerActions = document.querySelector('.topbar .header-actions');
+    var profileMenuEl = document.getElementById('profileMenu');
+    if (headerActions && profileMenuEl && !document.getElementById('rxTopbarVendorBtn')) {
+      var topVendorBtn = document.createElement('button');
+      topVendorBtn.type = 'button';
+      topVendorBtn.id = 'rxTopbarVendorBtn';
+      topVendorBtn.className = 'topbar-vendor-btn';
+      topVendorBtn.setAttribute('data-vendor-hub', '1');
+      topVendorBtn.setAttribute('aria-label', 'Open Vendor Operations Hub');
+      topVendorBtn.hidden = true;
+      topVendorBtn.innerHTML = '<span aria-hidden="true">🚚</span><span class="topbar-vendor-label">Vendor Hub</span>';
+      topVendorBtn.onclick = function () {
+        if (typeof showScreen === 'function') showScreen('owner');
+        if (window.bitesharkVendorOps && typeof window.bitesharkVendorOps.switchTab === 'function') {
+          window.bitesharkVendorOps.switchTab('today');
+        }
+      };
+      headerActions.insertBefore(topVendorBtn, profileMenuEl);
+    }
+
     // Inject Owner Hero Support button, Support Card, Team Card & Restriction Notice on #ownerScreen
     var ownerScreen = document.getElementById('ownerScreen');
     var ownerHeroControls = ownerScreen ? ownerScreen.querySelector('.owner-hero-controls') : null;
@@ -711,7 +742,10 @@
       ownerSupBtn.type = 'button';
       ownerSupBtn.id = 'ownerSupportBtn';
       ownerSupBtn.className = 'owner-support-btn';
-      ownerSupBtn.innerHTML = '<span>🛟 Help &amp; feedback</span><span id="ownerSupportUnreadBadge" class="rx-unread-badge" hidden>0</span>';
+      ownerSupBtn.setAttribute('data-rx-allow-readonly', '1');
+      ownerSupBtn.innerHTML =
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' +
+        '<span>Help &amp; feedback</span><span id="ownerSupportUnreadBadge" class="rx-unread-badge" hidden>0</span>';
       ownerSupBtn.onclick = function () {
         openSupportIssuesModal({
           inceptedFromVendorPage: true,
@@ -731,14 +765,22 @@
       });
     }
 
-    var ownerGrid = ownerScreen ? ownerScreen.querySelector('.owner-grid') : null;
+    var bizGrid = document.getElementById('vopsBusinessGrid');
+    var ownerGrid = bizGrid || (ownerScreen ? ownerScreen.querySelector('.owner-grid') : null);
     if (ownerScreen && !document.getElementById('ownerRestrictionNotice')) {
       var rNotice = document.createElement('div');
       rNotice.id = 'ownerRestrictionNotice';
       rNotice.className = 'owner-restriction-alert';
       rNotice.hidden = true;
+      var tabsBar = document.getElementById('vendorOpsTabs');
       var statsBar = ownerScreen.querySelector('.owner-stats');
-      if (statsBar) ownerScreen.insertBefore(rNotice, statsBar);
+      if (tabsBar && tabsBar.parentNode) {
+        tabsBar.parentNode.insertBefore(rNotice, tabsBar);
+      } else if (statsBar && statsBar.parentNode) {
+        statsBar.parentNode.insertBefore(rNotice, statsBar);
+      } else {
+        ownerScreen.appendChild(rNotice);
+      }
     }
     if (ownerGrid && !document.getElementById('ownerSupportCard')) {
       var supCard = document.createElement('article');
@@ -1180,6 +1222,8 @@
     }
     if (adminLink) adminLink.hidden = true;
     if (vendorHubBtn) vendorHubBtn.hidden = true;
+    var topVendorOut = document.getElementById('rxTopbarVendorBtn');
+    if (topVendorOut) topVendorOut.hidden = true;
     if (expPrivacyBtn) expPrivacyBtn.hidden = true;
     if (vpBanner) vpBanner.hidden = true;
 
@@ -1524,6 +1568,10 @@
         if (vendorHubBtn) {
           vendorHubBtn.hidden = !(Array.isArray(ctx.memberships) && ctx.memberships.length > 0);
         }
+        var topVendorIn = document.getElementById('rxTopbarVendorBtn');
+        if (topVendorIn) {
+          topVendorIn.hidden = !(Array.isArray(ctx.memberships) && ctx.memberships.length > 0);
+        }
         var myProfileBtnEl = document.getElementById('rxMyProfileBtn');
         if (myProfileBtnEl) {
           myProfileBtnEl.hidden = Boolean(ctx.requires_age_assessment);
@@ -1548,6 +1596,8 @@
         if (roleBox) roleBox.hidden = true;
         if (adminLink) adminLink.hidden = true;
         if (vendorHubBtn) vendorHubBtn.hidden = true;
+        var topVendorAnon = document.getElementById('rxTopbarVendorBtn');
+        if (topVendorAnon) topVendorAnon.hidden = true;
         if (expPrivacyBtn) expPrivacyBtn.hidden = true;
         var myProfileGuestEl = document.getElementById('rxMyProfileBtn');
         if (myProfileGuestEl) myProfileGuestEl.hidden = true;
@@ -4332,7 +4382,15 @@
       var m = document.getElementById(rxIds[i]);
       if (m && !m.hidden) return true;
     }
-    var appIds = ['detailModal', 'bookingModal', 'ownerProfileModal', 'distanceModal', 'areaModal'];
+    var appIds = [
+      'detailModal',
+      'bookingModal',
+      'ownerProfileModal',
+      'distanceModal',
+      'areaModal',
+      'vendorCheckinModal',
+      'vendorHoursModal'
+    ];
     for (var j = 0; j < appIds.length; j++) {
       var am = document.getElementById(appIds[j]);
       if (am && am.classList && am.classList.contains('show')) return true;
@@ -4397,6 +4455,33 @@
       return;
     }
 
+    // 1B. Direct Vendor Operations Hub routes (`/vendor`, `/vendor/`, `#vendor`, `#owner`, `#vendor-*`)
+    var normPathForVendor = INITIAL_ARRIVAL_PATH || '/';
+    var isVendorPath = normPathForVendor === '/vendor' || normPathForVendor === '/vendor/';
+    var isVendorHash =
+      arrivalHashLower === '#vendor' ||
+      arrivalHashLower === '#owner' ||
+      arrivalHashLower === '#vendor-today' ||
+      arrivalHashLower === '#vendor-schedule' ||
+      arrivalHashLower === '#vendor-customers' ||
+      arrivalHashLower === '#vendor-business';
+    if (isVendorPath || isVendorHash) {
+      var requestedVid = String(qp.get('vendor_id') || '').trim();
+      var safeVid = /^[a-z0-9_-]{1,64}$/i.test(requestedVid) ? requestedVid : '';
+      if (safeVid && typeof setActiveOwnerTruckId === 'function') {
+        setActiveOwnerTruckId(safeVid);
+      }
+      if (typeof showScreen === 'function') showScreen('owner');
+      if (window.bitesharkVendorOps && typeof window.bitesharkVendorOps.switchTab === 'function') {
+        var vTab = qp.get('tab') || '';
+        if (arrivalHashLower === '#vendor-schedule') vTab = 'schedule';
+        else if (arrivalHashLower === '#vendor-customers') vTab = 'customers';
+        else if (arrivalHashLower === '#vendor-business') vTab = 'business';
+        if (vTab) window.bitesharkVendorOps.switchTab(vTab);
+      }
+      return;
+    }
+
     // 2. Validated vendor onboarding return (`?vendor_onboard=claim|new&claim_vendor=<slug>`)
     var vOnb = qp.get('vendor_onboard');
     var vIntroParam = qp.get('vendor_intro');
@@ -4445,8 +4530,20 @@
       return;
     }
 
-    // 5. Skip welcome for all signed-in users (server-verified session always wins over cookies!)
+    // 5. Skip welcome for all signed-in users — and if a returning authorized vendor saved `bs_start_pref=vendor`
+    //    on `/` with no other query/hash destination, take them straight to their Today operations dashboard!
     if (rxState.ctx && rxState.ctx.authenticated) {
+      var authArrivalPath = INITIAL_ARRIVAL_PATH || '/';
+      var hasMemberships = Array.isArray(rxState.ctx.memberships) && rxState.ctx.memberships.length > 0;
+      if (
+        hasMemberships &&
+        (authArrivalPath === '/' || authArrivalPath === '/index.html') &&
+        (!rawHash || rawHash === '#') &&
+        (!rawSearch || rawSearch === '?') &&
+        readStartPreferenceCookie() === 'vendor'
+      ) {
+        if (typeof showScreen === 'function') showScreen('owner');
+      }
       return;
     }
 
@@ -4502,7 +4599,26 @@
     forgetPreference: forgetSavedStartPreference
   };
 
-  window.addEventListener('hashchange', checkInviteRedemptionHash);
+  window.addEventListener('hashchange', function () {
+    checkInviteRedemptionHash();
+    var h = String(window.location.hash || '').trim().toLowerCase();
+    if (
+      h === '#owner' ||
+      h === '#vendor' ||
+      h === '#vendor-today' ||
+      h === '#vendor-schedule' ||
+      h === '#vendor-customers' ||
+      h === '#vendor-business'
+    ) {
+      if (typeof showScreen === 'function') showScreen('owner');
+      if (window.bitesharkVendorOps && typeof window.bitesharkVendorOps.switchTab === 'function') {
+        if (h === '#vendor-schedule') window.bitesharkVendorOps.switchTab('schedule');
+        else if (h === '#vendor-customers') window.bitesharkVendorOps.switchTab('customers');
+        else if (h === '#vendor-business') window.bitesharkVendorOps.switchTab('business');
+        else window.bitesharkVendorOps.switchTab('today');
+      }
+    }
+  });
 
   // Boot features, server-verified session context, and catalog in parallel so session
   // resolution is never delayed behind catalog fetches and never traps discovery on failure.

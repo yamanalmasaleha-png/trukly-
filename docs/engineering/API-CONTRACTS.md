@@ -1,7 +1,7 @@
 # Backend HTTP API Contracts
 
 This document summarizes BiteShark's HTTP route families, shared contracts, internal-only endpoints, and known client-server nuances.
-- For the AST-extracted inventory of **97** HTTP routes indexed on `working/biteshark-vps` (with method basis, auth/authz evidence, per-method feature gates, confirmed frontend callers, and 3-tier test references), see [ROUTE-INVENTORY.md](generated/ROUTE-INVENTORY.md).
+- For the AST-extracted inventory of **103** HTTP routes indexed on `working/biteshark-vps` (with method basis, auth/authz evidence, per-method feature gates, confirmed frontend callers, and 3-tier test references), see [ROUTE-INVENTORY.md](generated/ROUTE-INVENTORY.md).
 - For structured shared contracts (`CTR-*`), see [generated/CONTRACTS-CATALOG.md](generated/CONTRACTS-CATALOG.md) ([contracts/shared-contracts.json](contracts/shared-contracts.json)).
 - For exact JSON envelope, header, and global error-code contracts, see [contracts/shared-api-envelopes.md](contracts/shared-api-envelopes.md).
 
@@ -56,7 +56,11 @@ This document summarizes BiteShark's HTTP route families, shared contracts, inte
 - Admin telemetry: `GET /api/pager/telemetry` (`Admin: Top`).
 
 ### E. Vendor Operations, Onboarding, Invitations & Admin Portal
-- Vendor Operations: `GET|POST /api/owner/{profile,location,schedule,requests}`, `GET /api/owner/{stats,bookings}` *(both `/api/owner/requests` and `/api/owner/bookings` are called conditionally in `public/app.js#loadOwnerRequests`)*.
+- **Daily Vendor Operations Companion** (`server/vendor-operations-routes.js` + `lib/vendor-operations.js` + `server/app.js`, Family A `{ ok: true, ... }` envelopes, `private, no-store`; see [`CTR-VENDOR-DAILY-OPERATIONS`](generated/CONTRACTS-CATALOG.md) & [`docs/vendor-experience-redesign/00_INDEX.md`](../vendor-experience-redesign/00_INDEX.md)):
+  - Dynamic HTML & Robots: `GET|HEAD /vendor` (and `/vendor/`: `302 /login.html?next=%2Fvendor` if unauthenticated, `302 /login.html?assess=1&next=%2Fvendor` if age unassessed, `no-store` + `noindex`; `/robots.txt` includes `Disallow: /vendor`).
+  - Operations & Lifecycle (`Vendor Staff`, `Vendor Owner`, or `Admin: Top` Act-on-Behalf; `GET` also readable by `Admin: Mod` / `Top` preview): `GET /api/vendor/operations?vendor_id=<id>`, `POST /api/vendor/checkin`, `POST /api/vendor/service-status` (`start_service|resume|opening_later|update_hours|pause|sold_out|end_service`), `GET|POST /api/vendor/saved-locations`, `POST /api/vendor/saved-locations/delete` (`FORCE ROW LEVEL SECURITY` on `vendor_saved_locations`).
+  - Owner-Only Permanent Weekly Hours: `POST /api/vendor/weekly-hours` (`Vendor Owner` or `Admin: Top` AoB).
+- Legacy Domain Vendor Routes (`api/owner/*`, Family B bare JSON, retained for 30-route parity): `GET|POST /api/owner/{profile,location,schedule,requests}`, `GET /api/owner/{stats,bookings}` *(both `/api/owner/requests` and `/api/owner/bookings` are called conditionally in `public/app.js#loadOwnerRequests`; `POST /api/owner/schedule` accepts optional boolean `catering_unavailable` decoupling walk-up closures from private-event catering blocks)*.
 - Vendor Team & Onboarding: `GET|POST /api/onboarding/applications`, `GET|POST|DELETE /api/onboarding/evidence` (`<= 512 KiB` magic-byte-verified PDF/PNG/JPEG/WebP; `DELETE` allows applicant on editable drafts or `Admin: Top` with audited reason), `GET|DELETE /api/vendor/members`, `POST /api/vendor/staff-invitations`, `GET|POST /api/invitations/inspect`, `POST /api/invitations/accept`.
 - Admin Portal (`/api/admin/*` in `server/admin-routes.js`): `overview`, `email-readiness` (`Top`), `vendor-preview`, `applications` + `applications/decision`, `vendors` + `vendors/update`, `accounts` + `accounts/role` (`Top`) + `accounts/status` (`Top`), `invitations` + `invitations/create` + `invitations/decision` + `invitations/resend`, `moderation` + `moderation/decision`, `issues` + `issues/update` + `issues/diagnostics`, `readiness` + `readiness/note` + `readiness/update` (`Top`), `features` + `features/update` (`Top`), `diagnostics` + `diagnostics/{detail,triage,note,synthetic-test,cleanup,notify-tickets}`, `audit`, `test-customer` (`Admin: Top` and `Admin: Mod`, isolated customer sandbox `GET` status + `POST` `enter`/`seed`/`reset`/`exit`).
 

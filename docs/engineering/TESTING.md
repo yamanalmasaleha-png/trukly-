@@ -65,13 +65,14 @@ Require `DATABASE_URL` pointing to a disposable local PostgreSQL server with dat
 - `node tests/customer-exploration.integration.cjs` — `027`+`028` RLS & ownership, Pacific visits, trails, EXIF-stripped private photos & reconciliation (`CTR-CUSTOMER-EXPLORATION`, `CTR-PRIVATE-PHOTO-STORAGE`).
 - `node tests/customer-profile-sharing.integration.cjs` (`npm run test:profile`) — `029` RLS & ownership across 8 tables, canonical exploration/favorites/notification reuse, Greatest Hits ordering/limits/concurrency, 18+ sharing eligibility without DOB persistence, hashed `/s/<token>` links, preview parity, EXIF-stripped `sha_*` derivatives, abuse reporting, and scoped `Mod`/`Top` suppression.
 - `node tests/admin-test-customer.integration.cjs` (`npm run test:admin-test-customer`) — Platform-Admin (`Admin: Top` + `Admin: Mod`) Testing Customer Sandbox (`usr_sa_top_admin_test_customer`), RBAC denials (`401`/`403` for anon, customer, and Vendor Owner), `NODE_ENV=production` compatibility across all Admin consoles, `/admin` portal isolation during active overlay session, sample seeding/resetting, primary-session revocation invalidation, and clean overlay exit without revoking the underlying Admin session.
+- `node tests/vendor-experience.integration.cjs` — `/vendor` auth redirects & robots headers, 6-role RBAC + cross-vendor isolation + `Mod` read-only preview + `Top` Act-on-Behalf, PostgreSQL `FORCE ROW LEVEL SECURITY` on `vendor_saved_locations`, atomic check-in & live customer discovery parity, daily lifecycle transitions (`serving`, `opening_later`, `paused`, `sold_out`, `ended`) & walk-up vs catering decoupling, and owner-only regular weekly hours (`CTR-VENDOR-DAILY-OPERATIONS`).
 
 ---
 
 ## 5. Headless Chrome Browser E2E Suites (`tests/*browser.e2e.cjs`)
 
 Require disposable PostgreSQL + Chrome/Chromium (`CHROME_BIN` or system browser):
-- `discovery-browser.e2e.cjs`, `discovery-cards-ux-browser.e2e.cjs`, `pager-notifications-browser.e2e.cjs`, `admin-portal-browser.e2e.cjs`, `legal-readiness-browser.e2e.cjs`, `feature-controls-browser.e2e.cjs`, `map-resilience-browser.e2e.cjs`, `invitation-workflow-browser.e2e.cjs`, `reliability-accessibility-browser.e2e.cjs`, `support-feedback-browser.e2e.cjs`, `welcome-experience-browser.e2e.cjs`, `urgent-pilot-security-browser.e2e.cjs`, `customer-exploration-browser.e2e.cjs`, `customer-profile-browser.e2e.cjs` (`npm run test:e2e:profile`).
+- `discovery-browser.e2e.cjs`, `discovery-cards-ux-browser.e2e.cjs`, `pager-notifications-browser.e2e.cjs`, `admin-portal-browser.e2e.cjs`, `legal-readiness-browser.e2e.cjs`, `feature-controls-browser.e2e.cjs`, `map-resilience-browser.e2e.cjs`, `invitation-workflow-browser.e2e.cjs`, `reliability-accessibility-browser.e2e.cjs`, `support-feedback-browser.e2e.cjs`, `welcome-experience-browser.e2e.cjs`, `urgent-pilot-security-browser.e2e.cjs`, `customer-exploration-browser.e2e.cjs`, `customer-profile-browser.e2e.cjs` (`npm run test:e2e:profile`), `style-guide-admin-browser.e2e.cjs`, `vendor-experience-browser.e2e.cjs`.
 
 ---
 

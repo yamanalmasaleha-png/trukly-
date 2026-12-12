@@ -26,12 +26,6 @@
       "reference": "docs/engineering/contracts/canonical-components.json"
     },
     {
-      "accepted_reason": "Pre-existing runtime defect in api/favorites/toggle.js:L10 calling isWritePaused('favorites') (not in VALID_WRITE_PAUSE_SCOPES); documented in KNOWN-DRIFT.md for dedicated runtime fix PR.",
-      "category": "INVALID_WRITE_PAUSE_SCOPE",
-      "finding_id": "DRIFT:INVALID_WRITE_PAUSE_SCOPE:api/favorites/toggle.js#favorites",
-      "reference": "docs/engineering/KNOWN-DRIFT.md#invalid-write-pause-scope-favorites"
-    },
-    {
       "accepted_reason": "Retained in server/routes.js to preserve REGISTERED_DOMAIN_ROUTE_COUNT === 30 runtime healthz invariant.",
       "category": "SUSPECTED_ORPHAN_ROUTE",
       "finding_id": "DRIFT:SUSPECTED_ORPHAN_ROUTE:/api/catalog/cities",

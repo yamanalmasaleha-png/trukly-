@@ -1,25 +1,25 @@
 {
   "coverage_counts": {
-    "browser_globals_and_assignments": 671,
-    "classes": 23,
+    "browser_globals_and_assignments": 675,
+    "classes": 25,
     "configuration_keys_observed": 66,
-    "confirmed_call_edges": 8452,
-    "css_files_scanned": 21,
+    "confirmed_call_edges": 8924,
+    "css_files_scanned": 22,
     "drift_findings_active": 10,
     "drift_findings_suppressed": 2,
     "feature_controls": 28,
-    "functions_and_methods": 3351,
-    "html_element_ids": 558,
+    "functions_and_methods": 3538,
+    "html_element_ids": 667,
     "html_files_scanned": 12,
-    "http_routes": 124,
-    "inferred_call_edges": 64,
-    "js_files_scanned": 148,
+    "http_routes": 130,
+    "inferred_call_edges": 65,
+    "js_files_scanned": 153,
     "js_parse_failures": 0,
-    "shared_contracts": 13,
-    "significant_constants": 747,
-    "sql_migrations": 30,
-    "sql_rls_policies": 71,
-    "sql_tables": 59,
+    "shared_contracts": 14,
+    "significant_constants": 775,
+    "sql_migrations": 31,
+    "sql_rls_policies": 72,
+    "sql_tables": 60,
     "storage_keys_observed": 19
   },
   "database_tables": [
@@ -394,8 +394,8 @@
       "table_name": "notification_settings"
     },
     {
-      "column_count": 6,
-      "constraint_count": 2,
+      "column_count": 7,
+      "constraint_count": 3,
       "created_in_migration": "005_create_owner_profiles.sql",
       "index_count": 0,
       "policy_count": 0,
@@ -404,7 +404,7 @@
       "table_name": "owner_profiles"
     },
     {
-      "column_count": 8,
+      "column_count": 9,
       "constraint_count": 3,
       "created_in_migration": "006_create_owner_schedule.sql",
       "index_count": 0,
@@ -544,8 +544,8 @@
       "table_name": "support_issues"
     },
     {
-      "column_count": 12,
-      "constraint_count": 7,
+      "column_count": 14,
+      "constraint_count": 9,
       "created_in_migration": "002_create_truck_settings.sql",
       "index_count": 0,
       "policy_count": 0,
@@ -584,6 +584,16 @@
       "table_name": "vendor_memberships"
     },
     {
+      "column_count": 15,
+      "constraint_count": 11,
+      "created_in_migration": "031_vendor_operations_and_saved_locations.sql",
+      "index_count": 2,
+      "policy_count": 1,
+      "rls_enabled": true,
+      "rls_forced": true,
+      "table_name": "vendor_saved_locations"
+    },
+    {
       "column_count": 9,
       "constraint_count": 5,
       "created_in_migration": "018_admin_portal_onboarding_moderation_issues.sql",
@@ -614,7 +624,7 @@
       "table_name": "worker_runtime_heartbeats"
     }
   ],
-  "deterministic_digest_sha256": "b0177106fca18d362982a6c2d27f7dc47b959f103824795417295fd3e5526b8e",
+  "deterministic_digest_sha256": "cbd84b4510d9534d9bc3c82852a6df28269b74d9afe62965c36d83f6dc33f9d1",
   "drift_summary": {
     "active_count": 10,
     "active_finding_ids": [
@@ -894,7 +904,7 @@
     "name": "biteshark-code-registry",
     "version": "2.0.0"
   },
-  "included_files_manifest_sha256": "d8ca3447d03543731cb39b630c4461d2faa324f42a4ccc4ddd5dbc5ce4c29e71",
+  "included_files_manifest_sha256": "3d0b243f466c070789d937ce962b02abd0507ad9dc7c939ec8554ab03ed247e2",
   "modules": [
     {
       "exported_symbols": [
@@ -1554,7 +1564,7 @@
       "file": "lib/discovery.js",
       "globals_assigned": [],
       "source_type": "module",
-      "symbol_count": 27
+      "symbol_count": 28
     },
     {
       "exported_symbols": [
@@ -1831,6 +1841,31 @@
       "globals_assigned": [],
       "source_type": "module",
       "symbol_count": 14
+    },
+    {
+      "exported_symbols": [
+        "WEEKDAY_ORDER",
+        "MIN_SHIFT_EXPIRY_MINUTES",
+        "MAX_SHIFT_EXPIRY_MINUTES",
+        "DEFAULT_SHIFT_EXPIRY_MINUTES",
+        "MAX_SAVED_LOCATIONS_PER_VENDOR",
+        "VendorOpsError",
+        "resolveCheckinExpiration",
+        "normalizeRegularWeeklyHoursMap",
+        "authorizeVendorOperationsRead",
+        "buildOperationsSnapshotInTx",
+        "loadVendorOperationsSnapshot",
+        "publishVendorCheckin",
+        "transitionVendorServiceStatus",
+        "listVendorSavedLocations",
+        "upsertVendorSavedLocation",
+        "deleteVendorSavedLocation",
+        "saveVendorRegularWeeklyHours"
+      ],
+      "file": "lib/vendor-operations.js",
+      "globals_assigned": [],
+      "source_type": "module",
+      "symbol_count": 28
     },
     {
       "exported_symbols": [
@@ -2182,6 +2217,9 @@
         "ownerProfile",
         "ownerSchedule",
         "previewOwnerRows",
+        "setActiveOwnerTruckId",
+        "ownerTruckId",
+        "getActiveOwnerTruckId",
         "getActiveVendorRole",
         "futureDateISO",
         "todayPacificISO",
@@ -2235,7 +2273,7 @@
         "trucklyReady"
       ],
       "source_type": "script",
-      "symbol_count": 179
+      "symbol_count": 181
     },
     {
       "exported_symbols": [],
@@ -2602,7 +2640,7 @@
         "bitesharkWelcome"
       ],
       "source_type": "script",
-      "symbol_count": 189
+      "symbol_count": 191
     },
     {
       "exported_symbols": [],
@@ -2696,6 +2734,15 @@
       "globals_assigned": [],
       "source_type": "module",
       "symbol_count": 3
+    },
+    {
+      "exported_symbols": [],
+      "file": "public/vendor-ops.js",
+      "globals_assigned": [
+        "bitesharkVendorOps"
+      ],
+      "source_type": "script",
+      "symbol_count": 101
     },
     {
       "exported_symbols": [],
@@ -2802,7 +2849,7 @@
       "file": "server/app.js",
       "globals_assigned": [],
       "source_type": "module",
-      "symbol_count": 38
+      "symbol_count": 40
     },
     {
       "exported_symbols": [
@@ -2844,6 +2891,16 @@
         "matchDomainApiRoute"
       ],
       "file": "server/routes.js",
+      "globals_assigned": [],
+      "source_type": "module",
+      "symbol_count": 2
+    },
+    {
+      "exported_symbols": [
+        "VENDOR_OPERATIONS_PATHS",
+        "handleVendorOperationsRoute"
+      ],
+      "file": "server/vendor-operations-routes.js",
       "globals_assigned": [],
       "source_type": "module",
       "symbol_count": 2
@@ -3124,6 +3181,20 @@
       "globals_assigned": [],
       "source_type": "script",
       "symbol_count": 64
+    },
+    {
+      "exported_symbols": [],
+      "file": "tests/vendor-experience-browser.e2e.cjs",
+      "globals_assigned": [],
+      "source_type": "script",
+      "symbol_count": 34
+    },
+    {
+      "exported_symbols": [],
+      "file": "tests/vendor-experience.integration.cjs",
+      "globals_assigned": [],
+      "source_type": "script",
+      "symbol_count": 15
     },
     {
       "exported_symbols": [],
@@ -4242,7 +4313,7 @@
       "auth_requirement": "internal_mailbox_secret",
       "authorization_confidence": "confirmed_static",
       "authorization_summary": "staging_loopback_operator_secret_only",
-      "candidate_test_mention_count": 10,
+      "candidate_test_mention_count": 11,
       "confirmed_caller_count": 0,
       "contract_ids": [
         "CTR-AUTH-SESSION-OTP"
@@ -4256,13 +4327,13 @@
         "POST"
       ],
       "path": "/api/auth/staging-mailbox",
-      "static_http_test_count": 20
+      "static_http_test_count": 22
     },
     {
       "auth_requirement": "public",
       "authorization_confidence": "confirmed_static",
       "authorization_summary": "csrf_client_header_and_rate_limit",
-      "candidate_test_mention_count": 14,
+      "candidate_test_mention_count": 15,
       "confirmed_caller_count": 1,
       "contract_ids": [
         "CTR-AUTH-SESSION-OTP"
@@ -4276,13 +4347,13 @@
         "POST"
       ],
       "path": "/api/auth/start",
-      "static_http_test_count": 20
+      "static_http_test_count": 21
     },
     {
       "auth_requirement": "public",
       "authorization_confidence": "confirmed_static",
       "authorization_summary": "otp_verification_and_rate_limit",
-      "candidate_test_mention_count": 13,
+      "candidate_test_mention_count": 14,
       "confirmed_caller_count": 1,
       "contract_ids": [
         "CTR-AUTH-SESSION-OTP"
@@ -4296,13 +4367,13 @@
         "POST"
       ],
       "path": "/api/auth/verify",
-      "static_http_test_count": 19
+      "static_http_test_count": 20
     },
     {
       "auth_requirement": "authenticated_14_plus",
       "authorization_confidence": "confirmed_static",
       "authorization_summary": "authenticated_self_owner",
-      "candidate_test_mention_count": 6,
+      "candidate_test_mention_count": 7,
       "confirmed_caller_count": 1,
       "contract_ids": [],
       "contract_test_count": 0,
@@ -4314,7 +4385,7 @@
         "POST"
       ],
       "path": "/api/bookings/create",
-      "static_http_test_count": 4
+      "static_http_test_count": 5
     },
     {
       "auth_requirement": "authenticated_14_plus",
@@ -5338,7 +5409,7 @@
       "authorization_confidence": "confirmed_static",
       "authorization_summary": "vendor_owner_or_top_admin",
       "candidate_test_mention_count": 5,
-      "confirmed_caller_count": 2,
+      "confirmed_caller_count": 3,
       "contract_ids": [],
       "contract_test_count": 0,
       "dispatcher": "server/routes.js",
@@ -5375,7 +5446,7 @@
       "auth_requirement": "authenticated_14_plus",
       "authorization_confidence": "confirmed_static",
       "authorization_summary": "vendor_staff_or_owner_or_admin",
-      "candidate_test_mention_count": 4,
+      "candidate_test_mention_count": 5,
       "confirmed_caller_count": 2,
       "contract_ids": [],
       "contract_test_count": 0,
@@ -5388,7 +5459,7 @@
         "POST"
       ],
       "path": "/api/owner/schedule",
-      "static_http_test_count": 2
+      "static_http_test_count": 3
     },
     {
       "auth_requirement": "authenticated_14_plus",
@@ -5535,7 +5606,7 @@
       "auth_requirement": "public",
       "authorization_confidence": "confirmed_static",
       "authorization_summary": "public_read",
-      "candidate_test_mention_count": 2,
+      "candidate_test_mention_count": 3,
       "confirmed_caller_count": 0,
       "contract_ids": [],
       "contract_test_count": 0,
@@ -5547,7 +5618,7 @@
         "GET"
       ],
       "path": "/api/schedule/today",
-      "static_http_test_count": 3
+      "static_http_test_count": 4
     },
     {
       "auth_requirement": "public",
@@ -5613,7 +5684,7 @@
       "auth_requirement": "public",
       "authorization_confidence": "confirmed_static",
       "authorization_summary": "public_read",
-      "candidate_test_mention_count": 9,
+      "candidate_test_mention_count": 10,
       "confirmed_caller_count": 1,
       "contract_ids": [
         "CTR-DISCOVERY-CATALOG"
@@ -5627,7 +5698,7 @@
         "GET"
       ],
       "path": "/api/trucks",
-      "static_http_test_count": 12
+      "static_http_test_count": 14
     },
     {
       "auth_requirement": "public",
@@ -5653,7 +5724,7 @@
       "auth_requirement": "public",
       "authorization_confidence": "confirmed_static",
       "authorization_summary": "public_read",
-      "candidate_test_mention_count": 3,
+      "candidate_test_mention_count": 4,
       "confirmed_caller_count": 1,
       "contract_ids": [
         "CTR-DISCOVERY-CATALOG"
@@ -5667,7 +5738,7 @@
         "GET"
       ],
       "path": "/api/trucks/availability",
-      "static_http_test_count": 2
+      "static_http_test_count": 3
     },
     {
       "auth_requirement": "public",
@@ -5712,6 +5783,26 @@
     {
       "auth_requirement": "authenticated_14_plus",
       "authorization_confidence": "confirmed_static",
+      "authorization_summary": "vendor_staff_or_owner_or_admin",
+      "candidate_test_mention_count": 2,
+      "confirmed_caller_count": 0,
+      "contract_ids": [
+        "CTR-VENDOR-DAILY-OPERATIONS"
+      ],
+      "contract_test_count": 2,
+      "dispatcher": "server/admin-routes.js",
+      "feature_gate": null,
+      "handler_file": "server/vendor-operations-routes.js",
+      "method_source": "confirmed_method_guard",
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/vendor/checkin",
+      "static_http_test_count": 1
+    },
+    {
+      "auth_requirement": "authenticated_14_plus",
+      "authorization_confidence": "confirmed_static",
       "authorization_summary": "vendor_owner_or_top_admin",
       "candidate_test_mention_count": 1,
       "confirmed_caller_count": 2,
@@ -5733,6 +5824,87 @@
     {
       "auth_requirement": "authenticated_14_plus",
       "authorization_confidence": "confirmed_static",
+      "authorization_summary": "vendor_staff_or_owner_or_admin",
+      "candidate_test_mention_count": 1,
+      "confirmed_caller_count": 0,
+      "contract_ids": [
+        "CTR-VENDOR-DAILY-OPERATIONS"
+      ],
+      "contract_test_count": 2,
+      "dispatcher": "server/admin-routes.js",
+      "feature_gate": null,
+      "handler_file": "server/vendor-operations-routes.js",
+      "method_source": "confirmed_method_guard",
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/vendor/operations",
+      "static_http_test_count": 1
+    },
+    {
+      "auth_requirement": "authenticated_14_plus",
+      "authorization_confidence": "confirmed_static",
+      "authorization_summary": "vendor_staff_or_owner_or_admin",
+      "candidate_test_mention_count": 1,
+      "confirmed_caller_count": 0,
+      "contract_ids": [
+        "CTR-VENDOR-DAILY-OPERATIONS"
+      ],
+      "contract_test_count": 2,
+      "dispatcher": "server/admin-routes.js",
+      "feature_gate": null,
+      "handler_file": "server/vendor-operations-routes.js",
+      "method_source": "confirmed_method_branches",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "path": "/api/vendor/saved-locations",
+      "static_http_test_count": 1
+    },
+    {
+      "auth_requirement": "authenticated_14_plus",
+      "authorization_confidence": "confirmed_static",
+      "authorization_summary": "vendor_staff_or_owner_or_admin",
+      "candidate_test_mention_count": 1,
+      "confirmed_caller_count": 0,
+      "contract_ids": [
+        "CTR-VENDOR-DAILY-OPERATIONS"
+      ],
+      "contract_test_count": 2,
+      "dispatcher": "server/admin-routes.js",
+      "feature_gate": null,
+      "handler_file": "server/vendor-operations-routes.js",
+      "method_source": "confirmed_method_guard",
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/vendor/saved-locations/delete",
+      "static_http_test_count": 1
+    },
+    {
+      "auth_requirement": "authenticated_14_plus",
+      "authorization_confidence": "confirmed_static",
+      "authorization_summary": "vendor_staff_or_owner_or_admin",
+      "candidate_test_mention_count": 1,
+      "confirmed_caller_count": 0,
+      "contract_ids": [
+        "CTR-VENDOR-DAILY-OPERATIONS"
+      ],
+      "contract_test_count": 2,
+      "dispatcher": "server/admin-routes.js",
+      "feature_gate": null,
+      "handler_file": "server/vendor-operations-routes.js",
+      "method_source": "confirmed_method_guard",
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/vendor/service-status",
+      "static_http_test_count": 1
+    },
+    {
+      "auth_requirement": "authenticated_14_plus",
+      "authorization_confidence": "confirmed_static",
       "authorization_summary": "vendor_owner_or_top_admin",
       "candidate_test_mention_count": 3,
       "confirmed_caller_count": 1,
@@ -5749,6 +5921,26 @@
       ],
       "path": "/api/vendor/staff-invitations",
       "static_http_test_count": 2
+    },
+    {
+      "auth_requirement": "authenticated_14_plus",
+      "authorization_confidence": "confirmed_static",
+      "authorization_summary": "vendor_owner_or_top_admin",
+      "candidate_test_mention_count": 1,
+      "confirmed_caller_count": 0,
+      "contract_ids": [
+        "CTR-VENDOR-DAILY-OPERATIONS"
+      ],
+      "contract_test_count": 2,
+      "dispatcher": "server/admin-routes.js",
+      "feature_gate": null,
+      "handler_file": "server/vendor-operations-routes.js",
+      "method_source": "confirmed_method_guard",
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/vendor/weekly-hours",
+      "static_http_test_count": 1
     }
   ],
   "schema_version": "biteshark.registry-summary.v2",
@@ -6099,8 +6291,43 @@
         "lib/photo-storage.js#createSharedPhotoDerivative"
       ],
       "title": "Private Customer Profile Dashboard, Greatest Hits Collections & Revocable Unlisted Sharing"
+    },
+    {
+      "contract_id": "CTR-VENDOR-DAILY-OPERATIONS",
+      "db_tables": [
+        "vendors",
+        "vendor_memberships",
+        "owner_profiles",
+        "truck_settings",
+        "owner_schedule",
+        "vendor_saved_locations",
+        "bookings",
+        "pickup_pagers",
+        "audit_logs"
+      ],
+      "domain": "vendor-onboarding-and-admin",
+      "http_routes": [
+        "/api/vendor/operations",
+        "/api/vendor/checkin",
+        "/api/vendor/service-status",
+        "/api/vendor/saved-locations",
+        "/api/vendor/saved-locations/delete",
+        "/api/vendor/weekly-hours"
+      ],
+      "implementation_symbols": [
+        "lib/vendor-operations.js#loadVendorOperationsSnapshot",
+        "lib/vendor-operations.js#publishVendorCheckin",
+        "lib/vendor-operations.js#transitionVendorServiceStatus",
+        "lib/vendor-operations.js#listVendorSavedLocations",
+        "lib/vendor-operations.js#upsertVendorSavedLocation",
+        "lib/vendor-operations.js#deleteVendorSavedLocation",
+        "lib/vendor-operations.js#saveVendorRegularWeeklyHours",
+        "server/vendor-operations-routes.js#handleVendorOperationsRoute",
+        "public/vendor-ops.js"
+      ],
+      "title": "Vendor Operations Hub, Atomic Check-In, Saved Spots (FORCE RLS), Service Lifecycle & Weekly Hours"
     }
   ],
   "snapshot_schema_version": "biteshark.code-registry.v2",
-  "source_analysis_digest_sha256": "b0177106fca18d362982a6c2d27f7dc47b959f103824795417295fd3e5526b8e"
+  "source_analysis_digest_sha256": "cbd84b4510d9534d9bc3c82852a6df28269b74d9afe62965c36d83f6dc33f9d1"
 }

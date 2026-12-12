@@ -112,6 +112,10 @@ import {
   CUSTOMER_PROFILE_PATHS,
   handleCustomerProfileRoute
 } from './customer-profile-routes.js';
+import {
+  VENDOR_OPERATIONS_PATHS,
+  handleVendorOperationsRoute
+} from './vendor-operations-routes.js';
 import { reconcilePhotoStorage } from '../lib/customer-exploration.js';
 import {
   ADMIN_TEST_CUSTOMER_USER_ID,
@@ -188,7 +192,8 @@ export function isGovernanceApiPath(pathname) {
   return (
     GOVERNANCE_PATHS.has(norm) ||
     CUSTOMER_EXPLORATION_PATHS.has(norm) ||
-    CUSTOMER_PROFILE_PATHS.has(norm)
+    CUSTOMER_PROFILE_PATHS.has(norm) ||
+    VENDOR_OPERATIONS_PATHS.has(norm)
   );
 }
 
@@ -751,6 +756,20 @@ export async function handleGovernanceApiRequest({
 
   if (CUSTOMER_PROFILE_PATHS.has(normPath)) {
     return handleCustomerProfileRoute({
+      pathname: normPath,
+      method,
+      req,
+      query,
+      body,
+      verifiedUser: req.user || null,
+      dbAdapter,
+      sendJson,
+      rawRes
+    });
+  }
+
+  if (VENDOR_OPERATIONS_PATHS.has(normPath)) {
+    return handleVendorOperationsRoute({
       pathname: normPath,
       method,
       req,

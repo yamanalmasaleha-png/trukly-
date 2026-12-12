@@ -5,10 +5,10 @@
 > - **Repository**: `https://github.com/yamanalmasaleha-png/trukly-`
 > - **Provenance Mode**: `committed_source_digest` *(branch/detached-HEAD invariant; commit-bound runs use `npm run registry:scan -- --include-timestamp`)*
 > - **Generator**: `biteshark-code-registry@2.0.0` (`biteshark.code-registry.v2`)
-> - **Source Analysis Digest**: `b0177106fca18d362982a6c2d27f7dc47b959f103824795417295fd3e5526b8e`
+> - **Source Analysis Digest**: `cbd84b4510d9534d9bc3c82852a6df28269b74d9afe62965c36d83f6dc33f9d1`
 > - **Analysis Scope & Limits**: Static AST, HTML, CSS, and SQL analysis without executing application modules. Relationships distinguish confirmed_static, documented_wrapper, inferred_candidate, and dynamic_unresolved; static analysis does not prove runtime behavioral correctness.
 
-Generated from the single maintained contract specification [shared-contracts.json](../contracts/shared-contracts.json) (**13** shared contracts). Do not duplicate these signatures, route lists, or field definitions in prose docs — link here or query `npm run registry:locate -- <CONTRACT_ID>`.
+Generated from the single maintained contract specification [shared-contracts.json](../contracts/shared-contracts.json) (**14** shared contracts). Do not duplicate these signatures, route lists, or field definitions in prose docs — link here or query `npm run registry:locate -- <CONTRACT_ID>`.
 
 | Contract ID | Domain | Title | Primary Implementation Symbols | HTTP Routes |
 |---|---|---|---|---|
@@ -25,6 +25,7 @@ Generated from the single maintained contract specification [shared-contracts.js
 | `CTR-PAGER-WEBPUSH` | `pager-and-notifications` | Pickup Pagers, Web Push Subscriptions & Lease-Fenced Outbox Worker | `lib/pager-notifications.js#handlePagerTransitionNotificationsInTx`, `lib/pager-notifications.js#runNotificationWorkerBatch`, `lib/pager-notifications.js#verifySameOriginMutation` | `/api/pager/staff`, `/api/pager/status`, `/api/pager/subscriptions`, `/api/pager/update` |
 | `CTR-RELEASE-MIGRATION-DEPLOY` | `release-and-deploy` | Immutable SQL Migration Checksums, Release Tarball Packaging & Atomic Staging Installer | `scripts/run-migrations.cjs#parseArgs`, `scripts/build-linux-release-tarball.cjs#parseArgs` | `/api/healthz` |
 | `CTR-CUSTOMER-PROFILE-SHARING` | `customer-profile-and-sharing` | Private Customer Profile Dashboard, Greatest Hits Collections & Revocable Unlisted Sharing | `lib/customer-profile.js#getPrivateOwnerProfile`, `lib/customer-profile.js#updatePrivateOwnerProfile`, `lib/customer-profile.js#createOwnerCollection` | `/api/me/profile`, `/api/me/preferences`, `/api/me/profile/privacy`, `/api/me/profile/delete-data` |
+| `CTR-VENDOR-DAILY-OPERATIONS` | `vendor-onboarding-and-admin` | Vendor Operations Hub, Atomic Check-In, Saved Spots (FORCE RLS), Service Lifecycle & Weekly Hours | `lib/vendor-operations.js#loadVendorOperationsSnapshot`, `lib/vendor-operations.js#publishVendorCheckin`, `lib/vendor-operations.js#transitionVendorServiceStatus` | `/api/vendor/operations`, `/api/vendor/checkin`, `/api/vendor/service-status`, `/api/vendor/saved-locations` |
 
 ## `CTR-DB-TX-SESSION` — Pinned PostgreSQL Transaction, Session Row-Locking & Local GUC Context
 - **Domain**: `backend-foundation` | **Shape Basis**: `declared_exports_and_runtime_guards`
@@ -157,7 +158,7 @@ Generated from the single maintained contract specification [shared-contracts.js
 - **Error Contract**: 404 on unknown/hidden truck ID; 403/503 on /api/trucks/availability when event_inquiries is hidden.
 - **Side Effects**: Read-only public catalog queries; never reads session cookies or emits Set-Cookie on /api/trucks.
 - **Idempotency & Concurrency**: Deterministic Pacific Time window evaluation and ETag computation.
-- **Known Consumers**: `api/trucks.js`, `public/app.js`, `public/listing-highlights.js`, `public/smart.js`, `lib/customer-exploration.js`
+- **Known Consumers**: `api/trucks.js`, `lib/vendor-operations.js`, `public/app.js`, `public/vendor-ops.js`, `public/listing-highlights.js`, `public/smart.js`, `lib/customer-exploration.js`
 - **Compatibility Expectations**: Card media slot and badge rules are owned by public/app.js#cardHTML and public/color-calm.css without unverified external food photos.
 - **Known Limitations**: Legacy /api/catalog/* and /api/schedule/today endpoints have zero public/ callers but are retained for 30-route parity.
 - **Maintained Test Mappings** *(source mapping only — run suite to verify execution)*:
@@ -282,3 +283,22 @@ Generated from the single maintained contract specification [shared-contracts.js
 - **Maintained Test Mappings** *(source mapping only — run suite to verify execution)*:
   - [tests/customer-profile-sharing.integration.cjs](../../../tests/customer-profile-sharing.integration.cjs) — protects: `authentication`, `ownership_rls`, `role_restrictions`, `input_validation`, `response_shape`, `feature_disabled`, `idempotency`, `concurrency_locking`
   - [tests/customer-profile-browser.e2e.cjs](../../../tests/customer-profile-browser.e2e.cjs) — protects: `authentication`, `response_shape`, `input_validation`
+
+## `CTR-VENDOR-DAILY-OPERATIONS` — Vendor Operations Hub, Atomic Check-In, Saved Spots (FORCE RLS), Service Lifecycle & Weekly Hours
+- **Domain**: `vendor-onboarding-and-admin` | **Shape Basis**: `validated_runtime_checks_and_sql_schema`
+- **Purpose**: Powers the mobile-first 4-tab Vendor Operations experience (/vendor, #ownerScreen): authoritative operations snapshots with live customer discovery projection, atomic shift check-in (location + optional GPS + spot note + today's hours + shift-aligned expiration + saved spot memory), daily lifecycle transitions (serving, opening_later, paused, sold_out, ended), FORCE ROW LEVEL SECURITY saved locations, decoupled walk-up vs catering date availability, and owner-only regular weekly hours.
+- **Implementation Symbols**: [lib/vendor-operations.js](../../../lib/vendor-operations.js) (`#loadVendorOperationsSnapshot`), [lib/vendor-operations.js](../../../lib/vendor-operations.js) (`#publishVendorCheckin`), [lib/vendor-operations.js](../../../lib/vendor-operations.js) (`#transitionVendorServiceStatus`), [lib/vendor-operations.js](../../../lib/vendor-operations.js) (`#listVendorSavedLocations`), [lib/vendor-operations.js](../../../lib/vendor-operations.js) (`#upsertVendorSavedLocation`), [lib/vendor-operations.js](../../../lib/vendor-operations.js) (`#deleteVendorSavedLocation`), [lib/vendor-operations.js](../../../lib/vendor-operations.js) (`#saveVendorRegularWeeklyHours`), [server/vendor-operations-routes.js](../../../server/vendor-operations-routes.js) (`#handleVendorOperationsRoute`), [public/vendor-ops.js](../../../public/vendor-ops.js) (`#default`)
+- **HTTP Routes**: `/api/vendor/operations`, `/api/vendor/checkin`, `/api/vendor/service-status`, `/api/vendor/saved-locations`, `/api/vendor/saved-locations/delete`, `/api/vendor/weekly-hours`
+- **Database Tables / Storage**: `vendors`, `vendor_memberships`, `owner_profiles`, `truck_settings`, `owner_schedule`, `vendor_saved_locations`, `bookings`, `pickup_pagers`, `audit_logs`
+- **Permissions & Ownership**: Vendor Staff and Vendor Owner may read operations, check in, transition daily service status, and manage saved spots for their assigned vendor_id; saving permanent regular_weekly_hours requires Vendor Owner; Admin: Mod and Admin: Top may inspect GET endpoints in read-only preview (all POSTs blocked with 403 ADMIN_PREVIEW_READ_ONLY); Admin: Top may mutate only with audited Act-on-Behalf headers.
+- **Inputs & Validation**: Validates assigned vendor_id via row-locked reverifyVendorMembershipInTx inside withTransaction, paired finite coordinates ([-90,90], [-180,180], rejecting (0,0) and resetting to owner_text_only when manual text-only location is submitted), <= 160-char location_note, Pacific HH:MM hours, 5..1440m shift expiration, <= 40 saved spots per vendor, and Mon..Sun weekly hours objects.
+- **Outputs**: Family A JSON envelopes ({ ok: true, vendor_id, business, live_service, today_schedule, suggested_hours, regular_weekly_hours, upcoming_schedule, saved_locations, operational_counts, customer_projection }) with Cache-Control: private, no-store.
+- **Error Contract**: 401 AUTH_REQUIRED, 403 ADMIN_PREVIEW_READ_ONLY / cross-vendor or staff-on-owner-only denials / vendor_access_suspended, 400 validation errors preserving client form inputs, 503 WRITE_PAUSED when BITESHARK_PAUSE_WRITES includes 'owner'.
+- **Side Effects**: Atomically upserts truck_settings, synchronizes today's owner_schedule (preserving decoupled catering_unavailable), upserts/touches RLS-protected vendor_saved_locations under SET LOCAL app.vendor_id, records immutable audit_logs rows, and calls invalidateDiscoveryCache().
+- **Idempotency & Concurrency**: Acquires FOR NO KEY UPDATE on vendors and FOR UPDATE on owner_schedule inside withTransaction; deduplicates saved spots case-insensitively on (vendor_id, lower(btrim(label))).
+- **Known Consumers**: `server/admin-routes.js`, `server/vendor-operations-routes.js`, `public/vendor-ops.js`, `public/app.js`, `public/role-experience.js`
+- **Compatibility Expectations**: Mounted via isGovernanceApiPath in server/admin-routes.js so REGISTERED_DOMAIN_ROUTE_COUNT === 30 in server/routes.js remains unchanged; owner_schedule.catering_unavailable is nullable so NULL inherits legacy status === 'unavailable' across N-1 rollbacks.
+- **Known Limitations**: Follower push broadcasts and commercial impression analytics are intentionally deferred rather than rendered as nonfunctional UI.
+- **Maintained Test Mappings** *(source mapping only — run suite to verify execution)*:
+  - [tests/vendor-experience.integration.cjs](../../../tests/vendor-experience.integration.cjs) — protects: `authentication`, `ownership_rls`, `role_restrictions`, `input_validation`, `response_shape`, `concurrency_locking`
+  - [tests/vendor-experience-browser.e2e.cjs](../../../tests/vendor-experience-browser.e2e.cjs) — protects: `authentication`, `role_restrictions`, `input_validation`, `response_shape`

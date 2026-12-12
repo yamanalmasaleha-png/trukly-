@@ -372,7 +372,9 @@
       "idempotency_and_concurrency": "Deterministic Pacific Time window evaluation and ETag computation.",
       "known_consumers": [
         "api/trucks.js",
+        "lib/vendor-operations.js",
         "public/app.js",
+        "public/vendor-ops.js",
         "public/listing-highlights.js",
         "public/smart.js",
         "lib/customer-exploration.js"
@@ -786,6 +788,81 @@
         {
           "file": "tests/customer-profile-browser.e2e.cjs",
           "protected_assertions": ["authentication", "response_shape", "input_validation"]
+        }
+      ]
+    },
+    {
+      "contract_id": "CTR-VENDOR-DAILY-OPERATIONS",
+      "title": "Vendor Operations Hub, Atomic Check-In, Saved Spots (FORCE RLS), Service Lifecycle & Weekly Hours",
+      "domain": "vendor-onboarding-and-admin",
+      "shape_evidence_basis": "validated_runtime_checks_and_sql_schema",
+      "purpose": "Powers the mobile-first 4-tab Vendor Operations experience (/vendor, #ownerScreen): authoritative operations snapshots with live customer discovery projection, atomic shift check-in (location + optional GPS + spot note + today's hours + shift-aligned expiration + saved spot memory), daily lifecycle transitions (serving, opening_later, paused, sold_out, ended), FORCE ROW LEVEL SECURITY saved locations, decoupled walk-up vs catering date availability, and owner-only regular weekly hours.",
+      "implementation_symbols": [
+        "lib/vendor-operations.js#loadVendorOperationsSnapshot",
+        "lib/vendor-operations.js#publishVendorCheckin",
+        "lib/vendor-operations.js#transitionVendorServiceStatus",
+        "lib/vendor-operations.js#listVendorSavedLocations",
+        "lib/vendor-operations.js#upsertVendorSavedLocation",
+        "lib/vendor-operations.js#deleteVendorSavedLocation",
+        "lib/vendor-operations.js#saveVendorRegularWeeklyHours",
+        "server/vendor-operations-routes.js#handleVendorOperationsRoute",
+        "public/vendor-ops.js"
+      ],
+      "http_routes": [
+        "/api/vendor/operations",
+        "/api/vendor/checkin",
+        "/api/vendor/service-status",
+        "/api/vendor/saved-locations",
+        "/api/vendor/saved-locations/delete",
+        "/api/vendor/weekly-hours"
+      ],
+      "db_tables": [
+        "vendors",
+        "vendor_memberships",
+        "owner_profiles",
+        "truck_settings",
+        "owner_schedule",
+        "vendor_saved_locations",
+        "bookings",
+        "pickup_pagers",
+        "audit_logs"
+      ],
+      "feature_controls": [],
+      "inputs_and_validation": "Validates assigned vendor_id via row-locked reverifyVendorMembershipInTx inside withTransaction, paired finite coordinates ([-90,90], [-180,180], rejecting (0,0) and resetting to owner_text_only when manual text-only location is submitted), <= 160-char location_note, Pacific HH:MM hours, 5..1440m shift expiration, <= 40 saved spots per vendor, and Mon..Sun weekly hours objects.",
+      "outputs": "Family A JSON envelopes ({ ok: true, vendor_id, business, live_service, today_schedule, suggested_hours, regular_weekly_hours, upcoming_schedule, saved_locations, operational_counts, customer_projection }) with Cache-Control: private, no-store.",
+      "errors": "401 AUTH_REQUIRED, 403 ADMIN_PREVIEW_READ_ONLY / cross-vendor or staff-on-owner-only denials / vendor_access_suspended, 400 validation errors preserving client form inputs, 503 WRITE_PAUSED when BITESHARK_PAUSE_WRITES includes 'owner'.",
+      "side_effects": "Atomically upserts truck_settings, synchronizes today's owner_schedule (preserving decoupled catering_unavailable), upserts/touches RLS-protected vendor_saved_locations under SET LOCAL app.vendor_id, records immutable audit_logs rows, and calls invalidateDiscoveryCache().",
+      "permissions_and_ownership": "Vendor Staff and Vendor Owner may read operations, check in, transition daily service status, and manage saved spots for their assigned vendor_id; saving permanent regular_weekly_hours requires Vendor Owner; Admin: Mod and Admin: Top may inspect GET endpoints in read-only preview (all POSTs blocked with 403 ADMIN_PREVIEW_READ_ONLY); Admin: Top may mutate only with audited Act-on-Behalf headers.",
+      "idempotency_and_concurrency": "Acquires FOR NO KEY UPDATE on vendors and FOR UPDATE on owner_schedule inside withTransaction; deduplicates saved spots case-insensitively on (vendor_id, lower(btrim(label))).",
+      "known_consumers": [
+        "server/admin-routes.js",
+        "server/vendor-operations-routes.js",
+        "public/vendor-ops.js",
+        "public/app.js",
+        "public/role-experience.js"
+      ],
+      "compatibility_expectations": "Mounted via isGovernanceApiPath in server/admin-routes.js so REGISTERED_DOMAIN_ROUTE_COUNT === 30 in server/routes.js remains unchanged; owner_schedule.catering_unavailable is nullable so NULL inherits legacy status === 'unavailable' across N-1 rollbacks.",
+      "known_limitations": "Follower push broadcasts and commercial impression analytics are intentionally deferred rather than rendered as nonfunctional UI.",
+      "test_mappings": [
+        {
+          "file": "tests/vendor-experience.integration.cjs",
+          "protected_assertions": [
+            "authentication",
+            "ownership_rls",
+            "role_restrictions",
+            "input_validation",
+            "response_shape",
+            "concurrency_locking"
+          ]
+        },
+        {
+          "file": "tests/vendor-experience-browser.e2e.cjs",
+          "protected_assertions": [
+            "authentication",
+            "role_restrictions",
+            "input_validation",
+            "response_shape"
+          ]
         }
       ]
     }

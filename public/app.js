@@ -953,7 +953,7 @@ if (typeof window !== 'undefined') {
       teardownActiveTileLayer({ abortPendingImages: true });
       hideMapFallbackUI();
       if (discover && !discover.classList.contains('list-mode')) {
-        setMode('list');
+        setMode('list', { preserveActiveScreen: true });
       }
     }
   };
@@ -975,26 +975,39 @@ async function init() {
   const dateInput = document.getElementById('eventDate');
   if (dateInput && !dateInput.value) dateInput.value = defaultEventDate();
 
-  let hasCached = false;
+  let directSpotQueryId = '';
   try {
-    const cached = safeJSON(CATALOG_CACHE_KEY, null);
-    if (
-      cached &&
-      Array.isArray(cached.trucks) &&
-      cached.trucks.length &&
-      Number.isFinite(cached.fetched_at) &&
-      Date.now() - cached.fetched_at <= CATALOG_CACHE_MAX_AGE_MS
-    ) {
-      trucks = cached.trucks
-        .filter(t => !['estrella', 'owner-truck', 'bao', 'ember', 'verde', 'swirl', 'masa'].includes(t.id))
-        .map(sanitizeCatalogItem);
-      catalogVersion = cached.catalog_version || null;
-      recomputeDistances();
-      selectedTruck = trucks[0]?.id || null;
-      hasCached = true;
-      applyFilters();
+    if (typeof window !== 'undefined' && window.location && window.location.search) {
+      const sp = new URLSearchParams(window.location.search);
+      const rawSpot = String(sp.get('spot') || sp.get('place') || '').trim();
+      if (/^[a-z0-9][a-z0-9_-]{0,63}$/i.test(rawSpot)) {
+        directSpotQueryId = rawSpot.toLowerCase();
+      }
     }
   } catch {}
+
+  let hasCached = false;
+  if (!directSpotQueryId) {
+    try {
+      const cached = safeJSON(CATALOG_CACHE_KEY, null);
+      if (
+        cached &&
+        Array.isArray(cached.trucks) &&
+        cached.trucks.length &&
+        Number.isFinite(cached.fetched_at) &&
+        Date.now() - cached.fetched_at <= CATALOG_CACHE_MAX_AGE_MS
+      ) {
+        trucks = cached.trucks
+          .filter(t => !['estrella', 'owner-truck', 'bao', 'ember', 'verde', 'swirl', 'masa'].includes(t.id))
+          .map(sanitizeCatalogItem);
+        catalogVersion = cached.catalog_version || null;
+        recomputeDistances();
+        selectedTruck = trucks[0]?.id || null;
+        hasCached = true;
+        applyFilters();
+      }
+    } catch {}
+  }
 
   if (!hasCached) {
     document.getElementById('nearbyCount').textContent = 'Loading…';
@@ -1004,7 +1017,7 @@ async function init() {
   renderNotificationUI();
   updateAuthUI();
 
-  await refreshDiscoveryCatalog({ fresh: false });
+  await refreshDiscoveryCatalog({ fresh: Boolean(directSpotQueryId) });
 
   applyFilters();
   renderFavorites();
@@ -1034,6 +1047,9 @@ function filtered() {
 }
 
 function pinStatusBadge(t) {
+  if (t.schedule_status === 'sold_out_today') return 'SOLD OUT';
+  if (t.schedule_status === 'ended_today') return 'CLOSED';
+  if (t.schedule_status === 'opening_soon') return 'SOON';
   if (t.verified && t.open === true) return 'OPEN';
   if (t.is_confirmed_service && t.open === true) return 'LIVE';
   if (t.schedule_status === 'unavailable_today' || t.schedule_status === 'owner_paused_today') return 'CLOSED';
@@ -1042,6 +1058,15 @@ function pinStatusBadge(t) {
 }
 
 function cardStatusInfo(t) {
+  if (t && t.schedule_status === 'sold_out_today') {
+    return { label: '○ SOLD OUT', tone: 'closed' };
+  }
+  if (t && t.schedule_status === 'ended_today') {
+    return { label: '○ ENDED TODAY', tone: 'closed' };
+  }
+  if (t && t.schedule_status === 'opening_soon') {
+    return { label: '◐ OPENING SOON', tone: 'est' };
+  }
   if (t && t.verified && t.open === true) {
     return { label: '● OPEN', tone: 'open' };
   }
@@ -1053,6 +1078,11 @@ function cardStatusInfo(t) {
   }
   if (t && (t.schedule_status === 'unavailable_today' || t.schedule_status === 'owner_paused_today')) {
     return { label: '○ CLOSED TODAY', tone: 'closed' };
+  }
+  if (t && t.schedule_source === 'vendor_weekly_hours') {
+    return t.open
+      ? { label: '◐ REG. HOURS', tone: 'est' }
+      : { label: '○ CLOSED NOW', tone: 'closed' };
   }
   if (t && t.open === true) {
     return { label: '◐ EST. OPEN', tone: 'est' };
@@ -1279,6 +1309,9 @@ function restoreActiveCardControlFocus(snapshot) {
 }
 
 function detailStatusPrefix(t) {
+  if (t.schedule_status === 'sold_out_today') return '○ SOLD OUT TODAY · ';
+  if (t.schedule_status === 'ended_today') return '○ SERVICE ENDED TODAY · ';
+  if (t.schedule_status === 'opening_soon') return '◐ OPENING LATER TODAY · ';
   if (t.verified && t.open === true) return '● OPEN NOW · ';
   if (t.is_confirmed_service && t.open === true) {
     return t.schedule_source === 'owner_schedule' ? '● VENDOR SCHEDULED OPEN · ' : '● VENDOR LIVE TODAY · ';
@@ -1499,7 +1532,8 @@ function extraDetail(t, triggerEl) {
   const metaDisclaimer = t.is_confirmed_service
     ? `Status reported directly by authorized vendor staff (${esc(distanceLabel(t, 'detail'))}).`
     : `Source checked ${esc(t.checked || 'recently')}. Hours and pop-up locations can change. ${esc(distanceLabel(t, 'detail'))}.`;
-  document.getElementById('detailContent').innerHTML = `<button type="button" class="modal-close" onclick="closeModal()" aria-label="Close details">×</button>${renderListingMediaSlot(t, { variant: 'detail' })}<div class="detail-body"><small>${statusPrefix}${esc((t.kind || t.cuisine || 'Local').toUpperCase())}</small><h2 id="detailDialogTitle">${esc(cleanDisplayText(t.name))}</h2><p>${esc(cleanDisplayText(t.blurb))}</p>${t.special ? `<aside class="special-note"><small>WHAT MAKES IT SPECIAL</small><p>${esc(t.special)}</p><a href="${storyHref}" target="_blank" rel="noopener noreferrer">Read the business’s own story ↗</a></aside>` : ''}<div class="detail-location"><b>⌖ ${esc(cleanDisplayText(t.location))}</b><small>${esc(detailHoursNote(t))}</small></div><p class="meta">${metaDisclaimer}</p><div class="detail-exploration-actions"><button type="button" class="secondary" data-detail-log-visit="${safeId}" onclick="if(typeof openVisitJournalForBusiness==='function')openVisitJournalForBusiness('${safeId}')">✓ Log a visit</button><button type="button" class="secondary" data-detail-save-photo="${safeId}" onclick="if(typeof openPhotoNotebook==='function')openPhotoNotebook('${safeId}')">📷 Save private photo</button></div>${t.source ? `<a class="primary source-button" target="_blank" rel="noopener noreferrer" href="${esc(t.source)}">View published ${t.popup ? 'pop-up calendar' : 'hours & information'} ↗</a>` : ''}<a class="map-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.popup && t.location_source === 'unknown' ? t.name + ' Sonoma County' : t.location)}">Find ${t.popup ? 'this truck' : 'this place'} on Google Maps ↗</a><button class="detail-link" type="button" onclick="if(typeof communityReviewPlace==='function')communityReviewPlace('${safeId}')">✎ Write a local review →</button></div>`;
+  const spotNoteHtml = t.location_note ? `<small class="detail-spot-note">📍 ${esc(cleanDisplayText(t.location_note))}</small>` : '';
+  document.getElementById('detailContent').innerHTML = `<button type="button" class="modal-close" onclick="closeModal()" aria-label="Close details">×</button>${renderListingMediaSlot(t, { variant: 'detail' })}<div class="detail-body"><small>${statusPrefix}${esc((t.kind || t.cuisine || 'Local').toUpperCase())}</small><h2 id="detailDialogTitle">${esc(cleanDisplayText(t.name))}</h2><p>${esc(cleanDisplayText(t.blurb))}</p>${t.special ? `<aside class="special-note"><small>WHAT MAKES IT SPECIAL</small><p>${esc(t.special)}</p><a href="${storyHref}" target="_blank" rel="noopener noreferrer">Read the business’s own story ↗</a></aside>` : ''}<div class="detail-location"><b>⌖ ${esc(cleanDisplayText(t.location))}</b><small>${esc(detailHoursNote(t))}</small>${spotNoteHtml}</div><p class="meta">${metaDisclaimer}</p><div class="detail-exploration-actions"><button type="button" class="secondary" data-detail-log-visit="${safeId}" onclick="if(typeof openVisitJournalForBusiness==='function')openVisitJournalForBusiness('${safeId}')">✓ Log a visit</button><button type="button" class="secondary" data-detail-save-photo="${safeId}" onclick="if(typeof openPhotoNotebook==='function')openPhotoNotebook('${safeId}')">📷 Save private photo</button></div>${t.source ? `<a class="primary source-button" target="_blank" rel="noopener noreferrer" href="${esc(t.source)}">View published ${t.popup ? 'pop-up calendar' : 'hours & information'} ↗</a>` : ''}<a class="map-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.popup && t.location_source === 'unknown' ? t.name + ' Sonoma County' : t.location)}">Find ${t.popup ? 'this truck' : 'this place'} on Google Maps ↗</a><button class="detail-link" type="button" onclick="if(typeof communityReviewPlace==='function')communityReviewPlace('${safeId}')">✎ Write a local review →</button></div>`;
   openAppModal('detailModal', { onClose: closeModal, triggerEl });
   if (typeof window !== 'undefined' && window.bitesharkFeatures && typeof window.bitesharkFeatures.syncDom === 'function') {
     window.bitesharkFeatures.syncDom();
@@ -1540,7 +1574,8 @@ function openDetail(id, triggerEl) {
   const bookingBtnHtml = canBookListing
     ? `<button type="button" class="primary" onclick="closeModal();openBooking('${safeId}')">Request this truck for an event →</button>`
     : '';
-  document.getElementById('detailContent').innerHTML = `<button type="button" class="modal-close" aria-label="Close details" onclick="closeModal()">×</button>${renderListingMediaSlot(t, { variant: 'detail' })}<div class="detail-body"><small>${statusPrefix}${esc(cleanDisplayText(t.cuisine)).toUpperCase()}</small><h2 id="detailDialogTitle">${esc(cleanDisplayText(t.name))}</h2><p>${esc(cleanDisplayText(t.blurb))}</p><div class="detail-tags"><span>${t.verified && t.rating ? `★ ${esc(t.rating)} (${esc(t.reviews)})` : 'Check the menu'}</span>${cleanDisplayText(t.price) ? `<span>${esc(cleanDisplayText(t.price))}</span>` : ''}<span>${esc(distanceLabel(t, 'detail'))}</span></div><div class="detail-location"><b>⌖ ${esc(cleanDisplayText(t.location))}</b><small>${esc(detailHoursNote(t))}</small></div><div class="truth-card"><span class="verified-dot" aria-hidden="true">${t.verified ? '✓' : '◐'}</span><div><b>${t.verified ? 'Source-verified listing' : 'Details pending verification'}</b><small>${esc(cleanDisplayText(t.listing_type || t.availability) || 'Mobile vendor')} · ${esc(cleanDisplayText(t.city) || 'Sonoma County')} · Pacific time</small></div></div><div class="detail-exploration-actions"><button type="button" class="secondary" data-detail-log-visit="${safeId}" onclick="if(typeof openVisitJournalForBusiness==='function')openVisitJournalForBusiness('${safeId}')">✓ Log a visit</button><button type="button" class="secondary" data-detail-save-photo="${safeId}" onclick="if(typeof openPhotoNotebook==='function')openPhotoNotebook('${safeId}')">📷 Save private photo</button></div>${t.source ? `<a class="map-link" target="_blank" rel="noopener noreferrer" href="${esc(t.source)}">View published hours & menu source ↗</a>` : ''}<a class="map-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.location)}">Open location in Google Maps ↗</a><button class="detail-link" type="button" onclick="if(typeof communityReviewPlace==='function')communityReviewPlace('${safeId}')">✎ Write a local review →</button>${bookingBtnHtml}</div>`;
+  const spotNotePrimaryHtml = t.location_note ? `<small class="detail-spot-note">📍 ${esc(cleanDisplayText(t.location_note))}</small>` : '';
+  document.getElementById('detailContent').innerHTML = `<button type="button" class="modal-close" aria-label="Close details" onclick="closeModal()">×</button>${renderListingMediaSlot(t, { variant: 'detail' })}<div class="detail-body"><small>${statusPrefix}${esc(cleanDisplayText(t.cuisine)).toUpperCase()}</small><h2 id="detailDialogTitle">${esc(cleanDisplayText(t.name))}</h2><p>${esc(cleanDisplayText(t.blurb))}</p><div class="detail-tags"><span>${t.verified && t.rating ? `★ ${esc(t.rating)} (${esc(t.reviews)})` : 'Check the menu'}</span>${cleanDisplayText(t.price) ? `<span>${esc(cleanDisplayText(t.price))}</span>` : ''}<span>${esc(distanceLabel(t, 'detail'))}</span></div><div class="detail-location"><b>⌖ ${esc(cleanDisplayText(t.location))}</b><small>${esc(detailHoursNote(t))}</small>${spotNotePrimaryHtml}</div><div class="truth-card"><span class="verified-dot" aria-hidden="true">${t.verified ? '✓' : '◐'}</span><div><b>${t.verified ? 'Source-verified listing' : 'Details pending verification'}</b><small>${esc(cleanDisplayText(t.listing_type || t.availability) || 'Mobile vendor')} · ${esc(cleanDisplayText(t.city) || 'Sonoma County')} · Pacific time</small></div></div><div class="detail-exploration-actions"><button type="button" class="secondary" data-detail-log-visit="${safeId}" onclick="if(typeof openVisitJournalForBusiness==='function')openVisitJournalForBusiness('${safeId}')">✓ Log a visit</button><button type="button" class="secondary" data-detail-save-photo="${safeId}" onclick="if(typeof openPhotoNotebook==='function')openPhotoNotebook('${safeId}')">📷 Save private photo</button></div>${t.source ? `<a class="map-link" target="_blank" rel="noopener noreferrer" href="${esc(t.source)}">View published hours & menu source ↗</a>` : ''}<a class="map-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.location)}">Open location in Google Maps ↗</a><button class="detail-link" type="button" onclick="if(typeof communityReviewPlace==='function')communityReviewPlace('${safeId}')">✎ Write a local review →</button>${bookingBtnHtml}</div>`;
   openAppModal('detailModal', { onClose: closeModal, triggerEl: resolvedTrigger });
   if (typeof window !== 'undefined' && window.bitesharkFeatures && typeof window.bitesharkFeatures.syncDom === 'function') {
     window.bitesharkFeatures.syncDom();
@@ -2267,8 +2302,10 @@ if (typeof window !== 'undefined') {
   window.bitesharkOpenAreaPicker = openAreaPicker;
 }
 
-function setMode(mode) {
-  ensureDiscoverScreenActive();
+function setMode(mode, opts = {}) {
+  if (!opts || !opts.preserveActiveScreen) {
+    ensureDiscoverScreenActive();
+  }
   if (mode === 'map' && isInteractiveMapDisabledByControl()) {
     mode = 'list';
   }
@@ -2387,6 +2424,9 @@ function showScreen(name) {
   const targetScreen = document.getElementById(name + 'Screen');
   if (targetScreen) targetScreen.classList.add('active');
   document.querySelectorAll('.bottom-nav button[data-screen]').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+  if (typeof window !== 'undefined' && window.bitesharkVendorOps && typeof window.bitesharkVendorOps.syncBodyScreenClass === 'function') {
+    window.bitesharkVendorOps.syncBodyScreenClass(name);
+  }
   if (typeof window !== 'undefined' && typeof window.bitesharkOnScreenChange === 'function') {
     window.bitesharkOnScreenChange(name);
   }
@@ -2934,6 +2974,17 @@ let ownerSchedule = (() => {
 })();
 let previewOwnerRows = null;
 
+function setActiveOwnerTruckId(nextId) {
+  if (typeof nextId === 'string' && nextId.trim() && nextId !== 'owner-truck') {
+    ownerTruckId = nextId.trim();
+  }
+  return ownerTruckId;
+}
+
+function getActiveOwnerTruckId() {
+  return ownerTruckId;
+}
+
 function getActiveVendorRole() {
   if (!isOwnerAdmin) return 'preview';
   if (ownerAccess.isPlatformAdmin) return 'platform_admin';
@@ -3068,6 +3119,8 @@ function syncOwnerScheduleDay() {
   if (dayLabel) dayLabel.textContent = d ? d.toLocaleString('en', { weekday: 'short' }) : 'Date';
 
   const existing = ownerSchedule.find(s => toCalendarDateISO(s.service_date) === dateInput.value && (!s.truck_id || s.truck_id === ownerTruckId));
+  const schedLocEl = document.getElementById('vopsScheduleLocation');
+  const blockCatEl = document.getElementById('vopsScheduleBlockCatering');
   if (existing) {
     const opensEl = document.getElementById('ownerOpensAt');
     const closesEl = document.getElementById('ownerClosesAt');
@@ -3075,6 +3128,11 @@ function syncOwnerScheduleDay() {
     if (opensEl && existing.opens_at) opensEl.value = String(existing.opens_at).slice(0, 5);
     if (closesEl && existing.closes_at) closesEl.value = String(existing.closes_at).slice(0, 5);
     if (openToggle) openToggle.checked = existing.status !== 'unavailable';
+    if (schedLocEl) schedLocEl.value = existing.location || '';
+    if (blockCatEl) blockCatEl.checked = Boolean(existing.catering_unavailable);
+  } else {
+    if (schedLocEl) schedLocEl.value = '';
+    if (blockCatEl) blockCatEl.checked = false;
   }
 }
 
@@ -3243,6 +3301,9 @@ async function loadOwnerDashboard() {
     syncOwnerScheduleDay();
     renderOwnerScheduleList();
     await loadOwnerRequests();
+    if (typeof window !== 'undefined' && window.bitesharkVendorOps && typeof window.bitesharkVendorOps.loadForVendor === 'function') {
+      await window.bitesharkVendorOps.loadForVendor(ownerTruckId);
+    }
     return;
   }
 
@@ -3288,6 +3349,9 @@ async function loadOwnerDashboard() {
   syncOwnerScheduleDay();
   renderOwnerScheduleList();
   await loadOwnerRequests();
+  if (typeof window !== 'undefined' && window.bitesharkVendorOps && typeof window.bitesharkVendorOps.loadForVendor === 'function') {
+    await window.bitesharkVendorOps.loadForVendor(ownerTruckId);
+  }
 }
 
 function setOwnerRequestFilter(filter) {
@@ -3504,6 +3568,9 @@ async function updateOwnerLocation() {
         return toast(msg);
       }
       await refreshDiscoveryCatalog({ fresh: true });
+      if (typeof window !== 'undefined' && window.bitesharkVendorOps && typeof window.bitesharkVendorOps.refresh === 'function') {
+        await window.bitesharkVendorOps.refresh();
+      }
       setInlineStatus('ownerLocationMsg', 'ok', '✓ Saved to server — live location published.');
       return toast('Live location published');
     } finally {
@@ -3542,9 +3609,21 @@ async function saveOwnerSchedule() {
   const opensAt = document.getElementById('ownerOpensAt')?.value || '11:00';
   const closesAt = document.getElementById('ownerClosesAt')?.value || '20:00';
   const isOpen = !!document.getElementById('ownerIsOpen')?.checked;
-  const location = (document.getElementById('ownerLocation')?.value || '').trim() || null;
+  const schedLocInput = document.getElementById('vopsScheduleLocation');
+  const location = schedLocInput
+    ? (schedLocInput.value || '').trim() || null
+    : (document.getElementById('ownerLocation')?.value || '').trim() || null;
   const status = isOpen ? 'scheduled' : 'unavailable';
-  const entry = { truck_id: ownerTruckId, service_date: serviceDate, opens_at: opensAt, closes_at: closesAt, location, status };
+  const blockCatEl = document.getElementById('vopsScheduleBlockCatering');
+  const entry = {
+    truck_id: ownerTruckId,
+    service_date: serviceDate,
+    opens_at: opensAt,
+    closes_at: closesAt,
+    location,
+    status,
+    ...(blockCatEl ? { catering_unavailable: !!blockCatEl.checked } : {})
+  };
 
   if (isOwnerAdmin) {
     const btn = document.getElementById('ownerSaveScheduleBtn');
@@ -3585,6 +3664,9 @@ async function saveOwnerSchedule() {
         .sort((a, b) => toCalendarDateISO(a.service_date).localeCompare(toCalendarDateISO(b.service_date)));
       renderOwnerScheduleList();
       await refreshDiscoveryCatalog({ fresh: true });
+      if (typeof window !== 'undefined' && window.bitesharkVendorOps && typeof window.bitesharkVendorOps.refresh === 'function') {
+        await window.bitesharkVendorOps.refresh();
+      }
       setInlineStatus('ownerScheduleMsg', 'ok', `✓ Saved to server for ${serviceDate}.`);
       return toast('Service schedule saved');
     } finally {
@@ -3693,6 +3775,9 @@ async function saveOwnerProfile(e) {
       }
       ownerProfile = out.data;
       await refreshDiscoveryCatalog({ fresh: true });
+      if (typeof window !== 'undefined' && window.bitesharkVendorOps && typeof window.bitesharkVendorOps.refresh === 'function') {
+        await window.bitesharkVendorOps.refresh();
+      }
     } finally {
       if (saveBtn) {
         saveBtn.disabled = false;
@@ -3711,17 +3796,28 @@ async function saveOwnerProfile(e) {
 }
 
 async function shareOwnerLocation() {
-  const location = (document.getElementById('ownerLocation')?.value || '').trim() || 'Sonoma County';
-  const name = ownerProfile.display_name || 'Our food truck';
-  const shareText = `${name} is parked at ${location} — find us on BiteShark!`;
+  const snap =
+    typeof window !== 'undefined' && window.bitesharkVendorOps && typeof window.bitesharkVendorOps.getSnapshot === 'function'
+      ? window.bitesharkVendorOps.getSnapshot()
+      : null;
+  const live = snap && snap.live_service ? snap.live_service : null;
+  const location =
+    (live && live.location) ||
+    (document.getElementById('ownerLocation')?.value || '').trim() ||
+    'Sonoma County';
+  const name = (snap && snap.business && snap.business.name) || ownerProfile.display_name || 'Our food truck';
+  const origin = (typeof window !== 'undefined' && window.location && window.location.origin) || 'https://biteshark.live';
+  const targetId = (snap && snap.vendor_id) || ownerTruckId || 'mitote';
+  const shareUrl = `${origin}/?spot=${encodeURIComponent(targetId)}`;
+  const shareText = `${name} is parked at ${location} — find us on BiteShark! ${shareUrl}`;
   try {
     if (navigator.share) {
-      await navigator.share({ title: name, text: shareText, url: window.location?.origin || 'https://biteshark.live' });
+      await navigator.share({ title: name, text: `${name} is parked at ${location} — find us on BiteShark!`, url: shareUrl });
       return;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(shareText);
-      return toast('Live spot copied to clipboard!');
+      return toast('Live spot link copied to clipboard!');
     }
   } catch {}
   toast(shareText);

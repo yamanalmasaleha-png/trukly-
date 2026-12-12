@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/color-calm.css">
   <link rel="stylesheet" href="/role-experience.css">
   <link rel="stylesheet" href="/customer-profile.css">
+  <link rel="stylesheet" href="/vendor-ops.css">
 </head>
 <body>
 <div id="app">
@@ -309,25 +310,315 @@
     <div id="bookingList" class="booking-list"></div>
   </main>
 
-  <main id="ownerScreen" class="screen page-screen owner-page">
-    <div class="owner-hero">
-      <button class="back-link" onclick="showScreen('discover')">← Back to map</button>
-      <div class="owner-brand"><span class="owner-logo" id="ownerLogo">🌮</span><div><small>OWNER MODE</small><h1 id="ownerTitle">Your Food Truck</h1><p id="ownerSubtitle">Keep Sonoma County regulars in the loop.</p></div></div>
-      <div class="owner-hero-controls"><select id="ownerTruckSelect" class="owner-truck-select" aria-label="Managed truck listing" onchange="selectOwnerTruck(this.value)"><option value="mitote">Mitote Food Park</option></select><span class="status-pill" id="ownerStatusPill">● Accepting bookings</span></div>
+  <main id="ownerScreen" class="screen page-screen owner-page" aria-label="Vendor operations hub">
+    <div class="vops-shell">
+      <header class="owner-hero vops-header">
+        <div class="vops-header-top">
+          <button class="back-link vops-back-btn" type="button" data-rx-allow-readonly="1" onclick="showScreen('discover')">← Browse food map</button>
+          <div class="owner-hero-controls vops-header-controls">
+            <span id="vopsSingleBusinessBadge" class="vops-role-chip" hidden></span>
+            <select id="ownerTruckSelect" class="owner-truck-select" aria-label="Managed food business" onchange="selectOwnerTruck(this.value)"><option value="mitote">Mitote Food Park</option></select>
+          </div>
+        </div>
+        <div class="vops-identity-row">
+          <div class="owner-brand">
+            <span class="owner-logo" id="ownerLogo" aria-hidden="true">🌮</span>
+            <div class="vops-identity-copy">
+              <small id="vopsIdentityKicker">VENDOR OPERATIONS</small>
+              <h1 id="ownerTitle">Your Food Truck</h1>
+              <p id="ownerSubtitle">Keep Sonoma County regulars in the loop.</p>
+            </div>
+          </div>
+          <div class="vops-status-cluster">
+            <span class="status-pill" id="ownerStatusPill">○ Not serving</span>
+          </div>
+        </div>
+      </header>
+
+      <div id="ownerModeBanner" class="owner-banner" role="status" hidden><span><b>Preview mode</b> — Sign in with a vendor owner, vendor staff, or admin account to publish live updates. Preview changes stay on this device.</span><a href="/login.html?next=%2Fvendor">Sign in →</a></div>
+      <div id="ownerFeedback" class="bs-feedback-banner" hidden></div>
+
+      <nav class="vops-tabs" id="vendorOpsTabs" role="tablist" aria-label="Vendor operations areas">
+        <button type="button" role="tab" id="vopsTabBtnToday" class="vops-tab active" aria-selected="true" aria-controls="vopsPanelToday" tabindex="0" data-vops-tab="today" data-rx-allow-readonly="1" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.switchTab('today')">
+          <span class="vops-tab-label">Today</span>
+        </button>
+        <button type="button" role="tab" id="vopsTabBtnSchedule" class="vops-tab" aria-selected="false" aria-controls="vopsPanelSchedule" tabindex="-1" data-vops-tab="schedule" data-rx-allow-readonly="1" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.switchTab('schedule')">
+          <span class="vops-tab-label">Schedule</span>
+        </button>
+        <button type="button" role="tab" id="vopsTabBtnCustomers" class="vops-tab" aria-selected="false" aria-controls="vopsPanelCustomers" tabindex="-1" data-vops-tab="customers" data-rx-allow-readonly="1" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.switchTab('customers')">
+          <span class="vops-tab-label">Customers</span>
+          <span id="vopsCustomersBadge" class="vops-tab-badge" hidden>0</span>
+        </button>
+        <button type="button" role="tab" id="vopsTabBtnBusiness" class="vops-tab" aria-selected="false" aria-controls="vopsPanelBusiness" tabindex="-1" data-vops-tab="business" data-rx-allow-readonly="1" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.switchTab('business')">
+          <span class="vops-tab-label">Business</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: TODAY (Default Daily Operations Companion) -->
+      <section id="vopsPanelToday" class="vops-panel" role="tabpanel" aria-labelledby="vopsTabBtnToday">
+        <div id="vopsSyncBanner" class="bs-feedback-banner" role="status" hidden></div>
+
+        <article id="vopsTodayServiceCard" class="owner-card vops-hero-card">
+          <div class="vops-hero-meta">
+            <span id="vopsTodayDateLabel" class="card-label">TODAY IN SONOMA COUNTY</span>
+            <span id="vopsLiveStateBadge" class="vops-state-badge is-inactive">○ Not currently serving</span>
+          </div>
+          <h2 id="vopsTodayHeadline">Ready to open for today?</h2>
+          <p id="vopsTodayLead" class="vops-lead">Check in when you park so hungry regulars see your confirmed spot and today’s closing time.</p>
+          <div id="vopsActiveDetails" class="vops-active-details" hidden></div>
+          <div id="vopsPrimaryActionArea" class="vops-primary-actions">
+            <button type="button" class="primary vops-checkin-cta" id="vopsPrimaryCheckinBtn" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.openCheckinModal()">📍 I’m here — Check in</button>
+          </div>
+          <div id="vopsLiveControlsArea" class="vops-live-controls" hidden></div>
+        </article>
+
+        <div class="vops-today-two-col">
+          <article id="vopsTodayHoursCard" class="owner-card vops-compact-card">
+            <div class="vops-card-row-head">
+              <div>
+                <div class="card-label">TODAY’S HOURS</div>
+                <h2 id="vopsTodayHoursValue" class="vops-compact-title">No hours published for today</h2>
+              </div>
+              <button type="button" class="secondary vops-inline-btn" id="vopsEditTodayHoursBtn" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.openHoursModal()">Set hours</button>
+            </div>
+            <p id="vopsTodayHoursSub" class="vops-muted-note">Publish today’s hours during check-in or set them ahead of service.</p>
+          </article>
+
+          <article class="owner-card vops-compact-card" aria-label="Immediate operational shortcuts">
+            <div class="card-label">OPERATIONAL SHORTCUTS</div>
+            <div class="vops-shortcuts-grid">
+              <button type="button" class="vops-shortcut-btn" id="vopsShortcutPager" data-rx-allow-readonly="1" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.openKitchenQueueShortcut()">
+                <span class="vops-shortcut-icon" aria-hidden="true">🔔</span>
+                <span class="vops-shortcut-copy">
+                  <strong>Pickup queue</strong>
+                  <small id="vopsShortcutPagerMeta">0 active tickets</small>
+                </span>
+              </button>
+              <button type="button" class="vops-shortcut-btn" id="vopsShortcutInquiries" data-rx-allow-readonly="1" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.openInquiriesShortcut()">
+                <span class="vops-shortcut-icon" aria-hidden="true">📅</span>
+                <span class="vops-shortcut-copy">
+                  <strong>Event inquiries</strong>
+                  <small id="vopsShortcutInquiriesMeta">0 awaiting reply</small>
+                </span>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <article id="vopsListingPreviewCard" class="owner-card vops-preview-card">
+          <div class="vops-card-row-head">
+            <div>
+              <div class="card-label">CUSTOMER LISTING PREVIEW</div>
+              <h2 class="vops-compact-title">What customers see right now</h2>
+            </div>
+            <button type="button" class="secondary vops-inline-btn" id="vopsOpenFullPreviewBtn" data-rx-allow-readonly="1" onclick="openDetail(ownerTruckId, this)">Full detail view →</button>
+          </div>
+          <p class="vops-muted-note">Rendered directly from BiteShark’s live customer directory projection.</p>
+          <div id="vopsCanonicalCardMount" class="vops-canonical-card-mount"></div>
+        </article>
+
+        <details class="vops-direct-fallback" id="vopsLegacyLocationDisclosure">
+          <summary>Direct coordinate &amp; location form (quick manual override)</summary>
+          <article class="owner-card location-card">
+            <div class="card-label">CURRENT LOCATION</div>
+            <h2>Where are you parked?</h2>
+            <div class="mini-map"><span class="pulse-pin" id="ownerPinEmoji" aria-hidden="true">🌮</span></div>
+            <label>Location note <span aria-hidden="true">*</span><input id="ownerLocation" value="" placeholder="e.g. Courthouse Square, Santa Rosa" required></label>
+            <div class="form-row">
+              <label>Latitude (optional)<input id="ownerLat" inputmode="decimal" placeholder="e.g. 38.4358"></label>
+              <label>Longitude (optional)<input id="ownerLng" inputmode="decimal" placeholder="e.g. -122.7315"></label>
+            </div>
+            <label>Live update expires after<select id="ownerLocationTtl"><option value="120">2 hours</option><option value="240">4 hours</option><option value="480" selected>8 hours (shift)</option><option value="720">12 hours</option></select></label>
+            <button class="primary" id="ownerUpdateLocationBtn" type="button" onclick="updateOwnerLocation()">Update live location</button>
+            <p id="ownerLocationMsg" class="owner-inline-status" role="status" hidden></p>
+          </article>
+        </details>
+      </section>
+
+      <!-- TAB 2: SCHEDULE (Dated Stops, Saved Locations, Regular Weekly Hours & Event Availability) -->
+      <section id="vopsPanelSchedule" class="vops-panel" role="tabpanel" aria-labelledby="vopsTabBtnSchedule" hidden>
+        <div class="vops-schedule-grid">
+          <article class="owner-card" id="vopsDatedScheduleCard">
+            <div class="card-label">UPCOMING STOPS &amp; DATE EXCEPTIONS</div>
+            <h2>Date-specific hours &amp; stops</h2>
+            <p class="vops-muted-note">Post an upcoming pop-up stop, override hours for a specific date, or mark a date closed.</p>
+            <div id="vopsScheduleSavedChips" class="vops-chip-row" hidden></div>
+            <label class="schedule-date-field">Service date<input type="date" id="ownerScheduleDate" onchange="syncOwnerScheduleDay()"></label>
+            <label>Stop location for this date (optional)<input type="text" id="vopsScheduleLocation" maxlength="160" placeholder="e.g. Mitote corridor, Friday brewery, Farmers market…"></label>
+            <div class="hours-row"><span id="ownerScheduleWeekday">Today</span><input type="time" id="ownerOpensAt" value="11:00" aria-label="Opens at"><span>to</span><input type="time" id="ownerClosesAt" value="20:00" aria-label="Closes at"></div>
+            <label class="switch-row"><span><b>Open for walk-up service on this date</b><small>Uncheck to mark walk-up service closed on this date</small></span><input type="checkbox" id="ownerIsOpen" checked onchange="window.bitesharkVendorOps?window.bitesharkVendorOps.onScheduleOpenCheckboxChange():toggleOwnerOpenStatus()"></label>
+            <label class="switch-row"><span><b>Block private event inquiries on this date</b><small>Keep independent of walk-up hours — check only if unavailable for private catering on this date</small></span><input type="checkbox" id="vopsScheduleBlockCatering"></label>
+            <button class="primary" id="ownerSaveScheduleBtn" type="button" onclick="saveOwnerSchedule()">Save date schedule</button>
+            <p id="ownerScheduleMsg" class="owner-inline-status" role="status" hidden></p>
+            <div id="ownerScheduleList" class="owner-schedule-list"></div>
+          </article>
+
+          <article class="owner-card" id="vopsSavedLocationsCard">
+            <div class="vops-card-row-head">
+              <div>
+                <div class="card-label">SAVED SPOTS</div>
+                <h2>Reusable locations</h2>
+              </div>
+              <button type="button" class="secondary vops-inline-btn" id="vopsAddSavedSpotToggleBtn" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.toggleSavedSpotForm()">+ Add spot</button>
+            </div>
+            <p class="vops-muted-note">Save regular stops like “Friday Brewery” or “Saturday Farmers Market” for 1-tap check-in. Private to your team until you check in.</p>
+            <form id="vopsSavedSpotForm" class="vops-subform" hidden onsubmit="window.bitesharkVendorOps&&window.bitesharkVendorOps.submitSavedSpot(event)">
+              <input type="hidden" id="vopsSavedSpotEditId" value="">
+              <label>Spot nickname <span aria-hidden="true">*</span><input type="text" id="vopsSavedSpotLabel" maxlength="80" placeholder="e.g. Friday Brewery" required></label>
+              <label>Public address or location <span aria-hidden="true">*</span><input type="text" id="vopsSavedSpotAddress" maxlength="160" placeholder="e.g. 4th &amp; Mendocino, Downtown Santa Rosa" required></label>
+              <label>Arrival or parking note (optional)<input type="text" id="vopsSavedSpotNote" maxlength="160" placeholder="e.g. Patio entrance by the string lights"></label>
+              <div class="form-row">
+                <label>Usual open (optional)<input type="time" id="vopsSavedSpotOpens"></label>
+                <label>Usual close (optional)<input type="time" id="vopsSavedSpotCloses"></label>
+              </div>
+              <details class="vops-coords-disclosure">
+                <summary>Optional map pin coordinates</summary>
+                <div class="form-row">
+                  <label>Latitude<input type="text" id="vopsSavedSpotLat" inputmode="decimal" placeholder="e.g. 38.4404"></label>
+                  <label>Longitude<input type="text" id="vopsSavedSpotLng" inputmode="decimal" placeholder="e.g. -122.7141"></label>
+                </div>
+                <button type="button" class="secondary vops-inline-btn" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.fillSavedSpotGps()">⌖ Fill from my current GPS</button>
+              </details>
+              <p id="vopsSavedSpotMsg" class="owner-inline-status" role="status" hidden></p>
+              <div class="vops-btn-row">
+                <button type="submit" class="primary vops-inline-btn" id="vopsSavedSpotSaveBtn">Save spot</button>
+                <button type="button" class="secondary vops-inline-btn" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.toggleSavedSpotForm(false)">Cancel</button>
+              </div>
+            </form>
+            <div id="vopsSavedSpotsList" class="vops-saved-list"></div>
+          </article>
+
+          <article class="owner-card" id="vopsWeeklyHoursCard">
+            <div class="vops-card-row-head">
+              <div>
+                <div class="card-label">REGULAR WEEKLY HOURS</div>
+                <h2>Recurring weekly defaults</h2>
+              </div>
+              <button type="button" class="secondary vops-inline-btn" id="vopsCopyMonWeekdaysBtn" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.copyMondayToWeekdays()">Copy Mon → Fri</button>
+            </div>
+            <p class="vops-muted-note">Fallback hours shown when no date-specific stop or live check-in is active. Date schedules and live check-ins always take priority.</p>
+            <div id="vopsWeeklyHoursRows" class="vops-weekly-rows"></div>
+            <p id="vopsWeeklyHoursMsg" class="owner-inline-status" role="status" hidden></p>
+            <div class="vops-btn-row">
+              <button type="button" class="primary" id="vopsSaveWeeklyHoursBtn" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.saveWeeklyHours()">Save regular weekly hours</button>
+            </div>
+          </article>
+
+          <article class="owner-card" id="vopsCateringAvailabilityCard">
+            <div class="card-label">PRIVATE EVENT AVAILABILITY</div>
+            <h2>Catering &amp; private event inquiries</h2>
+            <p class="vops-muted-note">Separate from daily walk-up status: ending today’s street service early or closing on a rainy Tuesday keeps future catering inquiries open unless paused here.</p>
+            <label class="switch-row">
+              <span>
+                <b id="vopsCateringStatusLabel">Accepting private event inquiries</b>
+                <small id="vopsCateringStatusSub">Customers can send event requests for future dates</small>
+              </span>
+              <input type="checkbox" id="vopsCateringGlobalToggle" checked onchange="window.bitesharkVendorOps&&window.bitesharkVendorOps.toggleGlobalCateringAvailability(this.checked)">
+            </label>
+            <p id="vopsCateringMsg" class="owner-inline-status" role="status" hidden></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 3: CUSTOMERS (Pickup Pager Queue, Event Inquiries & Marketing Kit) -->
+      <section id="vopsPanelCustomers" class="vops-panel" role="tabpanel" aria-labelledby="vopsTabBtnCustomers" hidden>
+        <div class="vops-customers-stack">
+          <article class="owner-card requests-card pager-owner" id="vopsPagerOwnerCard">
+            <div class="vops-card-row-head">
+              <div>
+                <div class="card-label">PICKUP PAGER QUEUE</div>
+                <h2>Kitchen pickup tickets</h2>
+              </div>
+              <button class="secondary vops-inline-btn" type="button" onclick="loadKitchen()">Refresh queue ↻</button>
+            </div>
+            <p>Issue a private browser pickup ticket, then tap <b>Mark ready</b> when the order is up. Customers see live status updates in their open browser tab (background push alerts depend on environment push configuration).</p>
+            <div id="kitchenPanel">
+              <form id="pagerCreateForm" onsubmit="createPager(event)">
+                <div class="form-row">
+                  <label>Selected vendor<input id="pagerVendor" readonly aria-readonly="true" maxlength="80" placeholder="Managed vendor"></label>
+                  <label>Pickup number <span aria-hidden="true">*</span><input id="pagerTicket" required maxlength="40" placeholder="e.g. 24"></label>
+                </div>
+                <button class="primary" id="pagerCreateButton" type="submit">Create pickup pager</button>
+              </form>
+              <p id="kitchenMessage" role="status"></p>
+              <div id="kitchenQueue"></div>
+            </div>
+            <div class="pager-owner-demo vops-pager-demo-box">
+              <span><b>Training / demonstration mode</b> — Practice in browser memory without creating real customer tickets.</span>
+              <button type="button" class="secondary vops-inline-btn" data-rx-allow-readonly="1" onclick="openPager();startPagerDemo()">🎮 Practice sample demo</button>
+            </div>
+          </article>
+
+          <article class="owner-card requests-card" id="vopsInquiriesCard">
+            <div class="requests-head">
+              <div>
+                <div class="card-label">EVENT INQUIRIES</div>
+                <h2>Catering requests <span class="count-badge" id="ownerRequestCount">0</span></h2>
+              </div>
+              <div class="request-tabs" role="tablist" aria-label="Filter booking requests">
+                <button type="button" role="tab" aria-selected="true" class="req-tab active" data-req-filter="pending" data-rx-allow-readonly="1" onclick="setOwnerRequestFilter('pending')">Pending</button>
+                <button type="button" role="tab" aria-selected="false" class="req-tab" data-req-filter="accepted" data-rx-allow-readonly="1" onclick="setOwnerRequestFilter('accepted')">Accepted</button>
+                <button type="button" role="tab" aria-selected="false" class="req-tab" data-req-filter="all" data-rx-allow-readonly="1" onclick="setOwnerRequestFilter('all')">All</button>
+              </div>
+            </div>
+            <div class="owner-stats vops-inquiry-stats">
+              <div><b id="statTotalRequests">0</b><span>total requests</span></div>
+              <div><b id="statPendingRequests">0</b><span>pending review</span></div>
+              <div><b id="statAcceptedRequests">0</b><span>accepted events</span></div>
+            </div>
+            <p id="vopsStaffInquiryNotice" class="vops-muted-note" hidden>Viewing as Vendor Staff — only approved Vendor Owners can accept or decline event inquiries.</p>
+            <div id="ownerRequests"></div>
+          </article>
+
+          <div id="vopsCustomersMarketingHost">
+            <article class="owner-card requests-card" id="ownerMarketingCard">
+              <div class="card-label">SHARE &amp; PROMOTE</div>
+              <h2>Share spot &amp; marketing kit</h2>
+              <p>Copy your direct BiteShark listing link, share today’s live spot, or generate a social caption and downloadable SVG promo card.</p>
+              <div class="vops-btn-row">
+                <button class="primary vops-inline-btn" type="button" data-rx-allow-readonly="1" onclick="shareOwnerLocation()">📤 Share live spot</button>
+                <button class="secondary vops-inline-btn" type="button" data-rx-allow-readonly="1" onclick="openOwnerMarketingKit()">📣 Open marketing kit</button>
+              </div>
+              <div id="ownerMarketingPanel" class="owner-marketing-panel" hidden></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: BUSINESS (Profile, Photos, Team Invitations, Moderation & Support) -->
+      <section id="vopsPanelBusiness" class="vops-panel" role="tabpanel" aria-labelledby="vopsTabBtnBusiness" hidden>
+        <section class="owner-grid vops-business-grid" id="vopsBusinessGrid">
+          <article class="owner-card owner-actions" id="vopsBusinessProfileCard">
+            <div class="card-label">LISTING PROFILE</div>
+            <h2>Business details &amp; packages</h2>
+            <div id="vopsBusinessSummary" class="vops-business-summary"></div>
+            <button class="owner-action" id="ownerEditProfileBtn" type="button" onclick="openOwnerProfileModal()"><span aria-hidden="true">☷</span><b>Edit listing profile</b><small id="ownerEditProfileSub">Update name, cuisine, bio &amp; booking status</small></button>
+            <button class="owner-action" type="button" data-rx-allow-readonly="1" onclick="openDetail(ownerTruckId, this)"><span aria-hidden="true">◉</span><b>Preview customer listing</b><small>Inspect your live BiteShark directory card &amp; details</small></button>
+            <button class="owner-action" type="button" data-rx-allow-readonly="1" onclick="openBooking(ownerTruckId)"><span aria-hidden="true">✦</span><b>Preview event packages</b><small>View customer catering package inquiry form</small></button>
+          </article>
+
+          <article class="owner-card photo-manager">
+            <div class="card-label">MENU &amp; BRANDING PHOTOS</div>
+            <h2>Preview listing photos (device only)</h2>
+            <p class="meta">Previews stay in this browser tab only and are not uploaded to your public listing. Public listing photos require platform image-rights verification.</p>
+            <div class="owner-photo-grid" id="ownerPhotoGrid">
+              <label class="upload-tile">＋<small>Preview photos</small><input type="file" accept="image/*" multiple aria-label="Choose photos to preview locally in this tab" onchange="previewOwnerPhotos(event)"></label>
+              <div class="owner-photo sample-one" aria-hidden="true">🌮</div>
+              <div class="owner-photo sample-two" aria-hidden="true">🚚</div>
+            </div>
+            <p id="ownerPhotoMsg" class="owner-inline-status" role="status" hidden></p>
+          </article>
+
+          <article class="owner-card requests-card" id="ownerModerationCard" hidden>
+            <div class="card-label">LOCAL COMMUNITY MODERATION</div>
+            <h2>Keep the conversation useful.</h2>
+            <p>Review community submissions before they become public. Only authorized moderators and platform admins can approve or reject posts.</p>
+            <button class="secondary vops-inline-btn" type="button" onclick="communityOpenModeration()">Open moderation queue</button>
+            <div id="communityModeration" hidden aria-label="Community moderation queue"></div>
+          </article>
+        </section>
+      </section>
     </div>
-    <div id="ownerModeBanner" class="owner-banner" role="status" hidden><span><b>Preview mode</b> — Sign in with a vendor owner, vendor staff, or admin account to publish live updates. Preview changes stay on this device.</span><a href="/login.html?next=/">Sign in →</a></div>
-    <div id="ownerFeedback" class="bs-feedback-banner" hidden></div>
-    <div class="owner-stats"><div><b id="statTotalRequests">0</b><span>total requests</span></div><div><b id="statPendingRequests">0</b><span>pending review</span></div><div><b id="statAcceptedRequests">0</b><span>accepted events</span></div></div>
-    <section class="owner-grid">
-      <article class="owner-card requests-card" id="ownerMarketingCard"><div class="card-label">SPREAD THE GOOD WORD</div><h2>Vendor marketing kit</h2><p>Generate a social caption, direct listing link, and downloadable SVG promo card scoped to your managed listing.</p><button class="secondary" type="button" onclick="openOwnerMarketingKit()">📣 Open marketing kit</button><div id="ownerMarketingPanel" class="owner-marketing-panel" hidden></div></article>
-      <article class="owner-card requests-card pager-owner"><div class="card-label">DIGITAL PICKUP PAGER</div><h2>Ring the dinner bell.</h2><p>Create a private pickup link, then move each ticket from cooking to ready. Scoped to your authorized vendor queue.</p><div class="pager-owner-demo"><button type="button" class="secondary" onclick="openPager();startPagerDemo()">🎮 Try the customer demo</button><button type="button" class="secondary" onclick="loadKitchen()">Open real kitchen queue</button></div><div id="kitchenPanel" hidden><form id="pagerCreateForm" onsubmit="createPager(event)"><div class="form-row"><label>Selected vendor<input id="pagerVendor" readonly aria-readonly="true" maxlength="80" placeholder="Managed vendor"></label><label>Pickup number<input id="pagerTicket" required maxlength="40" placeholder="e.g. 24"></label></div><button class="primary" id="pagerCreateButton">Create pickup pager</button></form><p id="kitchenMessage" role="status"></p><div id="kitchenQueue"></div><button class="detail-link" type="button" onclick="loadKitchen()">Refresh queue ↻</button></div></article>
-      <article class="owner-card requests-card" id="ownerModerationCard"><div class="card-label">LOCAL COMMUNITY</div><h2>Keep the conversation useful.</h2><p>Review community submissions before they become public. Only authorized moderators and platform admins can approve or reject posts.</p><button class="secondary" type="button" onclick="communityOpenModeration()">Open moderation queue</button><div id="communityModeration" hidden aria-label="Community moderation queue"></div></article>
-      <article class="owner-card location-card"><div class="card-label">CURRENT LOCATION</div><h2>Where are you parked?</h2><div class="mini-map"><span class="pulse-pin" id="ownerPinEmoji" aria-hidden="true">🌮</span></div><label>Location note <span aria-hidden="true">*</span><input id="ownerLocation" value="Ross Street, Downtown Santa Rosa" required></label><div class="form-row"><label>Latitude (optional)<input id="ownerLat" inputmode="decimal" placeholder="e.g. 38.4358"></label><label>Longitude (optional)<input id="ownerLng" inputmode="decimal" placeholder="e.g. -122.7315"></label></div><label>Live update expires after<select id="ownerLocationTtl"><option value="120">2 hours</option><option value="240">4 hours</option><option value="480" selected>8 hours (shift)</option><option value="720">12 hours</option></select></label><button class="primary" id="ownerUpdateLocationBtn" type="button" onclick="updateOwnerLocation()">Update live location</button><p id="ownerLocationMsg" class="owner-inline-status" role="status" hidden></p></article>
-      <article class="owner-card"><div class="card-label">SERVICE SCHEDULE</div><h2>Hours &amp; availability</h2><label class="schedule-date-field">Service date<input type="date" id="ownerScheduleDate" onchange="syncOwnerScheduleDay()"></label><div class="hours-row"><span id="ownerScheduleWeekday">Today</span><input type="time" id="ownerOpensAt" value="11:00" aria-label="Opens at"><span>to</span><input type="time" id="ownerClosesAt" value="20:00" aria-label="Closes at"></div><label class="switch-row"><span><b>Open &amp; bookable</b><small>Mark unavailable to block event requests on this date</small></span><input type="checkbox" id="ownerIsOpen" checked onchange="toggleOwnerOpenStatus()"></label><button class="secondary" id="ownerSaveScheduleBtn" type="button" onclick="saveOwnerSchedule()">Save schedule</button><p id="ownerScheduleMsg" class="owner-inline-status" role="status" hidden></p><div id="ownerScheduleList" class="owner-schedule-list"></div></article>
-      <article class="owner-card photo-manager"><div class="card-label">MENU PHOTOS</div><h2>Preview listing photos (device only)</h2><p class="meta">Previews stay in this browser tab only and are not uploaded to the public listing. Public photos require verified image rights before publishing.</p><div class="owner-photo-grid" id="ownerPhotoGrid"><label class="upload-tile">＋<small>Preview photos</small><input type="file" accept="image/*" multiple aria-label="Choose photos to preview locally in this tab" onchange="previewOwnerPhotos(event)"></label><div class="owner-photo sample-one" aria-hidden="true">🌮</div><div class="owner-photo sample-two" aria-hidden="true">🚚</div></div><p id="ownerPhotoMsg" class="owner-inline-status" role="status" hidden></p></article>
-      <article class="owner-card owner-actions"><div class="card-label">QUICK ACTIONS</div><h2>Run today’s service</h2><button class="owner-action" id="ownerEditProfileBtn" type="button" onclick="openOwnerProfileModal()"><span aria-hidden="true">☷</span><b>Edit listing profile</b><small id="ownerEditProfileSub">Update name, cuisine, bio &amp; booking status</small></button><button class="owner-action" type="button" onclick="shareOwnerLocation()"><span aria-hidden="true">◉</span><b>Share live spot</b><small>Copy or share your current parked address</small></button><button class="owner-action" type="button" onclick="openBooking(ownerTruckId)"><span aria-hidden="true">✦</span><b>Preview packages</b><small>Test the customer booking flow</small></button></article>
-      <article class="owner-card requests-card"><div class="requests-head"><div><div class="card-label">BOOKING REQUESTS</div><h2>Opportunities <span class="count-badge" id="ownerRequestCount">0</span></h2></div><div class="request-tabs" role="tablist" aria-label="Filter booking requests"><button type="button" role="tab" aria-selected="true" class="req-tab active" data-req-filter="pending" onclick="setOwnerRequestFilter('pending')">Pending</button><button type="button" role="tab" aria-selected="false" class="req-tab" data-req-filter="accepted" onclick="setOwnerRequestFilter('accepted')">Accepted</button><button type="button" role="tab" aria-selected="false" class="req-tab" data-req-filter="all" onclick="setOwnerRequestFilter('all')">All</button></div></div><div id="ownerRequests"></div></article>
-    </section>
   </main>
 
   <main id="welcomeScreen" class="screen page-screen welcome-screen" aria-labelledby="welcomeHeading">
@@ -455,6 +746,132 @@
 </form></div>
 <div class="modal-backdrop" id="distanceModal" onclick="if(event.target===this)closeDistanceModal()"><div class="distance-modal" role="dialog" aria-modal="true" aria-labelledby="distanceModalTitle"><button type="button" class="modal-close" aria-label="Close distance filter" onclick="closeDistanceModal()">×</button><small>DISTANCE</small><h2 id="distanceModalTitle">How far would you roam?</h2><label for="distanceRange" class="sr-only">Search radius in miles</label><input id="distanceRange" type="range" min="1" max="30" value="30" aria-describedby="rangeValue" oninput="setDistance(this.value)"><div class="range-labels"><span>1 mi</span><b id="rangeValue">30 miles</b><span>30 mi</span></div><button type="button" class="primary" onclick="closeDistanceModal();applyFilters()">Show trucks</button></div></div>
 <div class="modal-backdrop" id="areaModal" onclick="if(event.target===this)closeAreaModal()"><div class="distance-modal area-modal" role="dialog" aria-modal="true" aria-labelledby="areaModalTitle"><button type="button" class="modal-close" aria-label="Close area selector" onclick="closeAreaModal()">×</button><small>BROWSING AREA</small><h2 id="areaModalTitle">Explore Sonoma County</h2><p class="area-modal-copy">Choose an area to filter listings, or request your device location to calculate measured distances.</p><button type="button" class="primary area-locate-btn" id="areaUseLocationBtn" onclick="closeAreaModal();locateMe()">⌖ Use my location</button><div class="area-town-grid" role="group" aria-label="Choose Sonoma County area"><button type="button" class="area-town-btn active" id="areaAllSonomaBtn" data-area-town="" aria-pressed="true" onclick="selectManualArea('')">All Sonoma County</button><button type="button" class="area-town-btn" data-area-town="Santa Rosa" aria-pressed="false" onclick="selectManualArea('Santa Rosa')">Santa Rosa</button><button type="button" class="area-town-btn" data-area-town="Petaluma" aria-pressed="false" onclick="selectManualArea('Petaluma')">Petaluma</button><button type="button" class="area-town-btn" data-area-town="Rohnert Park" aria-pressed="false" onclick="selectManualArea('Rohnert Park')">Rohnert Park</button><button type="button" class="area-town-btn" data-area-town="Cotati" aria-pressed="false" onclick="selectManualArea('Cotati')">Cotati</button><button type="button" class="area-town-btn" data-area-town="Sonoma" aria-pressed="false" onclick="selectManualArea('Sonoma')">Sonoma</button><button type="button" class="area-town-btn" data-area-town="Sebastopol" aria-pressed="false" onclick="selectManualArea('Sebastopol')">Sebastopol</button><button type="button" class="area-town-btn" data-area-town="Healdsburg" aria-pressed="false" onclick="selectManualArea('Healdsburg')">Healdsburg</button></div></div></div>
+<div class="modal-backdrop" id="vendorCheckinModal" onclick="if(event.target===this&&window.bitesharkVendorOps)window.bitesharkVendorOps.closeCheckinModal()">
+  <form class="booking-modal vops-modal" id="vopsCheckinForm" role="dialog" aria-modal="true" aria-labelledby="vopsCheckinModalTitle" novalidate onsubmit="window.bitesharkVendorOps&&window.bitesharkVendorOps.submitCheckin(event)">
+    <button type="button" class="modal-close" aria-label="Close check-in dialog" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.closeCheckinModal()">×</button>
+    <small id="vopsCheckinEyebrow">DAILY CHECK-IN</small>
+    <h2 id="vopsCheckinModalTitle">Where are you serving today?</h2>
+    <p id="vopsCheckinSubtitle" class="vops-modal-sub">Pick a spot or use GPS, confirm today’s hours, and go live for customers.</p>
+
+    <div class="vops-checkin-section">
+      <button type="button" class="secondary vops-gps-btn" id="vopsUseGpsBtn" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.requestCheckinGps()">⌖ Use my current location</button>
+      <p id="vopsGpsStatusMsg" class="vops-gps-status" role="status" hidden></p>
+      <div id="vopsQuickSpotPickers" class="vops-spot-pickers"></div>
+    </div>
+
+    <div class="vops-checkin-section">
+      <label for="vopsCheckinPlaceSearch">Search Sonoma County spots or saved locations (optional)
+        <input type="search" id="vopsCheckinPlaceSearch" autocomplete="off" placeholder="Search town, plaza, market, or saved spot…" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.filterSpotSuggestions(this.value)">
+      </label>
+      <div id="vopsSpotSearchResults" class="vops-chip-row" hidden></div>
+
+      <label for="vopsCheckinLocation">Location name or street address <span aria-hidden="true">*</span>
+        <input type="text" id="vopsCheckinLocation" maxlength="160" required placeholder="e.g. Courthouse Square, Downtown Santa Rosa" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.onManualLocationInput()">
+      </label>
+      <div id="vopsCoordConfirmBar" class="vops-coord-pill is-text" role="status">Text location only — customers see your written address without a precise map pin.</div>
+      <div id="vopsCheckinMapWrap" class="vops-checkin-map-wrap" hidden>
+        <div id="vopsCheckinMiniMap" class="vops-checkin-minimap" aria-label="Drag pin to fine-tune parked spot"></div>
+        <small class="vops-map-caption">Drag the pin or tap the map to adjust your exact spot, or <button type="button" class="vops-text-btn" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.clearCheckinCoordinates()">use text-only address</button>.</small>
+      </div>
+
+      <label for="vopsCheckinNote">Arrival or service note (optional, up to 160 chars)
+        <input type="text" id="vopsCheckinNote" maxlength="160" placeholder="e.g. Parked on 4th St side · Fresh birria ready">
+      </label>
+      <div class="vops-chip-row" aria-label="Quick note suggestions">
+        <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Fresh batch ready')">Fresh batch ready</button>
+        <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Open late tonight')">Open late tonight</button>
+        <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Parked near main entrance')">Near main entrance</button>
+      </div>
+
+      <details class="vops-coords-disclosure" id="vopsAdvancedCoordsDetails">
+        <summary>Advanced: exact coordinates (optional)</summary>
+        <div class="form-row">
+          <label for="vopsCheckinLat">Latitude<input type="text" id="vopsCheckinLat" inputmode="decimal" placeholder="e.g. 38.4404" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.onManualCoordsInput()"></label>
+          <label for="vopsCheckinLng">Longitude<input type="text" id="vopsCheckinLng" inputmode="decimal" placeholder="e.g. -122.7141" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.onManualCoordsInput()"></label>
+        </div>
+      </details>
+    </div>
+
+    <div class="vops-checkin-section vops-hours-box">
+      <div class="vops-section-head">
+        <strong>Today’s hours</strong>
+        <small id="vopsHoursProvenanceNote" class="vops-provenance"></small>
+      </div>
+      <div class="vops-mode-toggle" role="group" aria-label="When are you starting service?">
+        <button type="button" id="vopsModeServingNow" class="vops-mode-btn active" aria-pressed="true" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.setCheckinMode('serving_now')">● Serving now</button>
+        <button type="button" id="vopsModeOpeningLater" class="vops-mode-btn" aria-pressed="false" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.setCheckinMode('opening_later')">◐ Opening later today</button>
+      </div>
+      <div class="form-row">
+        <label for="vopsCheckinOpens">Opens at<input type="time" id="vopsCheckinOpens" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.updateExpirationPreview()"></label>
+        <label for="vopsCheckinCloses">Closes at<input type="time" id="vopsCheckinCloses" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.updateExpirationPreview()"></label>
+      </div>
+      <div class="vops-chip-row" aria-label="Common shift presets">
+        <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.applyShiftPreset('11:00','15:00')">Lunch 11a–3p</button>
+        <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.applyShiftPreset('11:00','20:00')">All day 11a–8p</button>
+        <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.applyShiftPreset('16:00','21:00')">Evening 4p–9p</button>
+      </div>
+      <label for="vopsCheckinExpiryMode" class="vops-expiry-label">Live location expires
+        <select id="vopsCheckinExpiryMode" onchange="window.bitesharkVendorOps&&window.bitesharkVendorOps.updateExpirationPreview()">
+          <option value="closing" selected>Automatically at today’s closing time</option>
+          <option value="120">After 2 hours</option>
+          <option value="240">After 4 hours</option>
+          <option value="480">After 8 hours</option>
+          <option value="720">After 12 hours</option>
+        </select>
+      </label>
+      <p id="vopsExpirySummaryText" class="vops-muted-note"></p>
+    </div>
+
+    <div class="vops-checkin-section vops-remember-box">
+      <label class="switch-row vops-remember-switch" for="vopsCheckinRemember">
+        <span><b>Remember this spot for future check-ins</b><small>Save privately to your team’s reusable spots list</small></span>
+        <input type="checkbox" id="vopsCheckinRemember" onchange="window.bitesharkVendorOps&&window.bitesharkVendorOps.onRememberToggle(this.checked)">
+      </label>
+      <div id="vopsRememberLabelWrap" hidden>
+        <label for="vopsCheckinSaveLabel">Spot nickname (e.g. Friday Brewery, Saturday Market)
+          <input type="text" id="vopsCheckinSaveLabel" maxlength="80" placeholder="e.g. Downtown Santa Rosa">
+        </label>
+      </div>
+    </div>
+
+    <div id="vopsCheckinError" class="form-error" role="alert" hidden></div>
+    <button type="submit" class="primary vops-publish-btn" id="vopsPublishCheckinBtn">Go live on BiteShark</button>
+  </form>
+</div>
+
+<div class="modal-backdrop" id="vendorHoursModal" onclick="if(event.target===this&&window.bitesharkVendorOps)window.bitesharkVendorOps.closeHoursModal()">
+  <form class="distance-modal vops-modal" role="dialog" aria-modal="true" aria-labelledby="vopsHoursModalTitle" novalidate onsubmit="window.bitesharkVendorOps&&window.bitesharkVendorOps.submitQuickHours(event)">
+    <button type="button" class="modal-close" aria-label="Close today's hours editor" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.closeHoursModal()">×</button>
+    <small>TODAY’S SERVICE HOURS</small>
+    <h2 id="vopsHoursModalTitle">Update today’s hours</h2>
+    <p class="vops-modal-sub">Updates your public hours for today (Pacific time) and aligns any active check-in expiration.</p>
+    <div class="form-row">
+      <label for="vopsQuickOpens">Opens at<input type="time" id="vopsQuickOpens" required></label>
+      <label for="vopsQuickCloses">Closes at<input type="time" id="vopsQuickCloses" required></label>
+    </div>
+    <div class="vops-chip-row">
+      <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.extendQuickClosing(60)">+1 hr later</button>
+      <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.extendQuickClosing(-60)">Close 1 hr earlier</button>
+    </div>
+    <div id="vopsQuickHoursError" class="form-error" role="alert" hidden></div>
+    <button type="submit" class="primary" id="vopsSaveQuickHoursBtn">Save today’s hours</button>
+  </form>
+</div>
+
+<div class="modal-backdrop" id="vendorEndServiceModal" onclick="if(event.target===this&&window.bitesharkVendorOps)window.bitesharkVendorOps.closeEndServiceModal()">
+  <div class="distance-modal vops-modal" role="dialog" aria-modal="true" aria-labelledby="vopsEndModalTitle">
+    <button type="button" class="modal-close" aria-label="Cancel ending service" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.closeEndServiceModal()">×</button>
+    <small>END TODAY’S SERVICE</small>
+    <h2 id="vopsEndModalTitle">Wrap up service for today?</h2>
+    <p class="vops-modal-sub">Customers will immediately see your business as closed for walk-up service today and your live map pin will expire. Your business profile, saved spots, upcoming schedule, and private event settings stay intact.</p>
+    <div id="vopsEndServiceError" class="form-error" role="alert" hidden></div>
+    <div class="vops-btn-row">
+      <button type="button" class="primary vops-danger-btn" id="vopsConfirmEndServiceBtn" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.confirmEndService()">End today’s service</button>
+      <button type="button" class="secondary" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.closeEndServiceModal()">Keep serving</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <script src="/diagnostics-client.js"></script>
@@ -475,4 +892,5 @@
 <script src="/customer-profile.js"></script>
 <script src="/greatest-hits.js"></script>
 <script src="/greatest-hits-sharing.js"></script>
+<script src="/vendor-ops.js"></script>
 </body></html>

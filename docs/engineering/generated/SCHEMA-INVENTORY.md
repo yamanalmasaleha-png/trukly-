@@ -5,14 +5,14 @@
 > - **Repository**: `https://github.com/yamanalmasaleha-png/trukly-`
 > - **Provenance Mode**: `committed_source_digest` *(branch/detached-HEAD invariant; commit-bound runs use `npm run registry:scan -- --include-timestamp`)*
 > - **Generator**: `biteshark-code-registry@2.0.0` (`biteshark.code-registry.v2`)
-> - **Source Analysis Digest**: `b0177106fca18d362982a6c2d27f7dc47b959f103824795417295fd3e5526b8e`
+> - **Source Analysis Digest**: `cbd84b4510d9534d9bc3c82852a6df28269b74d9afe62965c36d83f6dc33f9d1`
 > - **Analysis Scope & Limits**: Static AST, HTML, CSS, and SQL analysis without executing application modules. Relationships distinguish confirmed_static, documented_wrapper, inferred_candidate, and dynamic_unresolved; static analysis does not prove runtime behavioral correctness.
 
 ## Schema Provenance & Verification Scope
 - **Static Basis**: `reconstructed_from_repository_migrations` *(reconstructed offline from `migrations/*.sql` and `scripts/run-migrations.cjs`; this static file alone does **not** prove a live database check ran)*
 - **Live PostgreSQL Catalog Verification**: Run `node tools/code-registry/cli.mjs validate --verify-db` (enforced in CI `postgres-backend-hardening`) to cross-check reconstructed tables, columns, normalized types, nullability, default presence, primary/unique/foreign-key constraints, indexes, and `FORCE ROW LEVEL SECURITY` policies against PostgreSQL `pg_catalog`.
-- **Migrations Indexed**: **30**
-- **Tables Indexed**: **59** (**46** with `FORCE ROW LEVEL SECURITY`)
+- **Migrations Indexed**: **31**
+- **Tables Indexed**: **60** (**47** with `FORCE ROW LEVEL SECURITY`)
 - **Views / Functions / Triggers**: **1** views, **9** SQL functions, **7** triggers
 
 ## 1. Ordered SQL Migration Ledger
@@ -49,6 +49,7 @@
 | 28 | [migrations/028_exploration_photo_reconciliation.sql](../../../migrations/028_exploration_photo_reconciliation.sql) | `0393c64b9001f398` | — | — | 2 | No |
 | 29 | [migrations/029_customer_profiles_collections_and_sharing.sql](../../../migrations/029_customer_profiles_collections_and_sharing.sql) | `5047db23f7a39e79` | `customer_profiles`, `customer_sharing_eligibility`, `customer_collections`, `customer_collection_photo_attachments`, `customer_collection_entries`, `customer_collection_shares`, `customer_share_reports`, `customer_share_moderation_events` | `customer_collection_entries`, `customer_collection_photo_attachments`, `customer_collection_shares`, `customer_collections`, `customer_profiles`, `customer_share_moderation_events`, `customer_share_reports`, `customer_sharing_eligibility` | 18 | No |
 | 30 | [migrations/030_audit_security_and_rls_hardening.sql](../../../migrations/030_audit_security_and_rls_hardening.sql) | `d45253ca937e74d9` | — | `favorites`, `notification_settings`, `platform_roles`, `vendor_memberships` | 2 | No |
+| 31 | [migrations/031_vendor_operations_and_saved_locations.sql](../../../migrations/031_vendor_operations_and_saved_locations.sql) | `26d4fe6cadca9712` | `vendor_saved_locations` | `owner_profiles`, `owner_schedule`, `truck_settings`, `vendor_saved_locations` | 1 | No |
 
 ## 2. Entity-Relationship Diagram (Generated from Foreign Keys)
 
@@ -526,6 +527,7 @@ erDiagram
     text cuisine
     boolean accepting_bookings
     timestamptz updated_at
+    jsonb regular_weekly_hours
   }
   owner_schedule {
     uuid id PK
@@ -536,6 +538,7 @@ erDiagram
     text location
     text status
     timestamptz updated_at
+    boolean catering_unavailable
   }
   pager_notification_deliveries {
     uuid id PK
@@ -704,6 +707,8 @@ erDiagram
     text location_accuracy
     timestamptz observed_at
     timestamptz expires_at
+    text service_status
+    text location_note
   }
   vendor_application_evidence {
     uuid id PK
@@ -741,6 +746,22 @@ erDiagram
     text user_id PK
     text role
     text granted_by
+    timestamptz created_at
+  }
+  vendor_saved_locations {
+    uuid id PK
+    text vendor_id FK
+    text label
+    text location_text
+    double_precision lat
+    double_precision lng
+    text location_accuracy
+    text location_note
+    time usual_opens_at
+    time usual_closes_at
+    timestamptz last_used_at
+    integer use_count
+    text created_by
     timestamptz created_at
   }
   vendor_status_history {
@@ -840,10 +861,11 @@ erDiagram
   vendors ||--o{ vendor_applications : "target_vendor_id"
   vendors ||--o{ vendor_applications : "approved_vendor_id"
   vendors ||--o{ vendor_memberships : "vendor_id"
+  vendors ||--o{ vendor_saved_locations : "vendor_id"
   vendors ||--o{ vendor_status_history : "vendor_id"
 ```
 
-## 3. Reconstructed Table & RLS Catalog (59 Tables)
+## 3. Reconstructed Table & RLS Catalog (60 Tables)
 
 ### Table `account_invitation_events`
 - **Created in**: `023_invitation_delivery_and_lifecycle.sql`
@@ -1796,7 +1818,7 @@ erDiagram
   - `notification_settings_owner_all` (`FOR ALL`, GUCs: `app.admin_portal`, `app.auth_internal`, `app.user_id`) — `030_audit_security_and_rls_hardening.sql`
 
 ### Table `owner_profiles`
-- **Created in**: `005_create_owner_profiles.sql` | **Altered in**: `011_vendor_authz_and_audit.sql`
+- **Created in**: `005_create_owner_profiles.sql` | **Altered in**: `011_vendor_authz_and_audit.sql`, `031_vendor_operations_and_saved_locations.sql`
 - **Row-Level Security**: Enabled = `false`, Forced = `false`
 
 | Column | SQL Type | PK | Not Null | Default | Foreign Key | Origin Migration |
@@ -1807,11 +1829,12 @@ erDiagram
 | `cuisine` | `TEXT` | — | No | — | — | `005_create_owner_profiles.sql` |
 | `accepting_bookings` | `BOOLEAN` | — | Yes | `true` | — | `005_create_owner_profiles.sql` |
 | `updated_at` | `TIMESTAMPTZ` | — | Yes | `now()` | — | `005_create_owner_profiles.sql` |
+| `regular_weekly_hours` | `JSONB` | — | No | — | — | `031_vendor_operations_and_saved_locations.sql` |
 
-- **Constraints (2)**: `owner_profiles_pkey` (PRIMARY KEY), `owner_profiles_vendor_fk` (FOREIGN KEY)
+- **Constraints (3)**: `owner_profiles_pkey` (PRIMARY KEY), `owner_profiles_vendor_fk` (FOREIGN KEY), `owner_profiles_regular_weekly_hours_chk` (CHECK)
 
 ### Table `owner_schedule`
-- **Created in**: `006_create_owner_schedule.sql` | **Altered in**: `011_vendor_authz_and_audit.sql`, `014_unified_discovery_catalog.sql`
+- **Created in**: `006_create_owner_schedule.sql` | **Altered in**: `011_vendor_authz_and_audit.sql`, `014_unified_discovery_catalog.sql`, `031_vendor_operations_and_saved_locations.sql`
 - **Row-Level Security**: Enabled = `false`, Forced = `false`
 
 | Column | SQL Type | PK | Not Null | Default | Foreign Key | Origin Migration |
@@ -1824,6 +1847,7 @@ erDiagram
 | `location` | `TEXT` | — | No | — | — | `006_create_owner_schedule.sql` |
 | `status` | `TEXT` | — | Yes | `'scheduled'` | — | `006_create_owner_schedule.sql` |
 | `updated_at` | `TIMESTAMPTZ` | — | Yes | `now()` | — | `014_unified_discovery_catalog.sql` |
+| `catering_unavailable` | `BOOLEAN` | — | No | — | — | `031_vendor_operations_and_saved_locations.sql` |
 
 - **Constraints (3)**: `owner_schedule_pkey` (PRIMARY KEY), `UNIQUE` (UNIQUE), `owner_schedule_vendor_fk` (FOREIGN KEY)
 
@@ -2149,7 +2173,7 @@ erDiagram
   - `support_issues_rls` (`FOR ALL`, GUCs: `app.admin_portal`, `app.can_moderate`, `app.user_id`) — `025_support_feedback_and_diagnostic_links.sql`
 
 ### Table `truck_settings`
-- **Created in**: `002_create_truck_settings.sql` | **Altered in**: `011_vendor_authz_and_audit.sql`, `014_unified_discovery_catalog.sql`
+- **Created in**: `002_create_truck_settings.sql` | **Altered in**: `011_vendor_authz_and_audit.sql`, `014_unified_discovery_catalog.sql`, `031_vendor_operations_and_saved_locations.sql`
 - **Row-Level Security**: Enabled = `false`, Forced = `false`
 
 | Column | SQL Type | PK | Not Null | Default | Foreign Key | Origin Migration |
@@ -2166,8 +2190,10 @@ erDiagram
 | `location_accuracy` | `TEXT` | — | Yes | `'owner_text_only'` | — | `014_unified_discovery_catalog.sql` |
 | `observed_at` | `TIMESTAMPTZ` | — | No | — | — | `014_unified_discovery_catalog.sql` |
 | `expires_at` | `TIMESTAMPTZ` | — | No | — | — | `014_unified_discovery_catalog.sql` |
+| `service_status` | `TEXT` | — | No | — | — | `031_vendor_operations_and_saved_locations.sql` |
+| `location_note` | `TEXT` | — | No | — | — | `031_vendor_operations_and_saved_locations.sql` |
 
-- **Constraints (7)**: `truck_settings_pkey` (PRIMARY KEY), `truck_settings_vendor_fk` (FOREIGN KEY), `truck_settings_lat_chk` (CHECK), `truck_settings_lng_chk` (CHECK), `truck_settings_coord_pair_chk` (CHECK), `truck_settings_loc_source_chk` (CHECK), `truck_settings_loc_accuracy_chk` (CHECK)
+- **Constraints (9)**: `truck_settings_pkey` (PRIMARY KEY), `truck_settings_vendor_fk` (FOREIGN KEY), `truck_settings_lat_chk` (CHECK), `truck_settings_lng_chk` (CHECK), `truck_settings_coord_pair_chk` (CHECK), `truck_settings_loc_source_chk` (CHECK), `truck_settings_loc_accuracy_chk` (CHECK), `truck_settings_service_status_chk` (CHECK), `truck_settings_location_note_chk` (CHECK)
 
 ### Table `vendor_application_evidence`
 - **Created in**: `018_admin_portal_onboarding_moderation_issues.sql`
@@ -2253,6 +2279,33 @@ erDiagram
 
 - **Constraints (5)**: `vendor_memberships_user_id_check` (CHECK), `vendor_memberships_role_check` (CHECK), `vendor_memberships_granted_by_check` (CHECK), `PRIMARY KEY` (PRIMARY KEY), `chk_vendor_memberships_no_sandbox_test_customer` (CHECK)
 - **Indexes (1)**: `vendor_memberships_user_idx`
+
+### Table `vendor_saved_locations`
+- **Created in**: `031_vendor_operations_and_saved_locations.sql`
+- **Row-Level Security**: Enabled = `true`, Forced = `true`
+
+| Column | SQL Type | PK | Not Null | Default | Foreign Key | Origin Migration |
+|---|---|---|---|---|---|---|
+| `id` | `UUID` | PK | Yes | `gen_random_uuid()` | — | `031_vendor_operations_and_saved_locations.sql` |
+| `vendor_id` | `TEXT` | — | Yes | — | `vendors(id)` (CASCADE) | `031_vendor_operations_and_saved_locations.sql` |
+| `label` | `TEXT` | — | Yes | — | — | `031_vendor_operations_and_saved_locations.sql` |
+| `location_text` | `TEXT` | — | Yes | — | — | `031_vendor_operations_and_saved_locations.sql` |
+| `lat` | `DOUBLE PRECISION` | — | No | — | — | `031_vendor_operations_and_saved_locations.sql` |
+| `lng` | `DOUBLE PRECISION` | — | No | — | — | `031_vendor_operations_and_saved_locations.sql` |
+| `location_accuracy` | `TEXT` | — | Yes | `'owner_text_only'` | — | `031_vendor_operations_and_saved_locations.sql` |
+| `location_note` | `TEXT` | — | No | — | — | `031_vendor_operations_and_saved_locations.sql` |
+| `usual_opens_at` | `TIME` | — | No | — | — | `031_vendor_operations_and_saved_locations.sql` |
+| `usual_closes_at` | `TIME` | — | No | — | — | `031_vendor_operations_and_saved_locations.sql` |
+| `last_used_at` | `TIMESTAMPTZ` | — | No | — | — | `031_vendor_operations_and_saved_locations.sql` |
+| `use_count` | `INTEGER` | — | Yes | `0` | — | `031_vendor_operations_and_saved_locations.sql` |
+| `created_by` | `TEXT` | — | Yes | — | — | `031_vendor_operations_and_saved_locations.sql` |
+| `created_at` | `TIMESTAMPTZ` | — | Yes | `now()` | — | `031_vendor_operations_and_saved_locations.sql` |
+| `updated_at` | `TIMESTAMPTZ` | — | Yes | `now()` | — | `031_vendor_operations_and_saved_locations.sql` |
+
+- **Constraints (11)**: `vendor_saved_locations_pkey` (PRIMARY KEY), `vendor_saved_locations_label_check` (CHECK), `vendor_saved_locations_location_text_check` (CHECK), `vendor_saved_locations_lat_check` (CHECK), `vendor_saved_locations_lng_check` (CHECK), `vendor_saved_locations_location_accuracy_check` (CHECK), `vendor_saved_locations_location_note_check` (CHECK), `vendor_saved_locations_use_count_check` (CHECK), `vendor_saved_locations_created_by_check` (CHECK), `vendor_saved_locations_coord_pair_chk` (CHECK), `vendor_saved_locations_accuracy_coord_chk` (CHECK)
+- **Indexes (2)**: `vendor_saved_locations_vendor_label_uidx` *(UNIQUE)*, `vendor_saved_locations_vendor_recent_idx`
+- **RLS Policies (1)**:
+  - `vendor_saved_locations_vendor_rls` (`FOR ALL`, GUCs: `app.admin_portal`, `app.auth_internal`, `app.vendor_id`) — `031_vendor_operations_and_saved_locations.sql`
 
 ### Table `vendor_status_history`
 - **Created in**: `018_admin_portal_onboarding_moderation_issues.sql`

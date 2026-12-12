@@ -3,7 +3,7 @@ import { db } from "@biteshark/runtime-adapter";
 export const access = "public";
 export const methods = ["GET"];
 
-export default async function (req, res) {
+export default async function(req, res) {
   try {
     const { rows } = await db.query(
       `SELECT p.id, p.nickname, p.kind, p.place_id, p.place_name, p.town, p.title, p.body, p.rating, p.created_at

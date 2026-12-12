@@ -510,11 +510,19 @@
         const n = params.get('next') || '/';
         return n.startsWith('/') && !n.startsWith('//') ? n : '/';
       })();
-      document.getElementById('returnLink').href = next;
+      document.getElementById('returnLink').href =
+        next.startsWith('/vendor') || next.startsWith('/profile') ? '/' : next;
 
       (function inspectVendorOnboardingReturn() {
         const vBanner = document.getElementById('vendorContextBanner');
         if (!vBanner || pendingInviteToken) return;
+        if (next === '/vendor' || next.startsWith('/vendor?') || next.startsWith('/vendor/')) {
+          vBanner.hidden = false;
+          vBanner.innerHTML =
+            '<strong>Vendor Operations Sign-In</strong><br>' +
+            'Sign in with your verified BiteShark email to open your daily vendor dashboard and check in.';
+          return;
+        }
         const qIdx = next.indexOf('?');
         if (qIdx === -1) return;
         const nextParams = new URLSearchParams(next.slice(qIdx + 1).split('#')[0]);

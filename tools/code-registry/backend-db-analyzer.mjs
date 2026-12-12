@@ -445,6 +445,21 @@ function collectPermissionSignalsFromAst(subtree, intraFileHelperSignals = new M
       ) {
         signals.modAdminTx = true;
         signals.evidenceList.add(`${ch}(reverifyModeratorInTx)`);
+      } else if (
+        [
+          'loadVendorOperationsSnapshot',
+          'publishVendorCheckin',
+          'transitionVendorServiceStatus',
+          'listVendorSavedLocations',
+          'upsertVendorSavedLocation',
+          'deleteVendorSavedLocation'
+        ].includes(ch)
+      ) {
+        signals.vendorStaffTx = true;
+        signals.evidenceList.add(`${ch}(authorizeVendorOperation:staff + app.vendor_id FORCE_RLS)`);
+      } else if (ch === 'saveVendorRegularWeeklyHours') {
+        signals.vendorOwnerTx = true;
+        signals.evidenceList.add('saveVendorRegularWeeklyHours(authorizeVendorOperation:owner)');
       } else if (intraFileHelperSignals.has(ch)) {
         const sub = intraFileHelperSignals.get(ch);
         if (sub.topAdminTx) {
@@ -1083,11 +1098,12 @@ export function extractBackendRoutes({
     }
   }
 
-  // 3. `server/admin-routes.js`, `server/customer-exploration-routes.js` & `server/customer-profile-routes.js`
+  // 3. `server/admin-routes.js`, `server/customer-exploration-routes.js`, `server/customer-profile-routes.js` & `server/vendor-operations-routes.js`
   for (const routerFile of [
     'server/admin-routes.js',
     'server/customer-exploration-routes.js',
-    'server/customer-profile-routes.js'
+    'server/customer-profile-routes.js',
+    'server/vendor-operations-routes.js'
   ]) {
     const src = fileContentsByPath.get(routerFile);
     if (!src) continue;
@@ -1100,7 +1116,9 @@ export function extractBackendRoutes({
         ? 'handleCustomerExplorationRoute'
         : routerFile === 'server/customer-profile-routes.js'
           ? 'handleCustomerProfileRoute'
-          : 'handleGovernanceApiRequest';
+          : routerFile === 'server/vendor-operations-routes.js'
+            ? 'handleVendorOperationsRoute'
+            : 'handleGovernanceApiRequest';
 
     // Find exported router functions and walk their top-level statement blocks sequentially
     for (const topStmt of parsed.ast.body) {

@@ -6,14 +6,13 @@ This ledger tracks **verified discrepancies** across the codebase on `working/bi
 
 ## 1. Active Runtime Drift (Unresolved — Schedule in Dedicated PRs)
 
-### `KD-001` — Invalid Write-Pause Scope `"favorites"` Triggers Global Write Lockout (`High`)
-- **Evidence**: [api/favorites/toggle.js](../../api/favorites/toggle.js#L10) calls `isWritePaused("favorites")`, whereas `VALID_WRITE_PAUSE_SCOPES` in [lib/authz.js](../../lib/authz.js#L120-L127) contains only `['bookings', 'pagers', 'community', 'owner', 'notifications', 'all']`.
-- **Impact**: Because `inspectWritePauseConfig()` fails closed (`failClosedAll = true`) on any unrecognized token, setting `BITESHARK_PAUSE_WRITES=favorites` halts **all** writes across bookings, pagers, community, and owner routes (`503`).
-- **Remediation**: Add `'favorites'` to `VALID_WRITE_PAUSE_SCOPES` in `lib/authz.js` and `tests/backend-hardening.integration.cjs`.
+No unresolved `High`-severity runtime drift remains on `working/biteshark-vps` (`KD-001` was resolved in commit `02e5e35`). See Section 2 for items still pending merge into `staging2` branches.
 
 ---
 
 ## 2. Resolved on `working/biteshark-vps` (Still Pending Merge Into `staging2` Branches)
+
+- **`KD-001` (Resolved on `working/biteshark-vps` in `02e5e35`)**: `'favorites'` added to `VALID_WRITE_PAUSE_SCOPES` in `lib/authz.js` so `BITESHARK_PAUSE_WRITES=favorites` pauses only favorites mutations rather than triggering a fail-closed global write lockout.
 
 - **`KD-002` (Resolved on `working/biteshark-vps`)**: Stale DOM IDs in `resetRoleExperienceSignedOutState` (`public/role-experience.js`) repaired to use `#bitesharkViewpointBanner`, `#supportIssuesModal`, `#communityReportModal`, `#rxExplorationPrivacyModal`, and `#siDescription`.
 - **`KD-003` (Resolved on `working/biteshark-vps`)**: All 38 unhashed first-party HTML/CSS/JS entry assets in `public/` (including `/layout-polish.css` and `/color-calm.css`) are now registered in `NO_CACHE_STATIC_FILES` (`server/app.js`). *(When `antigravity/staging2-latest` merges, also add `/map-cards.js` and `/map-cards.css`.)*

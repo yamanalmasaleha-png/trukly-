@@ -63,6 +63,7 @@ const forbiddenMatches = archivedEntries.filter(
     entry.startsWith('tests/') ||
     entry.startsWith('docs/archive/') ||
     entry.startsWith('docs/code-audit/') ||
+    entry.startsWith('docs/vendor-experience-redesign/') ||
     entry === 'hatchable.toml' ||
     entry === 'truckly-v63.zip' ||
     entry === 'truckly-data.sql.gz' ||
@@ -83,6 +84,7 @@ for (const requiredEntry of [
   'server/admin-routes.js',
   'server/customer-exploration-routes.js',
   'server/customer-profile-routes.js',
+  'server/vendor-operations-routes.js',
   'lib/admin-governance.js',
   'lib/admin-test-customer.js',
   'lib/age-policy.js',
@@ -91,6 +93,7 @@ for (const requiredEntry of [
   'lib/feature-controls.js',
   'lib/customer-exploration.js',
   'lib/customer-profile.js',
+  'lib/vendor-operations.js',
   'lib/editorial-stories.js',
   'lib/photo-storage.js',
   'lib/map-config.js',
@@ -108,6 +111,8 @@ for (const requiredEntry of [
   'docs/engineering/schemas/style-guide-decisions.schema.json',
   'docs/engineering/style-guide/decisions.json',
   'public/role-experience.js',
+  'public/vendor-ops.js',
+  'public/vendor-ops.css',
   'public/policies/index.html',
   'public/policies/terms.html',
   'public/policies/privacy.html',
@@ -134,6 +139,7 @@ for (const requiredEntry of [
   'migrations/028_exploration_photo_reconciliation.sql',
   'migrations/029_customer_profiles_collections_and_sharing.sql',
   'migrations/030_audit_security_and_rls_hardening.sql',
+  'migrations/031_vendor_operations_and_saved_locations.sql',
   'scripts/run-migrations.cjs',
   'scripts/bootstrap-top-admin.cjs',
   'scripts/operator-read-my-otp.cjs',

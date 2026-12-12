@@ -783,6 +783,9 @@ function getAuthorizedOwnerPromoListings() {
 
 function openOwnerMarketingKit() {
   if (typeof showScreen === 'function') showScreen('owner');
+  if (typeof window !== 'undefined' && window.bitesharkVendorOps && typeof window.bitesharkVendorOps.switchTab === 'function') {
+    window.bitesharkVendorOps.switchTab('customers');
+  }
   const panel = document.getElementById('ownerMarketingPanel');
   if (!panel) return;
   panel.hidden = false;

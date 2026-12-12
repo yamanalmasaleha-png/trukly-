@@ -33,5 +33,33 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Vendor Operations",
+      "short_name": "Vendor Hub",
+      "description": "Open your daily BiteShark vendor dashboard",
+      "url": "/vendor",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Vendor Check-In",
+      "short_name": "Check In",
+      "description": "Announce today's location and hours on BiteShark",
+      "url": "/vendor?checkin=1",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

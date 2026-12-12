@@ -168,28 +168,6 @@ export default async function (req, res) {
         }
       }
 
-      // Per-user booking creation rate limit & pending per-vendor cap (checked AFTER idempotent replay!)
-      const { rows: recentRateRows } = await tx.query(
-        `SELECT
-           COUNT(*) FILTER (WHERE created_at >= ($3::timestamptz - interval '24 hours'))::int AS created_24h,
-           COUNT(*) FILTER (WHERE truck_id = $2 AND status = 'pending')::int AS pending_for_truck
-         FROM bookings
-         WHERE requester_user_id = $1`,
-        [user.id, truckId, now.toISOString()]
-      );
-      if (Number(recentRateRows[0]?.created_24h || 0) >= 12) {
-        return {
-          status: 429,
-          body: { error: "You have reached the daily limit of 12 event booking inquiries. Please try again tomorrow." }
-        };
-      }
-      if (Number(recentRateRows[0]?.pending_for_truck || 0) >= 3) {
-        return {
-          status: 429,
-          body: { error: "You already have 3 pending booking inquiries with this food truck. Wait for a response before submitting another." }
-        };
-      }
-
       let vendorRows;
       try {
         ({ rows: vendorRows } = await tx.query(
@@ -254,12 +232,48 @@ export default async function (req, res) {
         return { status: 409, body: { error: "This food truck is not currently accepting event bookings." } };
       }
 
-      const { rows: schedRows } = await tx.query(
-        "SELECT status FROM owner_schedule WHERE truck_id = $1 AND service_date = $2 FOR SHARE",
-        [truckId, eventDate]
-      );
-      if (schedRows[0]?.status === "unavailable") {
+      let schedRows;
+      try {
+        ({ rows: schedRows } = await tx.query(
+          "SELECT status, catering_unavailable FROM owner_schedule WHERE truck_id = $1 AND service_date = $2 FOR SHARE",
+          [truckId, eventDate]
+        ));
+      } catch (colErr) {
+        if (colErr?.code !== "42703") throw colErr;
+        ({ rows: schedRows } = await tx.query(
+          "SELECT status FROM owner_schedule WHERE truck_id = $1 AND service_date = $2 FOR SHARE",
+          [truckId, eventDate]
+        ));
+      }
+      const isDateCateringBlocked =
+        schedRows[0] &&
+        (typeof schedRows[0].catering_unavailable === "boolean"
+          ? schedRows[0].catering_unavailable
+          : schedRows[0].status === "unavailable");
+      if (isDateCateringBlocked) {
         return { status: 409, body: { error: "This food truck is unavailable on the selected date." } };
+      }
+
+      // Per-user booking creation rate limit & pending per-vendor cap (checked AFTER idempotent replay & eligibility/availability!)
+      const { rows: recentRateRows } = await tx.query(
+        `SELECT
+           COUNT(*) FILTER (WHERE created_at >= ($3::timestamptz - interval '24 hours'))::int AS created_24h,
+           COUNT(*) FILTER (WHERE truck_id = $2 AND status = 'pending')::int AS pending_for_truck
+         FROM bookings
+         WHERE requester_user_id = $1`,
+        [user.id, truckId, now.toISOString()]
+      );
+      if (Number(recentRateRows[0]?.created_24h || 0) >= 12) {
+        return {
+          status: 429,
+          body: { error: "You have reached the daily limit of 12 event booking inquiries. Please try again tomorrow." }
+        };
+      }
+      if (Number(recentRateRows[0]?.pending_for_truck || 0) >= 3) {
+        return {
+          status: 429,
+          body: { error: "You already have 3 pending booking inquiries with this food truck. Wait for a response before submitting another." }
+        };
       }
 
       const canonicalTruckName = String(vendor.canonical_name).slice(0, 120);

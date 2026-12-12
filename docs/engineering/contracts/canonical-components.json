@@ -162,6 +162,16 @@
       "competing_or_legacy": [],
       "evidence": "Renders all 15 categories, 29 UI elements, and 773 design questions in /admin#style-guide with type-matched input controls, optional notes, live hosted Markdown population, and atomic 19-file GitHub Git Data API push.",
       "direction_for_new_code": "Keep lib/style-guide-core.js as the single deterministic validator/renderer shared by both CLI (tools/style-guide/lib.mjs) and Admin Portal (/api/admin/style-guide*)."
+    },
+    {
+      "responsibility": "vendor_daily_operations_companion",
+      "status": "established",
+      "canonical_implementation": "lib/vendor-operations.js + server/vendor-operations-routes.js (/api/vendor/*) + public/vendor-ops.js#window.bitesharkVendorOps + public/vendor-ops.css",
+      "competing_or_legacy": [
+        "api/owner/location.js & api/owner/schedule.js (retained for 30-route parity and schedule-stop CRUD)"
+      ],
+      "evidence": "Powers /vendor entry continuity, the 4-tab #ownerScreen workspace (Today, Schedule, Customers, Business), atomic shift check-in (POST /api/vendor/checkin), daily lifecycle transitions (POST /api/vendor/service-status), FORCE ROW LEVEL SECURITY saved spots (vendor_saved_locations), owner-only regular weekly hours, and live evaluateVendorDiscoveryRow customer projection parity.",
+      "direction_for_new_code": "Route daily vendor check-in, saved spots, lifecycle transitions, and operations snapshots through /api/vendor/* and window.bitesharkVendorOps rather than adding legacy domain files under api/."
     }
   ]
 }

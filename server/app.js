@@ -85,6 +85,8 @@ const NO_CACHE_STATIC_FILES = new Set([
   '/admin.js',
   '/role-experience.css',
   '/role-experience.js',
+  '/vendor-ops.css',
+  '/vendor-ops.js',
   '/diagnostics-client.js',
   '/app.js',
   '/pager.js',
@@ -1256,6 +1258,7 @@ export function createStandaloneServer({
           'User-agent: *',
           'Disallow: /s/',
           'Disallow: /profile',
+          'Disallow: /vendor',
           'Disallow: /admin',
           'Disallow: /api/',
           ''
@@ -1333,6 +1336,69 @@ export function createStandaloneServer({
         indexStream.on('error', () => {
           if (!res.headersSent) {
             sendJsonResponse(res, 500, { error: 'Profile asset read error.' });
+          } else {
+            res.destroy();
+          }
+        });
+        indexStream.pipe(res);
+        return;
+      }
+
+      if (pathname === '/vendor' || pathname === '/vendor/') {
+        applyPrivateNoStoreHeaders(res);
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        if (method !== 'GET' && method !== 'HEAD') {
+          return sendJsonResponse(res, 405, { error: 'Method not allowed.' }, { Allow: 'GET, HEAD' });
+        }
+
+        const safeVendorSearch = (() => {
+          const rawSearch = parsedUrl.search || '';
+          if (!rawSearch || rawSearch.length > 200) return '';
+          const sp = new URLSearchParams(rawSearch);
+          const out = new URLSearchParams();
+          if (sp.get('checkin') === '1') out.set('checkin', '1');
+          const tab = sp.get('tab');
+          if (tab && ['today', 'schedule', 'customers', 'business'].includes(tab)) out.set('tab', tab);
+          const vid = sp.get('vendor_id');
+          if (vid && /^[a-z0-9_-]{1,64}$/i.test(vid)) out.set('vendor_id', vid);
+          const qs = out.toString();
+          return qs ? `?${qs}` : '';
+        })();
+        const nextVendorTarget = encodeURIComponent(`/vendor${safeVendorSearch}`);
+
+        const sess = await resolveSessionFromRequest(dbAdapter, req);
+        if (sess.refreshedCookieHeader) {
+          appendSetCookie(res, sess.refreshedCookieHeader);
+        }
+        if (!sess.authenticated || !sess.user) {
+          res.statusCode = 302;
+          res.setHeader('Location', `/login.html?next=${nextVendorTarget}`);
+          res.end();
+          return;
+        }
+        if (sess.user.requires_age_assessment) {
+          res.statusCode = 302;
+          res.setHeader('Location', `/login.html?assess=1&next=${nextVendorTarget}`);
+          res.end();
+          return;
+        }
+
+        bindVerifiedRequestUser(req, sess.user);
+        const resolvedIndexHtml = resolveSafePublicFile(realPublicRoot, '/index.html');
+        if (!resolvedIndexHtml) {
+          return sendJsonResponse(res, 500, { error: 'Application assets are unavailable.' });
+        }
+        res.statusCode = 200;
+        res.setHeader('Content-Type', resolvedIndexHtml.mime);
+        res.setHeader('Content-Length', resolvedIndexHtml.size);
+        if (method === 'HEAD') {
+          res.end();
+          return;
+        }
+        const indexStream = fs.createReadStream(resolvedIndexHtml.filePath);
+        indexStream.on('error', () => {
+          if (!res.headersSent) {
+            sendJsonResponse(res, 500, { error: 'Vendor hub asset read error.' });
           } else {
             res.destroy();
           }

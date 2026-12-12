@@ -5,7 +5,7 @@
 > - **Repository**: `https://github.com/yamanalmasaleha-png/trukly-`
 > - **Provenance Mode**: `committed_source_digest` *(branch/detached-HEAD invariant; commit-bound runs use `npm run registry:scan -- --include-timestamp`)*
 > - **Generator**: `biteshark-code-registry@2.0.0` (`biteshark.code-registry.v2`)
-> - **Source Analysis Digest**: `b0177106fca18d362982a6c2d27f7dc47b959f103824795417295fd3e5526b8e`
+> - **Source Analysis Digest**: `cbd84b4510d9534d9bc3c82852a6df28269b74d9afe62965c36d83f6dc33f9d1`
 > - **Analysis Scope & Limits**: Static AST, HTML, CSS, and SQL analysis without executing application modules. Relationships distinguish confirmed_static, documented_wrapper, inferred_candidate, and dynamic_unresolved; static analysis does not prove runtime behavioral correctness.
 
 - [← Back to Symbol & Module Index](../SYMBOL-INDEX.md)
@@ -149,7 +149,7 @@
 |---|---|---|---|---|---|---|---|
 | `resolveLocationExpiry` | `function` | No | `(body: unknown, now: Date)` | `sync_value` | `api/owner/location.js:default` | — | [api/owner/location.js:L21](../../../../api/owner/location.js#L21) |
 | `default` | `function` | Yes | `(req: unknown, res: unknown)` | `async -> promise` | — | — | [api/owner/location.js:L57](../../../../api/owner/location.js#L57) |
-| `default>anon@L110C48` | `anonymous_function` | No | `(tx: unknown)` | `async -> promise` | — | — | [api/owner/location.js:L110](../../../../api/owner/location.js#L110) |
+| `default>anon@L110C48` | `anonymous_function` | No | `(tx: unknown)` | `async -> promise (throws: thrown_value)` | — | — | [api/owner/location.js:L110](../../../../api/owner/location.js#L110) |
 
 ## [api/owner/profile.js](../../../../api/owner/profile.js) (`module`)
 - **Imports / Dependencies**: `../../lib/authz.js`, `../../lib/db-tx.js`, `../../lib/discovery.js`, `@biteshark/runtime-adapter`
@@ -169,7 +169,7 @@
 | Symbol | Kind | Exported | Parameters (Observed Basis) | Returns / Throws | Confirmed Callers (Inferred in italics) | Contracts | Lines |
 |---|---|---|---|---|---|---|---|
 | `default` | `function` | Yes | `(req: unknown, res: unknown)` | `async -> promise` | — | — | [api/owner/requests.js:L17](../../../../api/owner/requests.js#L17) |
-| `default>anon@L42C48` | `anonymous_function` | No | `(tx: unknown)` | `async -> promise` | — | — | [api/owner/requests.js:L42](../../../../api/owner/requests.js#L42) |
+| `default>anon@L42C48` | `anonymous_function` | No | `(tx: unknown)` | `async -> promise (throws: thrown_value)` | — | — | [api/owner/requests.js:L42](../../../../api/owner/requests.js#L42) |
 
 ## [api/owner/schedule.js](../../../../api/owner/schedule.js) (`module`)
 - **Imports / Dependencies**: `../../lib/authz.js`, `../../lib/dates.js`, `../../lib/db-tx.js`, `../../lib/discovery.js`, `@biteshark/runtime-adapter`
@@ -178,8 +178,8 @@
 
 | Symbol | Kind | Exported | Parameters (Observed Basis) | Returns / Throws | Confirmed Callers (Inferred in italics) | Contracts | Lines |
 |---|---|---|---|---|---|---|---|
-| `default` | `function` | Yes | `(req: unknown, res: unknown)` | `async -> promise` | — | — | [api/owner/schedule.js:L18](../../../../api/owner/schedule.js#L18) |
-| `default>anon@L64C48` | `anonymous_function` | No | `(tx: unknown)` | `async -> promise` | — | — | [api/owner/schedule.js:L64](../../../../api/owner/schedule.js#L64) |
+| `default` | `function` | Yes | `(req: unknown, res: unknown)` | `async -> promise (throws: thrown_value)` | — | — | [api/owner/schedule.js:L18](../../../../api/owner/schedule.js#L18) |
+| `default>anon@L70C48` | `anonymous_function` | No | `(tx: unknown)` | `async -> promise (throws: thrown_value)` | — | — | [api/owner/schedule.js:L70](../../../../api/owner/schedule.js#L70) |
 
 ## [api/owner/stats.js](../../../../api/owner/stats.js) (`module`)
 - **Imports / Dependencies**: `../../lib/authz.js`, `@biteshark/runtime-adapter`

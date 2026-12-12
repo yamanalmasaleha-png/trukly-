@@ -80,11 +80,25 @@ export default async function (req, res) {
         if (targetStatus === "accepted" && booking.truck_id) {
           // Lock vendor row FOR SHARE to serialize against concurrent schedule unavailability inserts (`FOR NO KEY UPDATE`).
           await tx.query("SELECT id FROM vendors WHERE id = $1 FOR SHARE", [booking.truck_id]);
-          const { rows: schedRows } = await tx.query(
-            "SELECT status FROM owner_schedule WHERE truck_id = $1 AND service_date = $2 FOR SHARE",
-            [booking.truck_id, canonicalEventDate]
-          );
-          if (schedRows[0]?.status === "unavailable") {
+          let schedRows;
+          try {
+            ({ rows: schedRows } = await tx.query(
+              "SELECT status, catering_unavailable FROM owner_schedule WHERE truck_id = $1 AND service_date = $2 FOR SHARE",
+              [booking.truck_id, canonicalEventDate]
+            ));
+          } catch (colErr) {
+            if (colErr?.code !== "42703") throw colErr;
+            ({ rows: schedRows } = await tx.query(
+              "SELECT status FROM owner_schedule WHERE truck_id = $1 AND service_date = $2 FOR SHARE",
+              [booking.truck_id, canonicalEventDate]
+            ));
+          }
+          const isDateCateringBlocked =
+            schedRows[0] &&
+            (typeof schedRows[0].catering_unavailable === "boolean"
+              ? schedRows[0].catering_unavailable
+              : schedRows[0].status === "unavailable");
+          if (isDateCateringBlocked) {
             return {
               status: 409,
               body: { error: "Cannot accept a booking on a date marked unavailable in the service schedule." }

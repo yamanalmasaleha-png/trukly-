@@ -19,7 +19,8 @@ export default async function(req, res) {
   applyPrivateNoStoreHeaders(res);
   try {
     const ctx = await loadAccessContext(req, auth, db);
-    const pacificToday = getPacificToday();
+    const now = req._testNow instanceof Date ? req._testNow : req._now instanceof Date ? req._now : new Date();
+    const pacificToday = getPacificToday(now);
 
     if (req.method === "POST") {
       if (isWritePaused("owner")) {
@@ -49,6 +50,11 @@ export default async function(req, res) {
       if (!["scheduled", "unavailable"].includes(status)) {
         return res.status(400).json({ error: "status must be 'scheduled' or 'unavailable'." });
       }
+      if (b.catering_unavailable !== undefined && typeof b.catering_unavailable !== "boolean") {
+        return res.status(400).json({ error: "catering_unavailable must be a boolean when provided." });
+      }
+      const cateringUnavailable =
+        typeof b.catering_unavailable === "boolean" ? b.catering_unavailable : status === "unavailable";
 
       const opensAt = b.opens_at == null || b.opens_at === "" ? null : String(b.opens_at).trim();
       const closesAt = b.closes_at == null || b.closes_at === "" ? null : String(b.closes_at).trim();
@@ -74,18 +80,36 @@ export default async function(req, res) {
           };
         }
 
-        const { rows } = await tx.query(
-          `INSERT INTO owner_schedule (truck_id, service_date, opens_at, closes_at, location, status, updated_at)
-           VALUES ($1, $2, $3, $4, $5, $6, now())
-           ON CONFLICT (truck_id, service_date) DO UPDATE
-             SET opens_at = EXCLUDED.opens_at,
-                 closes_at = EXCLUDED.closes_at,
-                 location = EXCLUDED.location,
-                 status = EXCLUDED.status,
-                 updated_at = now()
-           RETURNING id, truck_id, to_char(service_date, 'YYYY-MM-DD') AS service_date, opens_at, closes_at, location, status, updated_at`,
-          [authz.vendorId, serviceDate, opensAt, closesAt, location, status]
-        );
+        let rows;
+        try {
+          ({ rows } = await tx.query(
+            `INSERT INTO owner_schedule (truck_id, service_date, opens_at, closes_at, location, status, catering_unavailable, updated_at)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, now())
+             ON CONFLICT (truck_id, service_date) DO UPDATE
+               SET opens_at = EXCLUDED.opens_at,
+                   closes_at = EXCLUDED.closes_at,
+                   location = EXCLUDED.location,
+                   status = EXCLUDED.status,
+                   catering_unavailable = EXCLUDED.catering_unavailable,
+                   updated_at = now()
+             RETURNING id, truck_id, to_char(service_date, 'YYYY-MM-DD') AS service_date, opens_at, closes_at, location, status, catering_unavailable, updated_at`,
+            [authz.vendorId, serviceDate, opensAt, closesAt, location, status, cateringUnavailable]
+          ));
+        } catch (colErr) {
+          if (colErr?.code !== "42703") throw colErr;
+          ({ rows } = await tx.query(
+            `INSERT INTO owner_schedule (truck_id, service_date, opens_at, closes_at, location, status, updated_at)
+             VALUES ($1, $2, $3, $4, $5, $6, now())
+             ON CONFLICT (truck_id, service_date) DO UPDATE
+               SET opens_at = EXCLUDED.opens_at,
+                   closes_at = EXCLUDED.closes_at,
+                   location = EXCLUDED.location,
+                   status = EXCLUDED.status,
+                   updated_at = now()
+             RETURNING id, truck_id, to_char(service_date, 'YYYY-MM-DD') AS service_date, opens_at, closes_at, location, status, updated_at`,
+            [authz.vendorId, serviceDate, opensAt, closesAt, location, status]
+          ));
+        }
         const normalized = {
           ...rows[0],
           service_date: normalizeCalendarDate(rows[0].service_date)
@@ -108,16 +132,31 @@ export default async function(req, res) {
     const scope = await authorizeVendorScope(ctx, req.query?.truck_id, db);
     if (!scope.ok) return res.status(scope.status).json({ error: scope.error });
 
-    const selectCols = "id, truck_id, to_char(service_date, 'YYYY-MM-DD') AS service_date, opens_at, closes_at, location, status, updated_at";
-    const { rows } = scope.global
-      ? await db.query(
-          `SELECT ${selectCols} FROM owner_schedule WHERE service_date >= $1 ORDER BY service_date ASC, truck_id ASC LIMIT 60`,
-          [pacificToday]
-        )
-      : await db.query(
-          `SELECT ${selectCols} FROM owner_schedule WHERE truck_id = ANY($1::text[]) AND service_date >= $2 ORDER BY service_date ASC, truck_id ASC LIMIT 60`,
-          [scope.vendorIds, pacificToday]
-        );
+    const selectCols = "id, truck_id, to_char(service_date, 'YYYY-MM-DD') AS service_date, opens_at, closes_at, location, status, catering_unavailable, updated_at";
+    const legacySelectCols = "id, truck_id, to_char(service_date, 'YYYY-MM-DD') AS service_date, opens_at, closes_at, location, status, updated_at";
+    let rows;
+    try {
+      ({ rows } = scope.global
+        ? await db.query(
+            `SELECT ${selectCols} FROM owner_schedule WHERE service_date >= $1 ORDER BY service_date ASC, truck_id ASC LIMIT 60`,
+            [pacificToday]
+          )
+        : await db.query(
+            `SELECT ${selectCols} FROM owner_schedule WHERE truck_id = ANY($1::text[]) AND service_date >= $2 ORDER BY service_date ASC, truck_id ASC LIMIT 60`,
+            [scope.vendorIds, pacificToday]
+          ));
+    } catch (colErr) {
+      if (colErr?.code !== "42703") throw colErr;
+      ({ rows } = scope.global
+        ? await db.query(
+            `SELECT ${legacySelectCols} FROM owner_schedule WHERE service_date >= $1 ORDER BY service_date ASC, truck_id ASC LIMIT 60`,
+            [pacificToday]
+          )
+        : await db.query(
+            `SELECT ${legacySelectCols} FROM owner_schedule WHERE truck_id = ANY($1::text[]) AND service_date >= $2 ORDER BY service_date ASC, truck_id ASC LIMIT 60`,
+            [scope.vendorIds, pacificToday]
+          ));
+    }
 
     return res.json({
       schedule: rows.map(r => ({

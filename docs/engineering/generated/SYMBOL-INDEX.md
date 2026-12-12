@@ -5,21 +5,21 @@
 > - **Repository**: `https://github.com/yamanalmasaleha-png/trukly-`
 > - **Provenance Mode**: `committed_source_digest` *(branch/detached-HEAD invariant; commit-bound runs use `npm run registry:scan -- --include-timestamp`)*
 > - **Generator**: `biteshark-code-registry@2.0.0` (`biteshark.code-registry.v2`)
-> - **Source Analysis Digest**: `b0177106fca18d362982a6c2d27f7dc47b959f103824795417295fd3e5526b8e`
+> - **Source Analysis Digest**: `cbd84b4510d9534d9bc3c82852a6df28269b74d9afe62965c36d83f6dc33f9d1`
 > - **Analysis Scope & Limits**: Static AST, HTML, CSS, and SQL analysis without executing application modules. Relationships distinguish confirmed_static, documented_wrapper, inferred_candidate, and dynamic_unresolved; static analysis does not prove runtime behavioral correctness.
 
 ## Coverage Summary
 
 | Metric | Count |
 |---|---:|
-| JavaScript / CJS / ESM Files Scanned | 148 |
+| JavaScript / CJS / ESM Files Scanned | 153 |
 | Parse Failures | 0 |
-| Functions, Methods & Handlers | 3351 |
-| Classes | 23 |
-| Top-Level Constants | 747 |
-| Browser Globals & Window Registrations | 671 |
-| Confirmed Static Call Edges | 8452 |
-| Inferred Candidate Call Edges | 64 |
+| Functions, Methods & Handlers | 3538 |
+| Classes | 25 |
+| Top-Level Constants | 775 |
+| Browser Globals & Window Registrations | 675 |
+| Confirmed Static Call Edges | 8924 |
+| Inferred Candidate Call Edges | 65 |
 
 > **Navigation & Exact Lookup**: Every module and symbol is listed **without truncation** in the 5 area catalogs below. For connected terminal/assistant lookups (showing callers, callees, contracts, routes, tables, and test evidence), run `npm run registry:locate -- <identifier>`.
 
@@ -27,10 +27,10 @@
 
 | Area Catalog | Modules | Indexed Symbols | Exports |
 |---|---:|---:|---:|
-| [Server & Runtime Adapter (`server/`, `packages/`)](symbols/server-and-runtime.md) | 7 | 157 | 26 |
-| [Shared Backend Libraries (`lib/`)](symbols/shared-libraries.md) | 25 | 565 | 422 |
+| [Server & Runtime Adapter (`server/`, `packages/`)](symbols/server-and-runtime.md) | 8 | 161 | 28 |
+| [Shared Backend Libraries (`lib/`)](symbols/shared-libraries.md) | 26 | 594 | 439 |
 | [Domain API Handlers (`api/`)](symbols/domain-api-handlers.md) | 30 | 63 | 91 |
-| [Browser Frontend Scripts (`public/`)](symbols/frontend-scripts.md) | 22 | 1214 | 0 |
+| [Browser Frontend Scripts (`public/`)](symbols/frontend-scripts.md) | 23 | 1319 | 0 |
 | [Operator Scripts & Code Registry Tooling (`scripts/`, `tools/`)](symbols/scripts-and-tooling.md) | 23 | 254 | 81 |
 
 ## Module Directory
@@ -39,11 +39,12 @@
 |---|---|---:|---|
 | [packages/runtime-adapter/index.js](../../../packages/runtime-adapter/index.js) | [server-and-runtime.md](symbols/server-and-runtime.md) | 10 | `configureStandaloneAdapter`, `bindVerifiedRequestUser`, `runWithRequestContext`, `getActiveRequestContext`, `db`, `auth` |
 | [server/admin-routes.js](../../../server/admin-routes.js) | [server-and-runtime.md](symbols/server-and-runtime.md) | 85 | `EVIDENCE_UPLOAD_MAX_JSON_BYTES`, `isGovernanceApiPath`, `handleGovernanceApiRequest` |
-| [server/app.js](../../../server/app.js) | [server-and-runtime.md](symbols/server-and-runtime.md) | 38 | `DEFAULT_MAX_JSON_BYTES`, `AUTH_MAX_JSON_BYTES`, `DIAGNOSTICS_REPORT_MAX_JSON_BYTES`, `createStandaloneServer` |
+| [server/app.js](../../../server/app.js) | [server-and-runtime.md](symbols/server-and-runtime.md) | 40 | `DEFAULT_MAX_JSON_BYTES`, `AUTH_MAX_JSON_BYTES`, `DIAGNOSTICS_REPORT_MAX_JSON_BYTES`, `createStandaloneServer` |
 | [server/customer-exploration-routes.js](../../../server/customer-exploration-routes.js) | [server-and-runtime.md](symbols/server-and-runtime.md) | 6 | `CUSTOMER_EXPLORATION_PATHS`, `handleCustomerExplorationRoute` |
 | [server/customer-profile-routes.js](../../../server/customer-profile-routes.js) | [server-and-runtime.md](symbols/server-and-runtime.md) | 8 | `CUSTOMER_PROFILE_PATHS`, `resolveCallerProfileFeatureFlags`, `recordProfileDiagnostic`, `handleCustomerProfileRoute`, `applyUnlistedSharedSecurityHeaders`, `handlePublicSharedPageRequest`, `handlePublicSharedPhotoRequest` |
 | [server/index.js](../../../server/index.js) | [server-and-runtime.md](symbols/server-and-runtime.md) | 8 | — |
 | [server/routes.js](../../../server/routes.js) | [server-and-runtime.md](symbols/server-and-runtime.md) | 2 | `STATIC_API_ROUTES`, `DYNAMIC_TRUCK_BY_ID_ROUTE`, `REGISTERED_DOMAIN_ROUTE_COUNT`, `matchDomainApiRoute` |
+| [server/vendor-operations-routes.js](../../../server/vendor-operations-routes.js) | [server-and-runtime.md](symbols/server-and-runtime.md) | 2 | `VENDOR_OPERATIONS_PATHS`, `handleVendorOperationsRoute` |
 | [lib/admin-governance.js](../../../lib/admin-governance.js) | [shared-libraries.md](symbols/shared-libraries.md) | 19 | `INVITATION_TTL_MS`, `MAX_EVIDENCE_BYTES`, `MAX_EVIDENCE_PER_APPLICATION`, `MAX_MOD_TEMP_RESTRICTION_HOURS`, `INVITATION_ROLE_LABELS`, `sha256Hex`, `escapeSqlLike`, `maskEmailForModerator` |
 | [lib/admin-test-customer.js](../../../lib/admin-test-customer.js) | [shared-libraries.md](symbols/shared-libraries.md) | 23 | `ADMIN_TEST_CUSTOMER_USER_ID`, `ADMIN_TEST_CUSTOMER_EMAIL`, `ADMIN_TEST_CUSTOMER_COOKIE_NAME`, `ADMIN_TEST_CUSTOMER_TTL_SECONDS`, `hasCustomerProfileSurface`, `isAdminTestCustomerAllowed`, `buildAdminTestCustomerCookieHeader`, `buildClearedAdminTestCustomerCookieHeader` |
 | [lib/age-policy.js](../../../lib/age-policy.js) | [shared-libraries.md](symbols/shared-libraries.md) | 9 | `PROPOSED_MIN_ACCOUNT_AGE`, `AGE_POLICY_VERSION`, `SHARING_MIN_ADULT_AGE`, `SHARING_ELIGIBILITY_POLICY_VERSION`, `AGE_BOUNDARY_TIMEZONE`, `MIN_PLAUSIBLE_BIRTH_YEAR`, `isGregorianLeapYear`, `daysInGregorianMonth` |
@@ -55,7 +56,7 @@
 | [lib/dates.js](../../../lib/dates.js) | [shared-libraries.md](symbols/shared-libraries.md) | 7 | `MAX_BOOKING_DAYS_AHEAD`, `isValidCalendarDate`, `normalizeCalendarDate`, `getPacificToday`, `validateFuturePacificDate`, `isValidTimeValue` |
 | [lib/db-tx.js](../../../lib/db-tx.js) | [shared-libraries.md](symbols/shared-libraries.md) | 7 | `SessionEligibilityError`, `clearTxVerificationState`, `respondIfSessionEligibilityError`, `withTransaction` |
 | [lib/diagnostics.js](../../../lib/diagnostics.js) | [shared-libraries.md](symbols/shared-libraries.md) | 30 | `CLIENT_BUNDLE_VERSION`, `REPOSITORY_COMMIT_BASE_URL`, `ALLOWED_COMPONENTS`, `ALLOWED_SEVERITIES`, `ALLOWED_OUTCOMES`, `ALLOWED_TRIAGE_STATUSES`, `ALLOWED_FEATURE_KEYS`, `TOP_ONLY_FEATURE_KEYS` |
-| [lib/discovery.js](../../../lib/discovery.js) | [shared-libraries.md](symbols/shared-libraries.md) | 27 | `isVendorPubliclyDiscoverable`, `CATALOG_SECTIONS`, `MEASURED_LOCATION_ACCURACIES`, `FORBIDDEN_SELF_ELEVATION_FIELDS`, `findForbiddenSelfElevationField`, `validateCoordinates`, `milesBetween`, `shiftCalendarDate` |
+| [lib/discovery.js](../../../lib/discovery.js) | [shared-libraries.md](symbols/shared-libraries.md) | 28 | `isVendorPubliclyDiscoverable`, `CATALOG_SECTIONS`, `MEASURED_LOCATION_ACCURACIES`, `FORBIDDEN_SELF_ELEVATION_FIELDS`, `findForbiddenSelfElevationField`, `validateCoordinates`, `milesBetween`, `shiftCalendarDate` |
 | [lib/editorial-stories.js](../../../lib/editorial-stories.js) | [shared-libraries.md](symbols/shared-libraries.md) | 2 | `EDITORIAL_STORIES`, `EDITORIAL_STORIES_BY_ID`, `EDITORIAL_STORIES_BY_VENDOR_ID`, `buildPublicStoriesPayload` |
 | [lib/env-compat.js](../../../lib/env-compat.js) | [shared-libraries.md](symbols/shared-libraries.md) | 4 | `EnvAliasConflictError`, `SECURITY_CRITICAL_ENV_SUFFIXES`, `readEnvCompat`, `findSecurityEnvConflicts`, `assertNoSecurityEnvConflicts` |
 | [lib/feature-controls.js](../../../lib/feature-controls.js) | [shared-libraries.md](symbols/shared-libraries.md) | 24 | `VALID_FEATURE_STATES`, `VALID_FEATURE_AUDIENCES`, `PROTECTED_ESSENTIAL_CAPABILITIES`, `FEATURE_CONTROLS_REGISTRY`, `FEATURE_CONTROLS_BY_KEY`, `assertCycleFreeFeatureRegistry`, `ROUTE_FEATURE_ENFORCEMENT_RULES`, `setSimulatedFeatureConfigFailureForTests` |
@@ -68,6 +69,7 @@
 | [lib/style-guide-admin.js](../../../lib/style-guide-admin.js) | [shared-libraries.md](symbols/shared-libraries.md) | 42 | `StyleGuideAdminError`, `resolveStyleGuideReleaseRoot`, `resolveStyleGuideStorageDir`, `inspectPersistenceHealth`, `resolveGitHubPushConfig`, `hasSavedDecisionContent`, `summarizeDecisionValuePreview`, `computeStyleGuideChangeReport` |
 | [lib/style-guide-core.js](../../../lib/style-guide-core.js) | [shared-libraries.md](symbols/shared-libraries.md) | 31 | `STYLE_GUIDE_GENERATOR_VERSION`, `STYLE_GUIDE_SCHEMA_REL_PATH`, `STYLE_GUIDE_DECISIONS_REL_PATH`, `STYLE_GUIDE_DIR_REL_PATH`, `normalizePlaceholderCandidate`, `isPlaceholderString`, `containsPlaceholderOrBlankLeaf`, `anchorSlug` |
 | [lib/support-tickets.js](../../../lib/support-tickets.js) | [shared-libraries.md](symbols/shared-libraries.md) | 14 | `VENDOR_SUPPORT_CATEGORIES`, `CATEGORY_LABELS`, `VALID_DB_CATEGORIES`, `CATEGORY_ALIASES`, `REPORTER_URGENCY_LABELS`, `VALID_REPORTER_URGENCIES`, `STAFF_PRIORITY_LABELS`, `VALID_STAFF_PRIORITIES` |
+| [lib/vendor-operations.js](../../../lib/vendor-operations.js) | [shared-libraries.md](symbols/shared-libraries.md) | 28 | `WEEKDAY_ORDER`, `MIN_SHIFT_EXPIRY_MINUTES`, `MAX_SHIFT_EXPIRY_MINUTES`, `DEFAULT_SHIFT_EXPIRY_MINUTES`, `MAX_SAVED_LOCATIONS_PER_VENDOR`, `VendorOpsError`, `resolveCheckinExpiration`, `normalizeRegularWeeklyHoursMap` |
 | [lib/webpush-crypto.js](../../../lib/webpush-crypto.js) | [shared-libraries.md](symbols/shared-libraries.md) | 9 | `toBase64Url`, `fromBase64Url`, `generateVapidKeys`, `validateVapidKeyPair`, `createVapidHeaders`, `verifyVapidJwt`, `validateSubscriberKeys`, `encryptWebPushPayload` |
 | [api/bookings/create.js](../../../api/bookings/create.js) | [domain-api-handlers.md](symbols/domain-api-handlers.md) | 6 | `access`, `methods`, `formatBookingResponse`, `default` |
 | [api/bookings/list.js](../../../api/bookings/list.js) | [domain-api-handlers.md](symbols/domain-api-handlers.md) | 1 | `access`, `methods`, `default` |
@@ -101,7 +103,7 @@
 | [api/trucks/search.js](../../../api/trucks/search.js) | [domain-api-handlers.md](symbols/domain-api-handlers.md) | 3 | `access`, `methods`, `default` |
 | [public/admin-style-guide.js](../../../public/admin-style-guide.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 149 | `window.bitesharkAdminStyleGuide` |
 | [public/admin.js](../../../public/admin.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 216 | `window.location.href`, `window.location.href`, `window.location.href`, `window.location.href`, `window.location.href`, `window.location.href`, `window.inviteDraftKey`, `window.inviteDraftSig` |
-| [public/app.js](../../../public/app.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 179 | `window.activeKind`, `window.activeCuisine`, `window.activeCuisine`, `window.activeKind`, `window.trucks`, `window.catalogVersion`, `window.selectedTruck`, `window.activeTileLayer` |
+| [public/app.js](../../../public/app.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 181 | `window.activeKind`, `window.activeCuisine`, `window.activeCuisine`, `window.activeKind`, `window.trucks`, `window.catalogVersion`, `window.selectedTruck`, `window.activeTileLayer` |
 | [public/auth-client.js](../../../public/auth-client.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 12 | `window.bitesharkAuth`, `window.trucklyAuth`, `window.biteshark` |
 | [public/characters.js](../../../public/characters.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 3 | `window.applyFilters` |
 | [public/coffee-club.js](../../../public/coffee-club.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 2 | — |
@@ -116,11 +118,12 @@
 | [public/local-guides.js](../../../public/local-guides.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 38 | `window.activeGuidesTab`, `window.preselectedVisitVendorId`, `window.preselectedPhotoVendorId`, `window.preselectedPhotoVendorId`, `window.pendingDeletePhotoId`, `window.pendingDeletePhotoId`, `window.pendingDeletePhotoId` |
 | [public/pager.js](../../../public/pager.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 43 | `window.pagerDemoAuto`, `window.pagerToken`, `window.pagerDemo`, `window.pagerStatus`, `window.pagerPushError`, `window.pagerDemoTimer`, `window.pagerDemoTimer`, `window.pagerDemoTimer` |
 | [public/profile-client.js](../../../public/profile-client.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 23 | `window.bitesharkProfile`, `window.bitesharkProfile` |
-| [public/role-experience.js](../../../public/role-experience.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 189 | `window.resolveInitialFeatures`, `window.fetch`, `window.location.href`, `window.location.href`, `window.location.href`, `window.rxAuthEpoch`, `window.epLatestExportPayload`, `window.epConfirmTarget` |
+| [public/role-experience.js](../../../public/role-experience.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 191 | `window.resolveInitialFeatures`, `window.fetch`, `window.location.href`, `window.location.href`, `window.location.href`, `window.rxAuthEpoch`, `window.epLatestExportPayload`, `window.epConfirmTarget` |
 | [public/shared-collection-page.js](../../../public/shared-collection-page.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 6 | — |
 | [public/smart.js](../../../public/smart.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 45 | `window.smartMode`, `window.currentTrailOffset`, `window.currentTrailOffset`, `window.finderRotationOffset`, `window.currentTrailTown`, `window.currentTrailTheme`, `window.currentTrailOffset`, `window.currentTrailPreview` |
 | [public/street-whispers.js](../../../public/street-whispers.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 17 | `window.streetQuizIndex`, `window.streetCurrentPick`, `window.streetMissionIndex` |
 | [public/sw.js](../../../public/sw.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 3 | — |
+| [public/vendor-ops.js](../../../public/vendor-ops.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 101 | `window.bitesharkVendorOps` |
 | [scripts/bootstrap-top-admin.cjs](../../../scripts/bootstrap-top-admin.cjs) | [scripts-and-tooling.md](symbols/scripts-and-tooling.md) | 6 | — |
 | [scripts/build-linux-release-tarball.cjs](../../../scripts/build-linux-release-tarball.cjs) | [scripts-and-tooling.md](symbols/scripts-and-tooling.md) | 2 | — |
 | [scripts/dev-server.cjs](../../../scripts/dev-server.cjs) | [scripts-and-tooling.md](symbols/scripts-and-tooling.md) | 23 | `window.__BITESHARK_RUNTIME__` |

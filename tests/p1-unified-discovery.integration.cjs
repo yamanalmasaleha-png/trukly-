@@ -662,6 +662,7 @@ const ACTORS = {
     await callApi('owner/schedule.js', {
       method: 'POST',
       user: ACTORS.ownerDog,
+      testNow: dec10MorningPst,
       body: {
         truck_id: 'dogaday',
         service_date: '2026-12-10',
@@ -684,6 +685,7 @@ const ACTORS = {
     await callApi('owner/schedule.js', {
       method: 'POST',
       user: ACTORS.ownerDog,
+      testNow: dec10MorningPst,
       body: {
         truck_id: 'dogaday',
         service_date: '2026-12-10',

@@ -82,12 +82,23 @@ export default async function(req, res) {
       });
     }
 
-    const { rows: schedRows } = await db.query(
-      `SELECT to_char(service_date, 'YYYY-MM-DD') AS service_date, opens_at, closes_at, location, status
-       FROM owner_schedule
-       WHERE truck_id = $1 AND service_date = $2`,
-      [id, date]
-    );
+    let schedRows;
+    try {
+      ({ rows: schedRows } = await db.query(
+        `SELECT to_char(service_date, 'YYYY-MM-DD') AS service_date, opens_at, closes_at, location, status, catering_unavailable
+         FROM owner_schedule
+         WHERE truck_id = $1 AND service_date = $2`,
+        [id, date]
+      ));
+    } catch (colErr) {
+      if (colErr?.code !== "42703") throw colErr;
+      ({ rows: schedRows } = await db.query(
+        `SELECT to_char(service_date, 'YYYY-MM-DD') AS service_date, opens_at, closes_at, location, status
+         FROM owner_schedule
+         WHERE truck_id = $1 AND service_date = $2`,
+        [id, date]
+      ));
+    }
     const schedule = schedRows[0]
       ? { ...schedRows[0], service_date: normalizeCalendarDate(schedRows[0].service_date) }
       : null;
@@ -102,7 +113,12 @@ export default async function(req, res) {
       });
     }
 
-    if (schedule && schedule.status === "unavailable") {
+    const isDateCateringBlocked =
+      schedule &&
+      (typeof schedule.catering_unavailable === "boolean"
+        ? schedule.catering_unavailable
+        : schedule.status === "unavailable");
+    if (isDateCateringBlocked) {
       return res.json({
         truck_id: id,
         date,

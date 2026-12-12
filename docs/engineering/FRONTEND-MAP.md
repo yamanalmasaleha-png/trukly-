@@ -9,7 +9,7 @@ For machine-generated element, handler, storage, and selector lists, see [FRONTE
 ## 1. HTML Entrypoints & Ordered `<script>` Chains
 
 ### A. Main Customer & Vendor App (`public/index.html`)
-On `feature/private-profiles-greatest-hits`, `public/index.html` loads **19 synchronous scripts** at the end of `<body>` (`15` on `working/biteshark-vps`; `14` on `testing/yaman-staging2`; `+ /map-cards.js` on `antigravity/staging2-latest`):
+On `working/biteshark-vps`, `public/index.html` loads **20 synchronous scripts** at the end of `<body>` (`14` on `testing/yaman-staging2`; `+ /map-cards.js` on `antigravity/staging2-latest`):
 1. `https://unpkg.com/leaflet@1.9.4/dist/leaflet.js` — External map library (`window.L`; graceful List fallback if unreachable).
 2. `/diagnostics-client.js` — Exposes `window.bitesharkDiagnostics` (`fetchJsonBounded`, `escapeHtml`, `openModalDialog`, `closeModalDialog`, `createIdempotencyKey`, global `error`/`unhandledrejection` capture). **Must load before all first-party scripts.**
 3. `/auth-client.js` — Exposes `window.bitesharkAuth` (aliases `window.trucklyAuth`, `window.biteshark.auth`) for `/api/auth/*`.
@@ -29,6 +29,7 @@ On `feature/private-profiles-greatest-hits`, `public/index.html` loads **19 sync
 17. `/customer-profile.js` — Private profile shell & tab controller (`#profileScreen`, `window.openCustomerProfile`, `window.bitesharkResetProfileUiOnAuthChange`).
 18. `/greatest-hits.js` — Curated Greatest Hits collection manager, keyboard `↑ Up`/`↓ Down` reordering & deliberate visit-note copy confirmation (`window.bitesharkGreatestHitsHooks`).
 19. `/greatest-hits-sharing.js` — Server-side shared preview, 18+ self-attested confirmation, consented photo attachment picker & unlisted share-link controls.
+20. `/vendor-ops.js` — Mobile-first 4-tab Vendor Operations companion (`window.bitesharkVendorOps`: `Today`, `Schedule`, `Customers`, `Business` tabs, `#vendorCheckinModal` check-in sheet, `#vendorHoursModal` quick hours adjustment, saved spots, regular weekly hours, daily lifecycle controls, and canonical `cardHTML(t)` customer listing preview).
 
 > [!WARNING]
 > **Branch-Specific Script Additions**:
@@ -49,11 +50,11 @@ On `feature/private-profiles-greatest-hits`, `public/index.html` loads **19 sync
 - **11 `<main class="screen">` Views in `public/index.html`** (switched via `showScreen(name)` in `public/app.js`):
   `#discoverScreen` (default `.active.list-mode`), `#communityScreen`, `#guidesScreen`, `#smartScreen`, `#pagerScreen`, `#favoritesScreen`, `#bookingsScreen`, `#ownerScreen`, `#welcomeScreen`, `#vendorIntroScreen`, `#profileScreen` (`My BiteShark`).
 - **Modal Systems (Watch Stacking Order!)**:
-  1. Static `app.js` modals (`.modal-backdrop`, `z-index: 2000`, toggled via `.show` in `openAppModal`/`closeAppModal`): `#detailModal`, `#bookingModal`, `#ownerProfileModal`, `#distanceModal`, `#areaModal`.
+  1. Static `app.js` / `vendor-ops.js` modals (`.modal-backdrop`, `z-index: 2000`, toggled via `.show` in `openAppModal`/`closeAppModal`): `#detailModal`, `#bookingModal`, `#ownerProfileModal`, `#distanceModal`, `#areaModal`, `#vendorCheckinModal`, `#vendorHoursModal`.
   2. Dynamic `role-experience.js` modals inside `#rxModalsRoot` (`.rx-modal-backdrop`, `z-index: 1400`, toggled via `hidden` in `rxOpenModal`/`rxCloseModal`): `#vendorApplyModal`, `#supportIssuesModal`, `#communityReportModal`, `#inviteAcceptModal`, `#rxAgeAssessmentModal`, `#rxExplorationPrivacyModal`. *(Note: `.rx-modal-backdrop` has lower `z-index` than `.modal-backdrop`; close `#detailModal`/`#bookingModal` before opening `rx*` modals!)*
   3. Admin modals in `public/admin.html` (`.admin-modal-backdrop`, `adminOpenModal`/`adminCloseModal`): `#aobModal`, `#featureConfirmModal`, `#invActionModal`, `#invHistoryModal`.
 - **Supported Hash & Query Routes**:
-  - `index.html` / `/profile`: `/profile`, `#profile`, `#my-biteshark`, `#profile-activity`, `#profile-progress`, `#profile-collections`, `#greatest-hits`, `#profile-preferences`, `#profile-privacy`, `#welcome`, `#owner`, `#accept-invite=<token>`, `#support`, `#support-resume`, `#support=<BS-XXXXXX>`, `#pager=<uuid>`, `#pager-ref=<sub_uuid>`, `#spot=<id>`, `#trail=<id1,id2,...>`; query params `?viewpoint=customer|vendor|act|clear`, `&vendor_id=<id>`, `?vendor_onboard=claim|new`, `&claim_vendor=<id>`, `?vendor_intro=1`, `?place=<id>` / `?spot=<id>`, `?invite=1`.
+  - `index.html` / `/profile` / `/vendor`: `/vendor`, `/vendor?checkin=1`, `/vendor?tab=today|schedule|customers|business`, `/profile`, `#profile`, `#my-biteshark`, `#profile-activity`, `#profile-progress`, `#profile-collections`, `#greatest-hits`, `#profile-preferences`, `#profile-privacy`, `#welcome`, `#owner`, `#vendor`, `#vendor-today`, `#vendor-schedule`, `#vendor-customers`, `#vendor-business`, `#accept-invite=<token>`, `#support`, `#support-resume`, `#support=<BS-XXXXXX>`, `#pager=<uuid>`, `#pager-ref=<sub_uuid>`, `#spot=<id>`, `#trail=<id1,id2,...>`; query params `?viewpoint=customer|vendor|act|clear`, `&vendor_id=<id>`, `?vendor_onboard=claim|new`, `&claim_vendor=<id>`, `?vendor_intro=1`, `?place=<id>` / `?spot=<id>`, `?invite=1`.
   - `login.html`: `?mode=signup`, `?next=<path>`, `?assess=1`, `?invite=1`, `#accept-invite=<token>`.
   - `admin.html`: `#<section>` or `?section=<section>` (`overview`, `applications`, `vendors`, `accounts`, `moderation`, `issues`, `readiness`, `features`, `audit`, `diagnostics`, `health`).
 
@@ -61,8 +62,8 @@ On `feature/private-profiles-greatest-hits`, `public/index.html` loads **19 sync
 
 ## 3. Stylesheet Cascade Order & Known CSS Traps
 
-`public/index.html` loads **17 stylesheets** in order:
-`leaflet.css` -> `theme.css` -> `neighborhood.css` -> `pager.css` -> `pager-experience.css` -> `smart.css` -> `characters.css` -> `coffee-club.css` -> `local-guides.css` -> `guide-passport.css` -> `layout-polish.css` -> `community.css` -> `street-whispers.css` -> `mobile-scroll-fix.css` -> `color-calm.css` -> `role-experience.css` -> `customer-profile.css` *(+ `map-cards.css` on `a2f0135`)*.
+`public/index.html` loads **18 stylesheets** in order:
+`leaflet.css` -> `theme.css` -> `neighborhood.css` -> `pager.css` -> `pager-experience.css` -> `smart.css` -> `characters.css` -> `coffee-club.css` -> `local-guides.css` -> `guide-passport.css` -> `layout-polish.css` -> `community.css` -> `street-whispers.css` -> `mobile-scroll-fix.css` -> `color-calm.css` -> `role-experience.css` -> `customer-profile.css` -> `vendor-ops.css` *(+ `map-cards.css` on `a2f0135`)*.
 
 ### Critical Cascade Hot Spots to Know Before Styling
 1. **`theme.css:20` `.primary, .secondary { width: 100%; min-height: 48px }`**: Stretches every `.primary` and `.secondary` button to `100%` width by default! Inline/flex button groups MUST explicitly set `width: auto` on `.primary, .secondary`.
