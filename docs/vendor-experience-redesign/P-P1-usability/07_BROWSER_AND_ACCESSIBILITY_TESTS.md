@@ -1,0 +1,35 @@
+# 07 — P-P1 Automated Browser, Integration & Accessibility Verification Report
+
+> [!NOTE]
+> **Honest Verification Statement (`AGENTS.md` §3.3 & Prompt §§16, 20):**
+> Every command, exit code, and assertion count below was executed locally on Windows against a real disposable PostgreSQL `19.0` cluster and real Headless Chrome `158.0.8127.108`. Automated accessibility and browser checks do not claim complete human WCAG sign-off or substitute for physical iOS/Android field testing (documented separately in [`09_PHYSICAL_DEVICE_TEST_GUIDE.md`](09_PHYSICAL_DEVICE_TEST_GUIDE.md)).
+
+---
+
+## 1. Exact Test Commands & Exit Statuses
+
+| Suite | Command | Duration | Exit Code | Coverage Verified |
+|---|---|---:|---:|---|
+| **Vendor Experience PostgreSQL Integration** | `node tests/vendor-experience.integration.cjs` | `11s` | **`0` (PASS `7/7`)** | `/vendor` auth redirect & `no-store`; 6-role RBAC (`Anonymous`, `Customer`, `Vendor Staff`, `Vendor Owner`, `Admin: Mod` preview lock, `Admin: Top` AoB); `FORCE ROW LEVEL SECURITY` on `vendor_saved_locations`; atomic check-in; walk-up vs catering decoupling; regular weekly hours; **P-P1 early `Serving now` snap (`P1-UX-001`)**; **P-P1 1-tap `start_service` transition (`P1-UX-005`)**. |
+| **Vendor Experience Headless Chrome E2E** | `node tests/vendor-experience-browser.e2e.cjs` | `29s` | **`0` (PASS `5/5`)** | **All 7 required viewports** (`320×568`, `360×800`, `390×844`, `430×932`, `844×390`, `768×1024`, `1280×900`) `ctaAboveFold === true`, `horizontalOverflow === false`, touch targets `>= 48px`; **`200%` enlarged root text** (`rem` scaling + zero tab truncation); roving keyboard tablist (`ArrowRight`/`End`/`Home`); multi-business switcher & `bs_start_pref=vendor`; **`0px` check-in modal scroll**; GPS deny/unavailable/grant; **Case A/B/C ambiguous-write reconciliation**; Saved Spot *Remember* auto-hide; **1-tap `Pause` → `Undo — Resume serving`**; `/?spot=iniguez` customer deep link; sticky `#vendorOpsTabs` at `scrollTop=650`; 2-tap Saved Spot delete guard; `Business` card priority; Staff RBAC & Admin Read-Only Preview. |
+| **P1 Unified Discovery Integration** | `node tests/p1-unified-discovery.integration.cjs` | `~14s` | **`0` (PASS `8/8`)** | 59-listing PostgreSQL catalog parity, Pacific schedule precedence, overnight spillover (`21:00–02:00` regression check for `snapOpensAtForImmediateService`), DST transitions, ETag/304/`fresh=1`, coordinate bounds. |
+| **Backend Hardening Integration** | `node tests/backend-hardening.integration.cjs` | `~16s` | **`0` (PASS `8/8`)** | Row-locked RBAC revocation, booking rate-limit & availability ordering, N-1 two-tier rollback compatibility, Forced RLS GUC non-leakage. |
+| **Customer Discovery Browser E2E** | `node tests/discovery-browser.e2e.cjs` | `~12s` | **`0` (PASS `3/3`)** | Customer map/list discovery, legacy `#ownerScreen` profile/GPS/schedule compatibility, logout & storage hygiene. |
+| **Admin Portal & Role Experiences Browser E2E** | `node tests/admin-portal-browser.e2e.cjs` | `~15s` | **`0` (PASS `5/5`)** | Admin: Mod & Admin: Top governance, read-only Vendor Preview banner, audited Act-on-Behalf, pickup pager demo. |
+| **Offline Unit, Registry & Style-Guide Suite** | `npm.cmd run test:unit` + `registry:validate` + `style-guide:validate` | `~4s` | **`0` (PASS)** | Auth/dates/diagnostics unit tests, 100% route/symbol/contract registry validation, `decisions.json` `0 / 773` integrity check. |
+
+---
+
+## 2. Accessibility Audit Findings & Disposition (Section 16)
+
+| Dimension | Verification Method | Result & Evidence |
+|---|---|---|
+| **Keyboard navigation & roving tablist** | Automated E2E (`tests/vendor-experience-browser.e2e.cjs`) + DOM inspection | **Verified**: `#vendorOpsTabs` implements `role="tablist"` with roving `tabindex` (`0` / `-1`), `ArrowRight`, `ArrowLeft`, `Home`, and `End` keyboard handlers, and matching `aria-controls` / `aria-labelledby` panels. |
+| **Focus visibility** | CSS & visual check (`03-checkin-modal-default-390x844.png`) | **Verified**: `public/theme.css` applies high-contrast `outline: 3px solid var(--ink); outline-offset: 3px` on `:focus-visible` across all buttons, links, inputs, selects, and textareas. |
+| **Dialog focus trap, `inert` lock & restoration** | `window.openAppModal` / `window.closeAppModal` (`public/diagnostics-client.js`) | **Verified**: `#vendorCheckinModal` focuses `#vopsUseGpsBtn` on open, `#vendorHoursModal` focuses `#vopsQuickCloses`, `#vendorEndServiceModal` focuses `#vopsConfirmEndServiceBtn`; `Tab`/`Shift+Tab` stay trapped, background `#app` is marked `inert`, `Escape` closes, and focus restores to the invoking button. |
+| **Form labels, required indicators & error announcements** | Markup inspection (`public/index.html`) + E2E | **Verified**: Every check-in, hours, saved-spot, weekly-hours, and pickup-ticket input has an explicit `<label>` or `aria-label`; required fields pair visual `<span aria-hidden="true">*</span>` with `required`; `#vopsCheckinError`, `#vopsQuickHoursError`, and `#vopsEndServiceError` carry `role="alert"`; `#vopsSyncBanner`, `#vopsGpsStatusMsg`, and `#vopsCoordConfirmBar` carry `role="status"`. |
+| **Non-color status communication** | Visual inspection across all 11 status states | **Verified**: Every status pairs distinct iconography + explicit text with color (`● Live & serving`, `◐ Opening later today`, `⏸ Service paused`, `🚫 Sold out today`, `○ Ended for today`, `⌛ Earlier check-in expired`, `✓ Map pin`, `Text address`). |
+| **Text enlargement (`200%` root font size)** | Live Chrome `document.documentElement.style.fontSize = '200%'` on `360×800` (`after/02-enlarged-text-200pct-360x800.png`) | **Repaired & Verified (`P1-UX-010`)**: Converted `public/vendor-ops.css` typography and `.owner-logo` dimensions to `rem`, and enabled `.vops-tabs { flex-wrap: wrap }`. At `200%` root font size on `360×800`, headings scale to `38.4px`, primary CTA scales to `31.4px`, tabs wrap into a clean 2×2 grid with **zero ellipsis truncation**, and `overflowX === false` (`docScrollW = 360px`). |
+| **Touch target dimensions & destructive separation** | Automated 7-viewport E2E + `activeControls390` bounds check | **Verified**: Primary Check-In CTA (`48px`–`54px`), 4-tab buttons (`48px`), active service buttons (`48px`–`58px`), and Saved Spot actions (`48px`) meet the `>= 48px` operational guideline; `Pause service` / `Sold out` / `End today's service` are separated by `50px` and a dashed divider from routine actions. |
+| **Reduced motion** | `public/theme.css:29` (`@media (prefers-reduced-motion: reduce)`) | **Verified**: Global rule disables animations, transitions, and smooth scrolling when OS reduced-motion preference is active. |
+| **Color contrast** | Palette token contrast check | **Verified**: Primary CTA (`#FFFDF7` on `#234B3A` ≈ `9.6:1`), body copy (`#243C31` on `#FFFDF7` ≈ `11.4:1`), warning pill (`#5E3D00` on `#FFF0C7` ≈ `8.2:1`), and alert pill (`#842616` on `#FCE5E0` ≈ `6.9:1`) exceed WCAG AA `4.5:1`. Outdoor direct-sunlight legibility remains queued for physical device verification ([`09_PHYSICAL_DEVICE_TEST_GUIDE.md`](09_PHYSICAL_DEVICE_TEST_GUIDE.md)). |

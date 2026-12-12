@@ -3,13 +3,13 @@
     "browser_globals_and_assignments": 675,
     "classes": 25,
     "configuration_keys_observed": 66,
-    "confirmed_call_edges": 8924,
+    "confirmed_call_edges": 8985,
     "css_files_scanned": 22,
     "drift_findings_active": 10,
     "drift_findings_suppressed": 2,
     "feature_controls": 28,
-    "functions_and_methods": 3538,
-    "html_element_ids": 667,
+    "functions_and_methods": 3554,
+    "html_element_ids": 670,
     "html_files_scanned": 12,
     "http_routes": 130,
     "inferred_call_edges": 65,
@@ -624,7 +624,7 @@
       "table_name": "worker_runtime_heartbeats"
     }
   ],
-  "deterministic_digest_sha256": "cbd84b4510d9534d9bc3c82852a6df28269b74d9afe62965c36d83f6dc33f9d1",
+  "deterministic_digest_sha256": "04a4fb94035f1c8cef4cf992b6fecb5f051b51bd3f60b4cfc5398ce4844a6897",
   "drift_summary": {
     "active_count": 10,
     "active_finding_ids": [
@@ -904,7 +904,7 @@
     "name": "biteshark-code-registry",
     "version": "2.0.0"
   },
-  "included_files_manifest_sha256": "3d0b243f466c070789d937ce962b02abd0507ad9dc7c939ec8554ab03ed247e2",
+  "included_files_manifest_sha256": "42d9d5792c79b79a1a59980074bf7b07039e855325509c1a652f43ea289e7c61",
   "modules": [
     {
       "exported_symbols": [
@@ -1850,6 +1850,7 @@
         "DEFAULT_SHIFT_EXPIRY_MINUTES",
         "MAX_SAVED_LOCATIONS_PER_VENDOR",
         "VendorOpsError",
+        "snapOpensAtForImmediateService",
         "resolveCheckinExpiration",
         "normalizeRegularWeeklyHoursMap",
         "authorizeVendorOperationsRead",
@@ -1865,7 +1866,7 @@
       "file": "lib/vendor-operations.js",
       "globals_assigned": [],
       "source_type": "module",
-      "symbol_count": 28
+      "symbol_count": 29
     },
     {
       "exported_symbols": [
@@ -2742,7 +2743,7 @@
         "bitesharkVendorOps"
       ],
       "source_type": "script",
-      "symbol_count": 101
+      "symbol_count": 116
     },
     {
       "exported_symbols": [],
@@ -6318,6 +6319,7 @@
         "lib/vendor-operations.js#loadVendorOperationsSnapshot",
         "lib/vendor-operations.js#publishVendorCheckin",
         "lib/vendor-operations.js#transitionVendorServiceStatus",
+        "lib/vendor-operations.js#snapOpensAtForImmediateService",
         "lib/vendor-operations.js#listVendorSavedLocations",
         "lib/vendor-operations.js#upsertVendorSavedLocation",
         "lib/vendor-operations.js#deleteVendorSavedLocation",
@@ -6329,5 +6331,5 @@
     }
   ],
   "snapshot_schema_version": "biteshark.code-registry.v2",
-  "source_analysis_digest_sha256": "cbd84b4510d9534d9bc3c82852a6df28269b74d9afe62965c36d83f6dc33f9d1"
+  "source_analysis_digest_sha256": "04a4fb94035f1c8cef4cf992b6fecb5f051b51bd3f60b4cfc5398ce4844a6897"
 }

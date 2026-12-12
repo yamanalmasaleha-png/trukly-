@@ -801,6 +801,7 @@
         "lib/vendor-operations.js#loadVendorOperationsSnapshot",
         "lib/vendor-operations.js#publishVendorCheckin",
         "lib/vendor-operations.js#transitionVendorServiceStatus",
+        "lib/vendor-operations.js#snapOpensAtForImmediateService",
         "lib/vendor-operations.js#listVendorSavedLocations",
         "lib/vendor-operations.js#upsertVendorSavedLocation",
         "lib/vendor-operations.js#deleteVendorSavedLocation",

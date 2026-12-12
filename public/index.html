@@ -413,12 +413,12 @@
             </div>
             <button type="button" class="secondary vops-inline-btn" id="vopsOpenFullPreviewBtn" data-rx-allow-readonly="1" onclick="openDetail(ownerTruckId, this)">Full detail view →</button>
           </div>
-          <p class="vops-muted-note">Rendered directly from BiteShark’s live customer directory projection.</p>
+          <p class="vops-muted-note">This is the exact card customers see on the BiteShark map and list.</p>
           <div id="vopsCanonicalCardMount" class="vops-canonical-card-mount"></div>
         </article>
 
         <details class="vops-direct-fallback" id="vopsLegacyLocationDisclosure">
-          <summary>Direct coordinate &amp; location form (quick manual override)</summary>
+          <summary>Manual address &amp; coordinates form</summary>
           <article class="owner-card location-card">
             <div class="card-label">CURRENT LOCATION</div>
             <h2>Where are you parked?</h2>
@@ -534,9 +534,9 @@
             <p>Issue a private browser pickup ticket, then tap <b>Mark ready</b> when the order is up. Customers see live status updates in their open browser tab (background push alerts depend on environment push configuration).</p>
             <div id="kitchenPanel">
               <form id="pagerCreateForm" onsubmit="createPager(event)">
-                <div class="form-row">
-                  <label>Selected vendor<input id="pagerVendor" readonly aria-readonly="true" maxlength="80" placeholder="Managed vendor"></label>
-                  <label>Pickup number <span aria-hidden="true">*</span><input id="pagerTicket" required maxlength="40" placeholder="e.g. 24"></label>
+                <div class="form-row vops-pager-form-row">
+                  <label class="vops-pager-vendor-field" id="vopsPagerVendorField">Selected vendor<input id="pagerVendor" readonly aria-readonly="true" maxlength="80" placeholder="Managed vendor"></label>
+                  <label class="vops-pager-ticket-field">Pickup number <span aria-hidden="true">*</span><input id="pagerTicket" required maxlength="40" placeholder="e.g. 24"></label>
                 </div>
                 <button class="primary" id="pagerCreateButton" type="submit">Create pickup pager</button>
               </form>
@@ -747,23 +747,18 @@
 <div class="modal-backdrop" id="distanceModal" onclick="if(event.target===this)closeDistanceModal()"><div class="distance-modal" role="dialog" aria-modal="true" aria-labelledby="distanceModalTitle"><button type="button" class="modal-close" aria-label="Close distance filter" onclick="closeDistanceModal()">×</button><small>DISTANCE</small><h2 id="distanceModalTitle">How far would you roam?</h2><label for="distanceRange" class="sr-only">Search radius in miles</label><input id="distanceRange" type="range" min="1" max="30" value="30" aria-describedby="rangeValue" oninput="setDistance(this.value)"><div class="range-labels"><span>1 mi</span><b id="rangeValue">30 miles</b><span>30 mi</span></div><button type="button" class="primary" onclick="closeDistanceModal();applyFilters()">Show trucks</button></div></div>
 <div class="modal-backdrop" id="areaModal" onclick="if(event.target===this)closeAreaModal()"><div class="distance-modal area-modal" role="dialog" aria-modal="true" aria-labelledby="areaModalTitle"><button type="button" class="modal-close" aria-label="Close area selector" onclick="closeAreaModal()">×</button><small>BROWSING AREA</small><h2 id="areaModalTitle">Explore Sonoma County</h2><p class="area-modal-copy">Choose an area to filter listings, or request your device location to calculate measured distances.</p><button type="button" class="primary area-locate-btn" id="areaUseLocationBtn" onclick="closeAreaModal();locateMe()">⌖ Use my location</button><div class="area-town-grid" role="group" aria-label="Choose Sonoma County area"><button type="button" class="area-town-btn active" id="areaAllSonomaBtn" data-area-town="" aria-pressed="true" onclick="selectManualArea('')">All Sonoma County</button><button type="button" class="area-town-btn" data-area-town="Santa Rosa" aria-pressed="false" onclick="selectManualArea('Santa Rosa')">Santa Rosa</button><button type="button" class="area-town-btn" data-area-town="Petaluma" aria-pressed="false" onclick="selectManualArea('Petaluma')">Petaluma</button><button type="button" class="area-town-btn" data-area-town="Rohnert Park" aria-pressed="false" onclick="selectManualArea('Rohnert Park')">Rohnert Park</button><button type="button" class="area-town-btn" data-area-town="Cotati" aria-pressed="false" onclick="selectManualArea('Cotati')">Cotati</button><button type="button" class="area-town-btn" data-area-town="Sonoma" aria-pressed="false" onclick="selectManualArea('Sonoma')">Sonoma</button><button type="button" class="area-town-btn" data-area-town="Sebastopol" aria-pressed="false" onclick="selectManualArea('Sebastopol')">Sebastopol</button><button type="button" class="area-town-btn" data-area-town="Healdsburg" aria-pressed="false" onclick="selectManualArea('Healdsburg')">Healdsburg</button></div></div></div>
 <div class="modal-backdrop" id="vendorCheckinModal" onclick="if(event.target===this&&window.bitesharkVendorOps)window.bitesharkVendorOps.closeCheckinModal()">
-  <form class="booking-modal vops-modal" id="vopsCheckinForm" role="dialog" aria-modal="true" aria-labelledby="vopsCheckinModalTitle" novalidate onsubmit="window.bitesharkVendorOps&&window.bitesharkVendorOps.submitCheckin(event)">
-    <button type="button" class="modal-close" aria-label="Close check-in dialog" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.closeCheckinModal()">×</button>
-    <small id="vopsCheckinEyebrow">DAILY CHECK-IN</small>
-    <h2 id="vopsCheckinModalTitle">Where are you serving today?</h2>
-    <p id="vopsCheckinSubtitle" class="vops-modal-sub">Pick a spot or use GPS, confirm today’s hours, and go live for customers.</p>
-
-    <div class="vops-checkin-section">
-      <button type="button" class="secondary vops-gps-btn" id="vopsUseGpsBtn" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.requestCheckinGps()">⌖ Use my current location</button>
-      <p id="vopsGpsStatusMsg" class="vops-gps-status" role="status" hidden></p>
-      <div id="vopsQuickSpotPickers" class="vops-spot-pickers"></div>
+  <form class="booking-modal vops-modal vops-checkin-modal" id="vopsCheckinForm" role="dialog" aria-modal="true" aria-labelledby="vopsCheckinModalTitle" novalidate onsubmit="window.bitesharkVendorOps&&window.bitesharkVendorOps.submitCheckin(event)">
+    <div class="vops-modal-head">
+      <button type="button" class="modal-close" aria-label="Close check-in dialog" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.closeCheckinModal()">×</button>
+      <small id="vopsCheckinEyebrow">DAILY CHECK-IN</small>
+      <h2 id="vopsCheckinModalTitle">Where are you serving today?</h2>
+      <p id="vopsCheckinSubtitle" class="vops-modal-sub">Pick a spot or use GPS, confirm today’s hours, and go live for customers.</p>
     </div>
 
-    <div class="vops-checkin-section">
-      <label for="vopsCheckinPlaceSearch">Search Sonoma County spots or saved locations (optional)
-        <input type="search" id="vopsCheckinPlaceSearch" autocomplete="off" placeholder="Search town, plaza, market, or saved spot…" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.filterSpotSuggestions(this.value)">
-      </label>
-      <div id="vopsSpotSearchResults" class="vops-chip-row" hidden></div>
+    <div class="vops-checkin-section vops-spot-section">
+      <div id="vopsQuickSpotPickers" class="vops-spot-pickers"></div>
+      <button type="button" class="secondary vops-gps-btn" id="vopsUseGpsBtn" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.requestCheckinGps()">⌖ Use my current location</button>
+      <p id="vopsGpsStatusMsg" class="vops-gps-status" role="status" hidden></p>
 
       <label for="vopsCheckinLocation">Location name or street address <span aria-hidden="true">*</span>
         <input type="text" id="vopsCheckinLocation" maxlength="160" required placeholder="e.g. Courthouse Square, Downtown Santa Rosa" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.onManualLocationInput()">
@@ -773,23 +768,6 @@
         <div id="vopsCheckinMiniMap" class="vops-checkin-minimap" aria-label="Drag pin to fine-tune parked spot"></div>
         <small class="vops-map-caption">Drag the pin or tap the map to adjust your exact spot, or <button type="button" class="vops-text-btn" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.clearCheckinCoordinates()">use text-only address</button>.</small>
       </div>
-
-      <label for="vopsCheckinNote">Arrival or service note (optional, up to 160 chars)
-        <input type="text" id="vopsCheckinNote" maxlength="160" placeholder="e.g. Parked on 4th St side · Fresh birria ready">
-      </label>
-      <div class="vops-chip-row" aria-label="Quick note suggestions">
-        <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Fresh batch ready')">Fresh batch ready</button>
-        <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Open late tonight')">Open late tonight</button>
-        <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Parked near main entrance')">Near main entrance</button>
-      </div>
-
-      <details class="vops-coords-disclosure" id="vopsAdvancedCoordsDetails">
-        <summary>Advanced: exact coordinates (optional)</summary>
-        <div class="form-row">
-          <label for="vopsCheckinLat">Latitude<input type="text" id="vopsCheckinLat" inputmode="decimal" placeholder="e.g. 38.4404" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.onManualCoordsInput()"></label>
-          <label for="vopsCheckinLng">Longitude<input type="text" id="vopsCheckinLng" inputmode="decimal" placeholder="e.g. -122.7141" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.onManualCoordsInput()"></label>
-        </div>
-      </details>
     </div>
 
     <div class="vops-checkin-section vops-hours-box">
@@ -801,7 +779,7 @@
         <button type="button" id="vopsModeServingNow" class="vops-mode-btn active" aria-pressed="true" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.setCheckinMode('serving_now')">● Serving now</button>
         <button type="button" id="vopsModeOpeningLater" class="vops-mode-btn" aria-pressed="false" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.setCheckinMode('opening_later')">◐ Opening later today</button>
       </div>
-      <div class="form-row">
+      <div class="form-row vops-hours-inputs-row">
         <label for="vopsCheckinOpens">Opens at<input type="time" id="vopsCheckinOpens" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.updateExpirationPreview()"></label>
         <label for="vopsCheckinCloses">Closes at<input type="time" id="vopsCheckinCloses" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.updateExpirationPreview()"></label>
       </div>
@@ -810,19 +788,10 @@
         <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.applyShiftPreset('11:00','20:00')">All day 11a–8p</button>
         <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.applyShiftPreset('16:00','21:00')">Evening 4p–9p</button>
       </div>
-      <label for="vopsCheckinExpiryMode" class="vops-expiry-label">Live location expires
-        <select id="vopsCheckinExpiryMode" onchange="window.bitesharkVendorOps&&window.bitesharkVendorOps.updateExpirationPreview()">
-          <option value="closing" selected>Automatically at today’s closing time</option>
-          <option value="120">After 2 hours</option>
-          <option value="240">After 4 hours</option>
-          <option value="480">After 8 hours</option>
-          <option value="720">After 12 hours</option>
-        </select>
-      </label>
       <p id="vopsExpirySummaryText" class="vops-muted-note"></p>
     </div>
 
-    <div class="vops-checkin-section vops-remember-box">
+    <div class="vops-checkin-section vops-remember-box" id="vopsRememberSection">
       <label class="switch-row vops-remember-switch" for="vopsCheckinRemember">
         <span><b>Remember this spot for future check-ins</b><small>Save privately to your team’s reusable spots list</small></span>
         <input type="checkbox" id="vopsCheckinRemember" onchange="window.bitesharkVendorOps&&window.bitesharkVendorOps.onRememberToggle(this.checked)">
@@ -834,8 +803,47 @@
       </div>
     </div>
 
-    <div id="vopsCheckinError" class="form-error" role="alert" hidden></div>
-    <button type="submit" class="primary vops-publish-btn" id="vopsPublishCheckinBtn">Go live on BiteShark</button>
+    <details class="vops-optional-disclosure" id="vopsCheckinOptionalDetails">
+      <summary>Optional: arrival note, spot search &amp; custom expiry</summary>
+      <div class="vops-optional-body">
+        <label for="vopsCheckinNote">Arrival or service note (optional, up to 160 chars)
+          <input type="text" id="vopsCheckinNote" maxlength="160" placeholder="e.g. Parked on 4th St side · Fresh birria ready">
+        </label>
+        <div class="vops-chip-row" aria-label="Quick note suggestions">
+          <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Fresh batch ready')">Fresh batch ready</button>
+          <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Open late tonight')">Open late tonight</button>
+          <button type="button" class="vops-mini-chip" onclick="window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Parked near main entrance')">Near main entrance</button>
+        </div>
+
+        <label for="vopsCheckinPlaceSearch">Search Sonoma County spots or saved locations (optional)
+          <input type="search" id="vopsCheckinPlaceSearch" autocomplete="off" placeholder="Search town, plaza, market, or saved spot…" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.filterSpotSuggestions(this.value)">
+        </label>
+        <div id="vopsSpotSearchResults" class="vops-chip-row" hidden></div>
+
+        <label for="vopsCheckinExpiryMode" class="vops-expiry-label">Live location expires
+          <select id="vopsCheckinExpiryMode" onchange="window.bitesharkVendorOps&&window.bitesharkVendorOps.updateExpirationPreview()">
+            <option value="closing" selected>Automatically at today’s closing time</option>
+            <option value="120">After 2 hours</option>
+            <option value="240">After 4 hours</option>
+            <option value="480">After 8 hours</option>
+            <option value="720">After 12 hours</option>
+          </select>
+        </label>
+
+        <details class="vops-coords-disclosure" id="vopsAdvancedCoordsDetails">
+          <summary>Advanced: exact coordinates (optional)</summary>
+          <div class="form-row">
+            <label for="vopsCheckinLat">Latitude<input type="text" id="vopsCheckinLat" inputmode="decimal" placeholder="e.g. 38.4404" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.onManualCoordsInput()"></label>
+            <label for="vopsCheckinLng">Longitude<input type="text" id="vopsCheckinLng" inputmode="decimal" placeholder="e.g. -122.7141" oninput="window.bitesharkVendorOps&&window.bitesharkVendorOps.onManualCoordsInput()"></label>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div class="vops-modal-sticky-footer">
+      <div id="vopsCheckinError" class="form-error" role="alert" hidden></div>
+      <button type="submit" class="primary vops-publish-btn" id="vopsPublishCheckinBtn">Go live on BiteShark</button>
+    </div>
   </form>
 </div>
 

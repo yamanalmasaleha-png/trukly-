@@ -58,7 +58,9 @@
     lifecycleInFlight: false,
     savedSpotInFlight: false,
     weeklyInFlight: false,
-    autoOpenedCheckinFromQuery: false
+    autoOpenedCheckinFromQuery: false,
+    lastLoadedAtMs: 0,
+    uncertainMutation: null // { kind: 'checkin'|'service_status', startedAtMs, vendorId, expected }
   };
 
   function vEsc(s) {
@@ -120,6 +122,62 @@
     return m > 0 ? h + 'h ' + m + 'm left' : h + 'h left';
   }
 
+  function parseHHMMMinutes(hhmm) {
+    if (!hhmm || typeof hhmm !== 'string') return null;
+    var m = /^([01]\d|2[0-3]):([0-5]\d)/.exec(hhmm.trim());
+    if (!m) return null;
+    return Number(m[1]) * 60 + Number(m[2]);
+  }
+
+  function currentPacificMinutesNow() {
+    try {
+      var parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Los_Angeles',
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit'
+      }).formatToParts(new Date());
+      var hh = 0;
+      var mm = 0;
+      parts.forEach(function (p) {
+        if (p.type === 'hour') hh = Number(p.value) % 24;
+        if (p.type === 'minute') mm = Number(p.value);
+      });
+      return hh * 60 + mm;
+    } catch (_e) {
+      var d = new Date();
+      return d.getHours() * 60 + d.getMinutes();
+    }
+  }
+
+  function findMatchingSpotCoords(locationText, snap) {
+    var needle = String(locationText || '').trim().toLowerCase();
+    if (!needle) return null;
+    var saved = (snap && Array.isArray(snap.saved_locations) ? snap.saved_locations : []);
+    for (var i = 0; i < saved.length; i++) {
+      var s = saved[i];
+      if (
+        s.has_coordinates &&
+        Number.isFinite(Number(s.lat)) &&
+        Number.isFinite(Number(s.lng)) &&
+        (String(s.location_text || '').trim().toLowerCase() === needle ||
+          String(s.label || '').trim().toLowerCase() === needle)
+      ) {
+        return { lat: Number(s.lat), lng: Number(s.lng), savedId: s.id || null };
+      }
+    }
+    for (var j = 0; j < SONOMA_KNOWN_SPOTS.length; j++) {
+      var k = SONOMA_KNOWN_SPOTS[j];
+      if (
+        String(k.location_text || '').trim().toLowerCase() === needle ||
+        String(k.label || '').trim().toLowerCase() === needle
+      ) {
+        return { lat: k.lat, lng: k.lng, savedId: null };
+      }
+    }
+    return null;
+  }
+
   function currentVendorId() {
     if (state.snapshot && state.snapshot.vendor_id) return state.snapshot.vendor_id;
     var sel = document.getElementById('ownerTruckSelect');
@@ -134,7 +192,58 @@
 
   async function vopsFetchJson(url, opts) {
     var options = opts || {};
-    var method = options.method || 'GET';
+    var method = String(options.method || 'GET').toUpperCase();
+    var isWrite = method !== 'GET' && method !== 'HEAD';
+    var preSendOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    var diag = window.bitesharkDiagnostics;
+
+    if (diag && typeof diag.fetchJsonBounded === 'function') {
+      var bounded = await diag.fetchJsonBounded(url, {
+        method: method,
+        isWrite: isWrite,
+        timeoutMs: options.timeoutMs || (isWrite ? 12000 : 10000),
+        featureKey: 'vendor_publishing',
+        operationName: options.operationName || undefined,
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+        body: options.body
+      });
+
+      if (bounded.ok && bounded.data && bounded.data.ok !== false) {
+        return { ok: true, status: bounded.status, data: bounded.data, correlationId: bounded.correlationId || null };
+      }
+
+      if (bounded.status > 0 && !bounded.uncertainWrite) {
+        return {
+          ok: false,
+          status: bounded.status,
+          code: (bounded.data && bounded.data.code) || 'HTTP_' + bounded.status,
+          error:
+            (bounded.data && bounded.data.error) ||
+            bounded.errorMessage ||
+            'Could not complete vendor update (HTTP ' + bounded.status + ').',
+          correlationId: bounded.correlationId || null,
+          preSendOffline: false,
+          transportDrop: false
+        };
+      }
+
+      return {
+        ok: false,
+        status: bounded.status || 0,
+        code: bounded.timedOut ? 'REQUEST_TIMEOUT' : 'NETWORK_ERROR',
+        error:
+          preSendOffline
+            ? 'You are offline — your public listing has not been updated. Reconnect and try again.'
+            : 'Could not reach BiteShark right now. Your public listing has not been updated — check your reception and try again.',
+        correlationId: bounded.correlationId || null,
+        preSendOffline: preSendOffline,
+        transportDrop: !preSendOffline,
+        uncertainWrite: Boolean(bounded.uncertainWrite || (!preSendOffline && isWrite))
+      };
+    }
+
     var headers = { Accept: 'application/json' };
     if (options.body !== undefined) {
       headers['Content-Type'] = 'application/json';
@@ -167,22 +276,48 @@
         code: 'NETWORK_ERROR',
         error:
           'Could not reach BiteShark right now. Your public listing has not been updated — check your reception and try again.',
-        correlationId: null
+        correlationId: null,
+        preSendOffline: preSendOffline,
+        transportDrop: !preSendOffline,
+        uncertainWrite: Boolean(!preSendOffline && isWrite)
       };
     }
+  }
+
+  /**
+   * Reconciles a mid-flight transport drop or timeout on a vendor write against authoritative
+   * server state (`GET /api/vendor/operations`) so we never falsely claim a committed check-in failed,
+   * nor falsely claim failure when the outcome is genuinely unknown.
+   */
+  async function reconcileUncertainMutation(vendorId, matcherFn) {
+    var url = '/api/vendor/operations' + (vendorId ? '?vendor_id=' + encodeURIComponent(vendorId) : '');
+    var probe = await vopsFetchJson(url, { timeoutMs: 5000, operationName: 'vendor.reconcile_write' });
+    if (!probe.ok || !probe.data) {
+      return { state: 'uncertain', snapshot: null };
+    }
+    if (typeof matcherFn === 'function' && matcherFn(probe.data)) {
+      return { state: 'committed', snapshot: probe.data };
+    }
+    return { state: 'uncommitted', snapshot: probe.data };
   }
 
   function relocateInjectedRoleCards() {
     var bizGrid = document.getElementById('vopsBusinessGrid');
     if (bizGrid) {
+      var photoCard = bizGrid.querySelector('.photo-manager');
       var teamCard = document.getElementById('ownerTeamCard');
       var supCard = document.getElementById('ownerSupportCard');
       var modCard = document.getElementById('ownerModerationCard');
-      if (teamCard && teamCard.parentNode !== bizGrid) {
-        bizGrid.insertBefore(teamCard, modCard || null);
+      if (teamCard) {
+        var afterProfileRef = photoCard || supCard || modCard || null;
+        if (teamCard.parentNode !== bizGrid || teamCard.nextElementSibling !== afterProfileRef) {
+          bizGrid.insertBefore(teamCard, afterProfileRef);
+        }
       }
-      if (supCard && supCard.parentNode !== bizGrid) {
-        bizGrid.appendChild(supCard);
+      if (supCard) {
+        if (supCard.parentNode !== bizGrid || (modCard && supCard.nextElementSibling !== modCard)) {
+          bizGrid.insertBefore(supCard, modCard || null);
+        }
       }
     }
     var mktHost = document.getElementById('vopsCustomersMarketingHost');
@@ -200,6 +335,7 @@
   function switchTab(tabName, opts) {
     var options = opts || {};
     var normalized = TAB_ORDER.indexOf(tabName) >= 0 ? tabName : 'today';
+    var changed = state.activeTab !== normalized;
     state.activeTab = normalized;
     relocateInjectedRoleCards();
 
@@ -219,6 +355,23 @@
         panel.hidden = !isActive;
       }
     });
+
+    if (changed && !options.preserveScroll) {
+      var os = document.getElementById('ownerScreen');
+      if (os) os.scrollTop = 0;
+    }
+
+    if (options.syncHash !== false) {
+      try {
+        var ownerEl = document.getElementById('ownerScreen');
+        if (ownerEl && ownerEl.classList.contains('active') && window.location.pathname === '/vendor') {
+          var nextHash = normalized === 'today' ? '' : '#vendor-' + normalized;
+          if (window.location.hash !== nextHash && window.history && typeof window.history.replaceState === 'function') {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search + nextHash);
+          }
+        }
+      } catch (_e) {}
+    }
 
     if (normalized === 'customers') {
       var kp = document.getElementById('kitchenPanel');
@@ -547,10 +700,17 @@
             ? 'Until ' + format12h(live.closes_at)
             : 'From ' + format12h(live.opens_at);
       var remStr = formatRemainingDuration(live.remaining_minutes);
+      var inlineEditBtn =
+        canMutate && statusKey === 'live_serving'
+          ? ' <button type="button" class="vops-inline-text-action" onclick="window.bitesharkVendorOps.openHoursModal()">Edit</button>'
+          : '';
       detailRows.push(
         '<div class="vops-detail-row"><span>Today’s hours</span><strong>' +
           vEsc(hrsStr) +
-          (remStr && statusKey === 'live_serving' ? ' (' + vEsc(remStr) + ')' : '') +
+          (statusKey === 'live_serving'
+            ? ' <span id="vopsLiveRemainingText">' + (remStr ? '(' + vEsc(remStr) + ')' : '') + '</span>'
+            : '') +
+          inlineEditBtn +
           '</strong></div>'
       );
     }
@@ -599,12 +759,19 @@
       if (liveControls) {
         liveControls.hidden = false;
         liveControls.innerHTML =
-          '<button type="button" class="primary"' + disAttr + ' id="vopsChangeSpotBtn" onclick="window.bitesharkVendorOps.openCheckinModal({relocate:true})">📍 Change spot</button>' +
+          '<div class="vops-controls-group is-routine" role="group" aria-label="Routine service updates">' +
+          '<button type="button" class="primary"' + disAttr + ' id="vopsChangeSpotBtn" onclick="window.bitesharkVendorOps.openCheckinModal({relocate:true})">📍 Change location</button>' +
           '<button type="button" class="secondary"' + disAttr + ' id="vopsChangeHoursBtn" onclick="window.bitesharkVendorOps.openHoursModal()">🕒 Change hours</button>' +
-          '<button type="button" class="secondary" id="vopsShareSpotBtn" data-rx-allow-readonly="1" onclick="shareOwnerLocation()">📤 Share my spot</button>' +
+          '<button type="button" class="secondary" id="vopsShareSpotBtn" data-rx-allow-readonly="1" onclick="shareOwnerLocation()">📤 Share location</button>' +
+          '</div>' +
+          '<div class="vops-controls-group is-consequential" role="group" aria-label="Service status changes">' +
+          '<span class="vops-controls-group-label">Service status</span>' +
+          '<div class="vops-controls-status-row">' +
           '<button type="button" class="secondary vops-btn-warn"' + disAttr + ' id="vopsPauseServiceBtn" onclick="window.bitesharkVendorOps.transitionServiceStatus(\'pause\')">⏸ Pause service</button>' +
           '<button type="button" class="secondary vops-btn-warn"' + disAttr + ' id="vopsSoldOutBtn" onclick="window.bitesharkVendorOps.transitionServiceStatus(\'sold_out\')">🚫 Sold out</button>' +
-          '<button type="button" class="secondary vops-btn-danger-outline"' + disAttr + ' id="vopsEndServiceBtn" onclick="window.bitesharkVendorOps.openEndServiceModal()">⏹ End today’s service</button>';
+          '<button type="button" class="secondary vops-btn-danger-outline vops-end-btn-separated"' + disAttr + ' id="vopsEndServiceBtn" onclick="window.bitesharkVendorOps.openEndServiceModal()">⏹ End today’s service</button>' +
+          '</div>' +
+          '</div>';
       }
     } else if (statusKey === 'paused' || statusKey === 'sold_out') {
       var isSoldOut = statusKey === 'sold_out';
@@ -636,6 +803,10 @@
           '<button type="button" class="secondary vops-btn-danger-outline"' + disAttr + ' onclick="window.bitesharkVendorOps.openEndServiceModal()">⏹ End today’s service</button>';
       }
     } else if (statusKey === 'opening_soon' || statusKey === 'scheduled_opening_later') {
+      var hasReadyLocation = Boolean(
+        (live.has_active_checkin && live.checked_in_location) ||
+          (snap.today_schedule && snap.today_schedule.status === 'scheduled' && snap.today_schedule.location)
+      );
       if (stateBadge) {
         stateBadge.className = 'vops-state-badge is-opening';
         stateBadge.textContent = '◐ Opening later today' + (live.opens_at ? ' (' + format12h(live.opens_at) + ')' : '');
@@ -646,7 +817,9 @@
           : 'Scheduled for later today';
       }
       if (lead) {
-        lead.textContent = 'Ready early or already parked? Check in now to go live immediately.';
+        lead.textContent = hasReadyLocation
+          ? 'Ready to open early at this location? Tap Start serving now to go live immediately.'
+          : 'Ready early or already parked? Check in now to go live immediately.';
       }
       if (details) {
         details.hidden = detailRows.length === 0;
@@ -654,14 +827,20 @@
       }
       if (primaryArea) {
         primaryArea.hidden = false;
-        primaryArea.innerHTML =
-          '<button type="button" class="primary vops-checkin-cta" id="vopsPrimaryCheckinBtn"' + disAttr + ' onclick="window.bitesharkVendorOps.openCheckinModal()">📍 I’m here — Check in now</button>';
+        primaryArea.innerHTML = hasReadyLocation
+          ? '<button type="button" class="primary vops-checkin-cta" id="vopsStartServingNowBtn"' + disAttr + ' onclick="window.bitesharkVendorOps.transitionServiceStatus(\'start_service\')">▶ Start serving now</button>'
+          : '<button type="button" class="primary vops-checkin-cta" id="vopsPrimaryCheckinBtn"' + disAttr + ' onclick="window.bitesharkVendorOps.openCheckinModal()">📍 I’m here — Check in now</button>';
       }
       if (liveControls) {
         liveControls.hidden = false;
         liveControls.innerHTML =
+          '<div class="vops-controls-group is-routine">' +
+          (hasReadyLocation
+            ? '<button type="button" class="secondary" id="vopsPrimaryCheckinBtn"' + disAttr + ' onclick="window.bitesharkVendorOps.openCheckinModal()">📍 Change location</button>'
+            : '') +
           '<button type="button" class="secondary"' + disAttr + ' onclick="window.bitesharkVendorOps.openHoursModal()">🕒 Change hours</button>' +
-          '<button type="button" class="secondary" data-rx-allow-readonly="1" onclick="shareOwnerLocation()">📤 Share spot</button>';
+          '<button type="button" class="secondary" data-rx-allow-readonly="1" onclick="shareOwnerLocation()">📤 Share location</button>' +
+          '</div>';
       }
     } else if (statusKey === 'scheduled_not_checked_in') {
       if (stateBadge) {
@@ -775,6 +954,11 @@
         hoursSub.textContent = 'Establish today’s hours now or include them when you check in.';
         editHoursBtn.textContent = 'Set today’s hours';
       }
+    }
+
+    // Avoid duplicating Today's Hours in a separate card right below `#vopsTodayServiceCard` while actively live with hours shown in the hero
+    if (hoursCard) {
+      hoursCard.hidden = Boolean(statusKey === 'live_serving' && (live.opens_at || live.closes_at));
     }
 
     // Immediate Operational Shortcuts (truthful counts only!)
@@ -928,7 +1112,20 @@
         });
         listEl.querySelectorAll('[data-delete-saved]').forEach(function (btn) {
           btn.onclick = function () {
-            deleteSavedSpot(btn.dataset.deleteSaved);
+            if (btn.dataset.confirming === '1') {
+              deleteSavedSpot(btn.dataset.deleteSaved);
+              return;
+            }
+            btn.dataset.confirming = '1';
+            btn.textContent = 'Confirm remove?';
+            btn.classList.add('is-confirming');
+            setTimeout(function () {
+              if (btn && btn.isConnected && btn.dataset.confirming === '1') {
+                delete btn.dataset.confirming;
+                btn.textContent = 'Remove';
+                btn.classList.remove('is-confirming');
+              }
+            }, 4500);
           };
         });
       }
@@ -1125,6 +1322,8 @@
     var snap = out.data;
     state.snapshot = snap;
     state.loadError = null;
+    state.lastLoadedAtMs = Date.now();
+    state.uncertainMutation = null;
 
     if (typeof setActiveOwnerTruckId === 'function') {
       setActiveOwnerTruckId(snap.vendor_id);
@@ -1145,13 +1344,15 @@
       applyReadOnlyPreviewControlLocks(snap);
     }
 
-    // Honor one-time `?checkin=1` deep link after verified snapshot loads
-    if (!state.autoOpenedCheckinFromQuery) {
+    // Honor URL tab deep link (`?tab=...` or `#vendor-<tab>`) & one-time `?checkin=1` after verified snapshot loads
+    if (!state.autoOpenedCheckinFromQuery && !options.silent) {
       try {
         var sp = new URLSearchParams(window.location.search || '');
         var tabParam = sp.get('tab');
-        if (tabParam && TAB_ORDER.indexOf(tabParam) >= 0) {
-          switchTab(tabParam);
+        var hashMatch = /^#vendor-(today|schedule|customers|business)$/i.exec(window.location.hash || '');
+        var initialTab = tabParam && TAB_ORDER.indexOf(tabParam) >= 0 ? tabParam : hashMatch ? hashMatch[1].toLowerCase() : null;
+        if (initialTab && TAB_ORDER.indexOf(initialTab) >= 0) {
+          switchTab(initialTab, { syncHash: false });
         }
         if (sp.get('checkin') === '1' && snap.can_mutate && !snap.preview_read_only) {
           state.autoOpenedCheckinFromQuery = true;
@@ -1166,16 +1367,96 @@
   // ===========================================================================
   // SIGNATURE CHECK-IN WORKFLOW (`#vendorCheckinModal`)
   // ===========================================================================
-  function setCheckinError(msg) {
+  function setCheckinError(msg, opts) {
     var errEl = document.getElementById('vopsCheckinError');
     if (!errEl) return;
     if (!msg) {
       errEl.hidden = true;
-      errEl.textContent = '';
+      errEl.innerHTML = '';
       return;
     }
     errEl.hidden = false;
+    if (opts && opts.showVerifyButton) {
+      errEl.innerHTML =
+        '<div>' +
+        vEsc(msg) +
+        '</div>' +
+        '<div style="margin-top:8px"><button type="button" class="secondary vops-inline-btn" id="vopsVerifyUncertainCheckinBtn" onclick="window.bitesharkVendorOps.verifyUncertainStatus()">↻ Verify live status</button></div>';
+      return;
+    }
     errEl.textContent = msg;
+  }
+
+  async function verifyUncertainStatus() {
+    var pending = state.uncertainMutation;
+    var vid = (pending && pending.vendorId) || currentVendorId();
+    var verifyBtn = document.getElementById('vopsVerifyUncertainCheckinBtn');
+    if (verifyBtn) {
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = 'Checking live status…';
+    }
+    var out = await vopsFetchJson('/api/vendor/operations' + (vid ? '?vendor_id=' + encodeURIComponent(vid) : ''), {
+      timeoutMs: 8000,
+      operationName: 'vendor.verify_uncertain'
+    });
+    if (verifyBtn) {
+      verifyBtn.disabled = false;
+      verifyBtn.textContent = '↻ Verify live status';
+    }
+    if (!out.ok || !out.data) {
+      if (pending && pending.kind === 'checkin') {
+        setCheckinError(
+          'Still unable to reach BiteShark — keep this window open so your details stay saved, then tap "Verify live status" once reception returns.',
+          { showVerifyButton: true }
+        );
+      }
+      return null;
+    }
+
+    var snap = out.data;
+    state.snapshot = snap;
+    state.lastLoadedAtMs = Date.now();
+    syncSnapshotIntoCatalog(snap.customer_listing);
+    renderHeaderFromSnapshot(snap);
+    renderTodayPanel(snap);
+    renderScheduleAndSavedSpots(snap);
+    renderCustomersAndBusinessPanels(snap);
+
+    if (pending && typeof pending.matcher === 'function' && pending.matcher(snap)) {
+      state.uncertainMutation = null;
+      if (pending.kind === 'checkin') {
+        setCheckinError('');
+        closeCheckinModal();
+        switchTab('today');
+      }
+      var syncBanner = document.getElementById('vopsSyncBanner');
+      if (syncBanner) {
+        syncBanner.hidden = false;
+        syncBanner.className = 'bs-feedback-banner bs-tone-ok';
+        syncBanner.innerHTML =
+          '<strong>✓ Verified — your update is live on BiteShark!</strong> Customers see your current listing at <strong>' +
+          vEsc(snap.live_service.location || snap.business.name) +
+          '</strong>.';
+      }
+      if (typeof window.toast === 'function') window.toast('Verified — your update is live on BiteShark!');
+      return snap;
+    }
+
+    state.uncertainMutation = null;
+    if (pending && pending.kind === 'checkin') {
+      setCheckinError(
+        'Verified: your public listing has not been updated yet. Your entered details are still here — tap Go live on BiteShark to publish now.'
+      );
+    } else {
+      var banner = document.getElementById('vopsSyncBanner');
+      if (banner) {
+        banner.hidden = false;
+        banner.className = 'bs-feedback-banner bs-tone-warn';
+        banner.innerHTML =
+          '<strong>Verified:</strong> That status change did not reach BiteShark — your public listing has not been updated. Please try again.';
+      }
+    }
+    return snap;
   }
 
   function setGpsStatus(msg, isWarn) {
@@ -1213,15 +1494,11 @@
       if (hasCoords) {
         bar.className = 'vops-coord-pill is-confirmed';
         bar.textContent =
-          '✓ Map pin coordinates confirmed (' +
-          state.checkin.lat.toFixed(4) +
-          ', ' +
-          state.checkin.lng.toFixed(4) +
-          '). Customers will see your exact pin on the map.';
+          '✓ Map pin coordinates confirmed — customers can tap straight to your exact spot.';
       } else {
         bar.className = 'vops-coord-pill is-text';
         bar.textContent =
-          'Text location only — customers see your written address without an unverified map pin.';
+          'Text location only — customers see your written address without a map pin.';
       }
     }
 
@@ -1238,19 +1515,38 @@
     }
   }
 
+  function syncRememberSectionVisibility() {
+    var remSec = document.getElementById('vopsRememberSection');
+    var remChk = document.getElementById('vopsCheckinRemember');
+    var remWrap = document.getElementById('vopsRememberLabelWrap');
+    var isAlreadySaved = Boolean(state.checkin.selectedSavedId);
+    if (remSec) {
+      remSec.hidden = isAlreadySaved;
+    }
+    if (isAlreadySaved) {
+      if (remChk) remChk.checked = false;
+      if (remWrap) remWrap.hidden = true;
+    }
+  }
+
   function syncCheckinMiniMap(lat, lng) {
     if (typeof window.L === 'undefined') return;
     var host = document.getElementById('vopsCheckinMiniMap');
     if (!host) return;
     try {
       if (!state.checkin.miniMap) {
+        var mapCfg =
+          typeof window.getValidatedBrowserMapConfig === 'function' ? window.getValidatedBrowserMapConfig() : null;
+        var tileUrl = (mapCfg && mapCfg.tileUrl) || 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+        var tileOpts = {
+          maxZoom: (mapCfg && mapCfg.maxZoom) || 19,
+          referrerPolicy: (mapCfg && mapCfg.referrerPolicy) || 'origin'
+        };
         state.checkin.miniMap = window.L.map(host, {
           zoomControl: true,
           attributionControl: false
         }).setView([lat, lng], 15);
-        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19
-        }).addTo(state.checkin.miniMap);
+        window.L.tileLayer(tileUrl, tileOpts).addTo(state.checkin.miniMap);
         state.checkin.miniMarker = window.L.marker([lat, lng], { draggable: true }).addTo(state.checkin.miniMap);
         state.checkin.miniMarker.on('dragend', function () {
           var pos = state.checkin.miniMarker.getLatLng();
@@ -1306,7 +1602,11 @@
     var prov = document.getElementById('vopsHoursProvenanceNote');
 
     if (locInp) locInp.value = spot.location_text || '';
-    if (noteInp && spot.location_note) noteInp.value = spot.location_note;
+    if (noteInp && spot.location_note) {
+      noteInp.value = spot.location_note;
+      var optDet = document.getElementById('vopsCheckinOptionalDetails');
+      if (optDet) optDet.open = true;
+    }
     state.checkin.selectedSavedId = spot.id || null;
 
     if (spot.lat != null && spot.lng != null && Number.isFinite(Number(spot.lat)) && Number.isFinite(Number(spot.lng))) {
@@ -1326,6 +1626,7 @@
     }
 
     setCheckinError('');
+    syncRememberSectionVisibility();
     updateCoordConfirmationUI();
     updateExpirationPreview();
     highlightActiveSpotChip();
@@ -1395,12 +1696,13 @@
     var schedBtn = document.getElementById('vopsPickScheduledSpotBtn');
     if (schedBtn && snap.today_schedule) {
       schedBtn.onclick = function () {
+        var inherited = findMatchingSpotCoords(snap.today_schedule.location, snap);
         applySpotSelection({
-          id: null,
+          id: inherited ? inherited.savedId : null,
           label: "Today's scheduled stop",
           location_text: snap.today_schedule.location,
-          lat: null,
-          lng: null,
+          lat: inherited ? inherited.lat : null,
+          lng: inherited ? inherited.lng : null,
           usual_opens_at: snap.today_schedule.opens_at,
           usual_closes_at: snap.today_schedule.closes_at
         });
@@ -1494,6 +1796,7 @@
       state.checkin.hasCoords = false;
       state.checkin.lat = null;
       state.checkin.lng = null;
+      syncRememberSectionVisibility();
       updateCoordConfirmationUI();
       highlightActiveSpotChip();
     }
@@ -1592,6 +1895,7 @@
         state.checkin.lat = lat;
         state.checkin.lng = lng;
         state.checkin.selectedSavedId = null;
+        syncRememberSectionVisibility();
         highlightActiveSpotChip();
 
         var locInp = document.getElementById('vopsCheckinLocation');
@@ -1622,6 +1926,8 @@
   function applyQuickNote(text) {
     var inp = document.getElementById('vopsCheckinNote');
     if (!inp) return;
+    var optDet = document.getElementById('vopsCheckinOptionalDetails');
+    if (optDet) optDet.open = true;
     var cur = inp.value.trim();
     if (!cur) {
       inp.value = text;
@@ -1662,22 +1968,38 @@
 
   function updateExpirationPreview() {
     var modeSel = document.getElementById('vopsCheckinExpiryMode');
+    var opensInp = document.getElementById('vopsCheckinOpens');
     var closesInp = document.getElementById('vopsCheckinCloses');
     var summaryEl = document.getElementById('vopsExpirySummaryText');
     if (!modeSel || !summaryEl) return;
     var val = modeSel.value;
+    var opensVal = opensInp ? opensInp.value : '';
     var closesVal = closesInp ? closesInp.value : '';
+    var earlyNote = '';
+    if (state.checkin.mode === 'serving_now' && opensVal) {
+      var oMins = parseHHMMMinutes(opensVal);
+      var cMins = parseHHMMMinutes(closesVal);
+      var nowMins = currentPacificMinutesNow();
+      var isOvernightTail = oMins !== null && cMins !== null && oMins > cMins && nowMins < cMins;
+      if (oMins !== null && !isOvernightTail && nowMins < oMins) {
+        earlyNote = 'Opening early — today’s start time will adjust to right now so customers see you open immediately. ';
+      }
+    }
     if (val === 'closing') {
       if (closesVal) {
         summaryEl.textContent =
-          'Your live spot will automatically expire at ' + format12h(closesVal) + ' Pacific time (up to 24h max).';
+          earlyNote +
+          'Your live spot will automatically expire at ' +
+          format12h(closesVal) +
+          ' Pacific time (up to 24h max).';
       } else {
         summaryEl.textContent =
+          earlyNote +
           'No closing time entered — your live spot will automatically expire after 8 hours unless ended earlier.';
       }
     } else {
       var hrs = Math.round(Number(val) / 60);
-      summaryEl.textContent = 'Your live spot will automatically expire after ' + hrs + ' hours.';
+      summaryEl.textContent = earlyNote + 'Your live spot will automatically expire after ' + hrs + ' hours.';
     }
   }
 
@@ -1712,6 +2034,8 @@
     var remChk = document.getElementById('vopsCheckinRemember');
     var remWrap = document.getElementById('vopsRememberLabelWrap');
     var remLbl = document.getElementById('vopsCheckinSaveLabel');
+    var optDetails = document.getElementById('vopsCheckinOptionalDetails');
+    var advCoords = document.getElementById('vopsAdvancedCoordsDetails');
 
     if (eyebrowEl) eyebrowEl.textContent = options.relocate ? 'CHANGE LIVE LOCATION' : 'DAILY CHECK-IN';
     if (titleEl) titleEl.textContent = options.relocate ? 'Moving to a new spot?' : 'Where are you serving today?';
@@ -1724,6 +2048,8 @@
     if (remChk) remChk.checked = false;
     if (remWrap) remWrap.hidden = true;
     if (remLbl) remLbl.value = '';
+    if (optDetails) optDetails.open = false;
+    if (advCoords) advCoords.open = false;
 
     state.checkin.selectedSavedId = null;
     state.checkin.hasCoords = false;
@@ -1753,6 +2079,13 @@
       } else if (snap.today_schedule && snap.today_schedule.status === 'scheduled' && snap.today_schedule.location) {
         if (locInp) locInp.value = snap.today_schedule.location;
         if (noteInp) noteInp.value = '';
+        var inheritedCoords = findMatchingSpotCoords(snap.today_schedule.location, snap);
+        if (inheritedCoords) {
+          state.checkin.hasCoords = true;
+          state.checkin.lat = inheritedCoords.lat;
+          state.checkin.lng = inheritedCoords.lng;
+          state.checkin.selectedSavedId = inheritedCoords.savedId || null;
+        }
       } else if (snap.live_service && snap.live_service.has_active_checkin && snap.live_service.checked_in_location) {
         if (locInp) locInp.value = snap.live_service.checked_in_location;
         if (noteInp) noteInp.value = snap.live_service.location_note || '';
@@ -1767,6 +2100,12 @@
       }
     }
 
+    if (optDetails && noteInp && noteInp.value.trim()) {
+      optDetails.open = true;
+    }
+
+    syncRememberSectionVisibility();
+    highlightActiveSpotChip();
     setCheckinMode('serving_now');
     updateCoordConfirmationUI();
     updateExpirationPreview();
@@ -1832,6 +2171,9 @@
       saved_location_label: remChk && remChk.checked && remLbl ? remLbl.value.trim() : undefined
     };
 
+    var startedAtMs = Date.now();
+    var priorObservedIso =
+      state.snapshot && state.snapshot.live_service ? state.snapshot.live_service.observed_at || null : null;
     state.checkin.inFlight = true;
     setCheckinError('');
     if (pubBtn) {
@@ -1842,8 +2184,60 @@
 
     var out = await vopsFetchJson('/api/vendor/checkin', {
       method: 'POST',
+      operationName: 'vendor.checkin.publish',
       body: payload
     });
+
+    var checkinMatcher = function (probeSnap) {
+      var ls = probeSnap && probeSnap.live_service;
+      if (!ls || !ls.has_active_checkin) return false;
+      var obsMs = ls.observed_at ? Date.parse(ls.observed_at) : 0;
+      var changedObs = ls.observed_at && ls.observed_at !== priorObservedIso;
+      var locMatches =
+        String(ls.checked_in_location || ls.location || '').trim().toLowerCase() === locationVal.toLowerCase();
+      var expectedServiceStatus = payload.mode === 'opening_later' ? 'opening_later' : 'serving';
+      return Boolean(
+        locMatches &&
+          ls.service_status === expectedServiceStatus &&
+          (changedObs || obsMs >= startedAtMs - 3000)
+      );
+    };
+
+    if (!out.ok && out.uncertainWrite) {
+      if (pubBtn) pubBtn.textContent = 'Verifying live status…';
+      var recon = await reconcileUncertainMutation(payload.vendor_id, checkinMatcher);
+      if (recon.state === 'committed' && recon.snapshot) {
+        out = { ok: true, status: 200, data: recon.snapshot, reconciled: true };
+      } else if (recon.state === 'uncommitted') {
+        state.uncertainMutation = null;
+        out = {
+          ok: false,
+          status: 0,
+          code: 'VERIFIED_UNCOMMITTED',
+          error:
+            'Could not reach BiteShark to complete your check-in. We checked your listing and confirmed your public listing has not been updated — your entered details are still here so you can try again.'
+        };
+      } else {
+        state.uncertainMutation = {
+          kind: 'checkin',
+          vendorId: payload.vendor_id,
+          startedAtMs: startedAtMs,
+          matcher: checkinMatcher
+        };
+        state.checkin.inFlight = false;
+        if (pubBtn) {
+          pubBtn.disabled = false;
+          pubBtn.removeAttribute('aria-busy');
+          pubBtn.textContent =
+            state.checkin.mode === 'serving_now' ? 'Go live on BiteShark' : 'Publish today’s opening on BiteShark';
+        }
+        setCheckinError(
+          'Connection dropped before BiteShark could confirm whether your check-in went live. Your details are preserved — tap "Verify live status" once reception returns before submitting again.',
+          { showVerifyButton: true }
+        );
+        return;
+      }
+    }
 
     state.checkin.inFlight = false;
     if (pubBtn) {
@@ -1861,6 +2255,8 @@
 
     state.snapshot = out.data;
     state.loadError = null;
+    state.lastLoadedAtMs = Date.now();
+    state.uncertainMutation = null;
     syncSnapshotIntoCatalog(out.data.customer_listing);
     renderSyncAndOfflineBanner();
     renderHeaderFromSnapshot(out.data);
@@ -2057,10 +2453,49 @@
   async function transitionServiceStatus(action) {
     if (state.lifecycleInFlight) return;
     state.lifecycleInFlight = true;
+    var vid = currentVendorId();
+    var startedAtMs = Date.now();
     var out = await vopsFetchJson('/api/vendor/service-status', {
       method: 'POST',
-      body: { vendor_id: currentVendorId(), action: action }
+      operationName: 'vendor.service.' + action,
+      body: { vendor_id: vid, action: action }
     });
+
+    var statusMatcher = function (probeSnap) {
+      var ls = probeSnap && probeSnap.live_service;
+      if (!ls) return false;
+      var obsMs = ls.observed_at ? Date.parse(ls.observed_at) : 0;
+      if (obsMs < startedAtMs - 3000) return false;
+      if (action === 'pause') return ls.status_key === 'paused';
+      if (action === 'sold_out') return ls.status_key === 'sold_out';
+      if (action === 'resume' || action === 'start_service') return ls.status_key === 'live_serving';
+      return false;
+    };
+
+    if (!out.ok && out.uncertainWrite) {
+      var recon = await reconcileUncertainMutation(vid, statusMatcher);
+      if (recon.state === 'committed' && recon.snapshot) {
+        out = { ok: true, status: 200, data: recon.snapshot, reconciled: true };
+      } else if (recon.state === 'uncertain') {
+        state.lifecycleInFlight = false;
+        state.uncertainMutation = {
+          kind: 'service_status',
+          vendorId: vid,
+          startedAtMs: startedAtMs,
+          matcher: statusMatcher
+        };
+        var uncertainBanner = document.getElementById('vopsSyncBanner');
+        if (uncertainBanner) {
+          uncertainBanner.hidden = false;
+          uncertainBanner.className = 'bs-feedback-banner bs-tone-warn';
+          uncertainBanner.innerHTML =
+            '<strong>Connection dropped before confirmation:</strong> We could not verify whether your status update went live. ' +
+            '<button type="button" class="secondary vops-inline-btn" id="vopsVerifyUncertainStatusBtn" onclick="window.bitesharkVendorOps.verifyUncertainStatus()">↻ Verify live status</button>';
+        }
+        return;
+      }
+    }
+
     state.lifecycleInFlight = false;
     if (!out.ok) {
       var syncBanner = document.getElementById('vopsSyncBanner');
@@ -2073,11 +2508,30 @@
       return;
     }
     state.snapshot = out.data;
+    state.lastLoadedAtMs = Date.now();
+    state.uncertainMutation = null;
     syncSnapshotIntoCatalog(out.data.customer_listing);
     renderSyncAndOfflineBanner();
     renderHeaderFromSnapshot(out.data);
     renderTodayPanel(out.data);
     renderScheduleAndSavedSpots(out.data);
+
+    // Provide immediate 1-tap Undo recovery banner after Pause or Sold Out
+    if (action === 'pause' || action === 'sold_out') {
+      var undoBanner = document.getElementById('vopsSyncBanner');
+      if (undoBanner) {
+        undoBanner.hidden = false;
+        undoBanner.className = 'bs-feedback-banner bs-tone-warn';
+        undoBanner.innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">' +
+          '<div><strong>' +
+          (action === 'sold_out' ? '🚫 Marked sold out for today.' : '⏸ Walk-up service paused.') +
+          '</strong> Customers no longer see you in Open Now.</div>' +
+          '<button type="button" class="secondary vops-inline-btn" id="vopsUndoStatusBtn" onclick="window.bitesharkVendorOps.transitionServiceStatus(\'resume\')">↩ Undo — Resume serving</button>' +
+          '</div>';
+      }
+    }
+
     if (typeof window.refreshDiscoveryCatalog === 'function') {
       window.refreshDiscoveryCatalog({ fresh: true });
     }
@@ -2087,7 +2541,9 @@
           ? 'Walk-up service paused'
           : action === 'sold_out'
             ? 'Marked sold out for today'
-            : 'Service resumed — you are live!';
+            : action === 'start_service'
+              ? 'You are live on BiteShark!'
+              : 'Service resumed — you are live!';
       window.toast(msg);
     }
   }
@@ -2354,12 +2810,78 @@
     // Saving happens explicitly when the vendor clicks "Save date schedule" (`saveOwnerSchedule`).
   }
 
+  function isAnyModalOpen() {
+    return Boolean(document.querySelector('.modal-backdrop.show'));
+  }
+
+  function isOwnerScreenActive() {
+    var ownerScreen = document.getElementById('ownerScreen');
+    return Boolean(ownerScreen && ownerScreen.classList.contains('active'));
+  }
+
+  function maybeSilentVisibilityRefresh() {
+    if (document.hidden || state.isOffline || state.loading || state.checkin.inFlight || state.lifecycleInFlight) return;
+    if (!isOwnerScreenActive() || isAnyModalOpen()) return;
+    if (Date.now() - state.lastLoadedAtMs < 15000) return;
+    loadOperations(currentVendorId(), { silent: true });
+  }
+
+  function tickLiveCountdownAndExpiry() {
+    if (!isOwnerScreenActive() || !state.snapshot || !state.snapshot.live_service) return;
+    var ls = state.snapshot.live_service;
+    if (!ls.has_active_checkin || !ls.expires_at) return;
+    var expMs = Date.parse(ls.expires_at);
+    if (!Number.isFinite(expMs)) return;
+    var remainingMs = expMs - Date.now();
+    if (remainingMs <= 0) {
+      if (!state.isOffline && !state.loading && !isAnyModalOpen()) {
+        loadOperations(currentVendorId(), { silent: true });
+      }
+      return;
+    }
+    var nextMins = Math.max(1, Math.round(remainingMs / 60000));
+    ls.remaining_minutes = nextMins;
+    var remEl = document.getElementById('vopsLiveRemainingText');
+    if (remEl && ls.status_key === 'live_serving') {
+      var formatted = formatRemainingDuration(nextMins);
+      remEl.textContent = formatted ? '(' + formatted + ')' : '';
+    }
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) {
+      tickLiveCountdownAndExpiry();
+      maybeSilentVisibilityRefresh();
+    }
+  });
+
+  window.addEventListener('focus', function () {
+    tickLiveCountdownAndExpiry();
+    maybeSilentVisibilityRefresh();
+  });
+
+  window.addEventListener('hashchange', function () {
+    if (!isOwnerScreenActive()) return;
+    var m = /^#vendor-(today|schedule|customers|business)$/i.exec(window.location.hash || '');
+    if (m) {
+      var targetTab = m[1].toLowerCase();
+      if (targetTab !== state.activeTab) {
+        switchTab(targetTab, { syncHash: false });
+      }
+    }
+  });
+
+  setInterval(tickLiveCountdownAndExpiry, 30000);
+
   window.addEventListener('online', function () {
     state.isOffline = false;
     renderSyncAndOfflineBanner();
-    var ownerScreen = document.getElementById('ownerScreen');
-    if (ownerScreen && ownerScreen.classList.contains('active')) {
-      loadOperations(currentVendorId());
+    if (isOwnerScreenActive()) {
+      if (state.uncertainMutation) {
+        verifyUncertainStatus();
+      } else {
+        loadOperations(currentVendorId(), { silent: true });
+      }
     }
   });
 
@@ -2377,6 +2899,8 @@
     refresh: function () {
       return loadOperations(currentVendorId());
     },
+    verifyUncertainStatus: verifyUncertainStatus,
+    tickLiveCountdownAndExpiry: tickLiveCountdownAndExpiry,
     syncBodyScreenClass: syncBodyScreenClass,
     openCheckinModal: openCheckinModal,
     closeCheckinModal: closeCheckinModal,

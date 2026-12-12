@@ -591,6 +591,49 @@ function futurePacificDate(pacificToday, daysAhead) {
     assert.equal(delSpot.status, 200);
     assert.equal(delSpot.json.saved_locations.length, 1);
 
+    // 7. P-P1 Usability Refinements: Morning Operator `Serving now` Early Snap & 1-Tap `start_service`
+    const earlyCheckin = await httpRequest(baseUrl, 'POST', '/api/vendor/checkin', {
+      cookie: ownerA.cookie,
+      body: {
+        vendor_id: 'iniguez',
+        location: 'Courthouse Square, Downtown Santa Rosa',
+        mode: 'serving_now',
+        opens_at: '23:57',
+        closes_at: '23:59'
+      }
+    });
+    assert.equal(earlyCheckin.status, 200, `Expected early serving_now check-in 200: ${earlyCheckin.raw}`);
+    assert.equal(
+      earlyCheckin.json.live_service.status_key,
+      'live_serving',
+      'Serving now before preset opens_at must snap open immediately instead of contradicting as Opening later'
+    );
+    assert.equal(earlyCheckin.json.customer_listing.open, true);
+
+    const openLaterSetup = await httpRequest(baseUrl, 'POST', '/api/vendor/checkin', {
+      cookie: ownerA.cookie,
+      body: {
+        vendor_id: 'iniguez',
+        location: 'Courthouse Square, Downtown Santa Rosa',
+        mode: 'opening_later',
+        opens_at: '23:58',
+        closes_at: '23:59'
+      }
+    });
+    assert.equal(openLaterSetup.status, 200);
+
+    const startedEarly = await httpRequest(baseUrl, 'POST', '/api/vendor/service-status', {
+      cookie: staffA.cookie,
+      body: {
+        vendor_id: 'iniguez',
+        action: 'start_service'
+      }
+    });
+    assert.equal(startedEarly.status, 200, `Expected start_service 200: ${startedEarly.raw}`);
+    assert.equal(startedEarly.json.live_service.status_key, 'live_serving');
+    assert.equal(startedEarly.json.customer_listing.open, true);
+    console.log('PASS [7/7]: P-P1 early Serving-now snap and 1-tap start_service transition verified');
+
     console.log('\nALL VENDOR EXPERIENCE POSTGRESQL & HTTP INTEGRATION TESTS PASSED.');
   } finally {
     if (serverProc) {

@@ -5,6 +5,9 @@
  * Inherits BiteShark's calm Sonoma palette (`public/color-calm.css`: `--trk-paper`, `--trk-green`,
  * `--trk-sage`, `--trk-border`, `--trk-soft`, `--trk-rust`, `--cream`, `--ink`, `--muted`)
  * and `Fredoka` / `DM Sans` typography.
+ *
+ * Uses `rem`-relative typography throughout so OS / browser font enlargement (`150%–200%`)
+ * scales cleanly without horizontal clipping.
  */
 
 /* Hide customer-only 6-tab bottom bar while inside Vendor Operations Hub */
@@ -13,13 +16,38 @@ body:has(#ownerScreen.active) .bottom-nav {
   display: none !important;
 }
 
+/* Lower toast into natural bottom safe-area since customer bottom-nav is hidden */
+body.vops-screen-active #toast,
+body:has(#ownerScreen.active) #toast {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Reclaim customer discovery area-filter row from fixed topbar on mobile/short screens while in Vendor Hub */
+@media (max-width: 749px), (max-height: 480px) {
+  body.vops-screen-active,
+  body:has(#ownerScreen.active) {
+    --header: 62px;
+  }
+  body.vops-screen-active .topbar,
+  body:has(#ownerScreen.active) .topbar {
+    display: flex;
+    height: var(--header);
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  body.vops-screen-active .topbar #locationPillBtn,
+  body:has(#ownerScreen.active) .topbar #locationPillBtn {
+    display: none !important;
+  }
+}
+
 /* Offset fixed topbar when sticky Admin Viewpoint / Act-on-Behalf banner is active */
 body:has(#bitesharkViewpointBanner:not([hidden])) .topbar {
   position: relative;
   inset: auto;
 }
 body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
-  padding-top: 16px;
+  padding-top: 14px;
   height: auto;
   min-height: calc(100dvh - 110px);
 }
@@ -27,6 +55,7 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 #ownerScreen.owner-page {
   background: var(--cream, #F7F5ED);
   overflow-x: hidden;
+  padding-top: calc(var(--header) + 12px);
   padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
@@ -42,8 +71,8 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 6px;
+  margin-bottom: 8px;
 }
 
 .vops-header-top {
@@ -56,10 +85,10 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 }
 
 .vops-back-btn {
-  width: auto;
-  min-height: 44px;
-  padding: 6px 10px 6px 0;
-  font-size: 14px;
+  width: auto !important;
+  min-height: 40px;
+  padding: 4px 10px 4px 0;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--trk-green, #234B3A);
 }
@@ -70,31 +99,40 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   flex-wrap: wrap;
   gap: 8px;
   min-width: 0;
-  width: auto;
+  width: auto !important;
+  max-width: 100%;
 }
 
 .vops-header-controls .owner-truck-select {
-  width: auto;
-  max-width: min(100%, 260px);
+  width: auto !important;
+  max-width: min(100%, 250px);
   min-height: 48px;
-  padding: 8px 12px;
+  padding: 7px 12px;
   border-radius: 12px;
   border: 1.5px solid var(--trk-border, #D7DED3);
   background: var(--trk-paper, #FFFDF7);
   color: var(--ink, #243C31);
+  font-size: 0.875rem;
   font-weight: 700;
+}
+
+.vops-header-controls button {
+  width: auto !important;
+  min-height: 36px !important;
+  padding: 5px 10px !important;
+  font-size: 0.78rem !important;
 }
 
 .vops-role-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 5px 11px;
+  min-height: 32px;
+  padding: 4px 9px;
   border-radius: 999px;
   background: var(--trk-sage, #E6EEE3);
   border: 1px solid var(--trk-border, #D7DED3);
   color: var(--trk-green, #234B3A);
-  font-size: 12.5px;
+  font-size: 0.76rem;
   font-weight: 700;
 }
 
@@ -103,21 +141,22 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px 14px;
+  gap: 8px 12px;
   min-width: 0;
 }
 
 .vops-identity-row .owner-brand {
-  flex: 1 1 210px;
+  flex: 1 1 180px;
   min-width: 0;
-  gap: 12px;
+  gap: 10px;
 }
 
 .vops-identity-row .owner-logo {
-  width: 50px;
-  height: 50px;
-  border-radius: 15px;
-  font-size: 26px;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 0.8125rem;
+  font-size: 1.5rem;
   background: var(--trk-sage, #E6EEE3);
   border: 1px solid var(--trk-border, #D7DED3);
 }
@@ -128,22 +167,22 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 
 .vops-identity-copy small {
   display: block;
-  font-size: 11px;
-  letter-spacing: 1.1px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
   font-weight: 700;
   color: var(--trk-rust, #A9543F);
 }
 
 .vops-identity-copy h1 {
-  margin: 1px 0 2px;
-  font-size: clamp(22px, 4.2vw, 28px);
+  margin: 1px 0;
+  font-size: clamp(1.25rem, 3.8vw, 1.7rem);
   color: var(--trk-green, #234B3A);
   line-height: 1.15;
 }
 
 .vops-identity-copy p {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 0.8125rem;
   color: var(--muted, #5D6D63);
   display: -webkit-box;
   -webkit-line-clamp: 1;
@@ -154,17 +193,17 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 .vops-status-cluster {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 #ownerStatusPill.status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 13px;
+  gap: 5px;
+  padding: 6px 11px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   border: 1px solid #9EC4AE;
   background: #E2F3E8;
@@ -203,7 +242,7 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   border: 1.5px solid var(--trk-green, #234B3A);
   background: var(--trk-sage, #E6EEE3);
   color: var(--trk-green, #234B3A);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -212,16 +251,26 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   background: #D7E6D4;
 }
 
-/* 4-Tab Vendor Operations Bar (48-52px touch targets, zero horizontal overflow, no label truncation) */
+/* 4-Tab Vendor Operations Bar (48-52px touch targets, sticky on portrait/desktop, zero overflow) */
 .vops-tabs {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 6px;
   padding: 5px;
-  margin: 10px 0 14px;
+  margin: 6px 0 12px;
   background: var(--trk-soft, #F0F0E5);
   border: 1px solid var(--trk-border, #D7DED3);
   border-radius: 16px;
+}
+
+@media (min-height: 480px) {
+  .vops-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    box-shadow: 0 4px 12px rgba(32, 55, 43, 0.07);
+  }
 }
 
 .vops-tab {
@@ -234,7 +283,7 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   border-radius: 12px;
   background: transparent;
   color: var(--muted, #5D6D63);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -272,7 +321,7 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   border-radius: 999px;
   background: var(--trk-rust, #A9543F);
   color: #FFFFFF;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 800;
   line-height: 1;
   flex-shrink: 0;
@@ -294,7 +343,7 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   background: var(--trk-paper, #FFFDF7);
   border: 1px solid var(--trk-border, #D7DED3);
   border-radius: 20px;
-  padding: 18px;
+  padding: 16px 18px;
   box-shadow: 0 2px 10px rgba(32, 55, 43, 0.04);
 }
 
@@ -319,7 +368,7 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 #ownerProfileModal label:not(.switch) > textarea {
   display: block;
   width: 100%;
-  margin-top: 6px;
+  margin-top: 5px;
 }
 
 /* TODAY HERO SERVICE CARD */
@@ -349,17 +398,17 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: 6px;
+  margin-bottom: 4px;
 }
 
 .vops-state-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 11px;
+  padding: 4px 10px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 0.78rem;
   font-weight: 700;
   border: 1px solid var(--trk-border, #D7DED3);
   background: var(--trk-soft, #F0F0E5);
@@ -386,21 +435,21 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 }
 
 .vops-hero-card h2 {
-  font-size: clamp(22px, 4.4vw, 28px);
+  font-size: clamp(1.3rem, 4.1vw, 1.7rem);
   color: var(--trk-green, #234B3A);
-  margin: 4px 0 6px;
+  margin: 2px 0 5px;
 }
 
 .vops-lead {
-  margin: 0 0 14px;
-  font-size: 15px;
-  line-height: 1.45;
+  margin: 0 0 12px;
+  font-size: 0.9375rem;
+  line-height: 1.42;
   color: var(--muted, #5D6D63);
 }
 
 .vops-checkin-cta {
-  min-height: 56px;
-  font-size: 17px;
+  min-height: 54px;
+  font-size: 1.05rem;
   letter-spacing: -0.01em;
   border-radius: 15px;
   display: flex;
@@ -411,9 +460,9 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 
 .vops-active-details {
   display: grid;
-  gap: 10px;
-  padding: 13px 14px;
-  margin: 10px 0 14px;
+  gap: 8px;
+  padding: 11px 13px;
+  margin: 8px 0 12px;
   border-radius: 14px;
   background: var(--trk-paper, #FFFDF7);
   border: 1px solid var(--trk-border, #D7DED3);
@@ -421,11 +470,11 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 
 .vops-detail-row {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .vops-detail-row strong {
@@ -436,20 +485,58 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   color: var(--muted, #5D6D63);
 }
 
+.vops-inline-text-action {
+  border: 0;
+  background: var(--trk-sage, #E6EEE3);
+  color: var(--trk-green, #234B3A);
+  border-radius: 8px;
+  padding: 3px 9px;
+  margin-left: 6px;
+  min-height: 28px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Active Service Control Hierarchy (Routine Updates vs Separated Service Status) */
 .vops-live-controls {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   margin-top: 10px;
+}
+
+.vops-controls-group.is-routine,
+.vops-controls-status-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+}
+
+.vops-controls-group.is-consequential {
+  padding-top: 12px;
+  border-top: 1px dashed var(--trk-border, #D7DED3);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vops-controls-group-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted, #5D6D63);
 }
 
 .vops-live-controls button,
 .vops-live-controls a {
   width: 100%;
-  min-height: 50px;
-  padding: 11px 14px;
+  min-height: 48px;
+  padding: 10px 13px;
   border-radius: 13px;
-  font-size: 14.5px;
+  font-size: 0.9rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -471,16 +558,17 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   color: #8E2B1A !important;
 }
 
+.vops-btn-danger-outline.is-confirming,
 .vops-danger-btn {
   background: #9E2A2B !important;
   border-color: #9E2A2B !important;
   color: #FFFFFF !important;
 }
 
-/* Today two-column operational row */
+/* Today two-column operational row (auto-expands shortcuts to full width when duplicate hours card is hidden) */
 .vops-today-two-col {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 14px;
 }
 
@@ -493,15 +581,15 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 }
 
 .vops-compact-title {
-  font-size: 20px !important;
+  font-size: 1.2rem !important;
   margin: 3px 0 0 !important;
   color: var(--trk-green, #234B3A);
 }
 
 .vops-muted-note {
-  margin: 8px 0 0;
-  font-size: 13.5px;
-  line-height: 1.45;
+  margin: 6px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.44;
   color: var(--muted, #5D6D63);
 }
 
@@ -509,7 +597,7 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   width: auto !important;
   min-height: 48px !important;
   padding: 10px 15px !important;
-  font-size: 14px !important;
+  font-size: 0.875rem !important;
   flex-shrink: 0;
 }
 
@@ -528,7 +616,7 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   min-height: 48px;
 }
 
-/* Immediate Operational Shortcuts (56px touch targets) */
+/* Immediate Operational Shortcuts (>= 54px touch targets) */
 .vops-shortcuts-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -539,8 +627,8 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 .vops-shortcut-btn {
   width: 100%;
   min-width: 0;
-  min-height: 58px;
-  padding: 11px 12px;
+  min-height: 56px;
+  padding: 10px 12px;
   border-radius: 14px;
   border: 1px solid var(--trk-border, #D7DED3);
   background: var(--trk-soft, #F0F0E5);
@@ -562,7 +650,7 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 }
 
 .vops-shortcut-icon {
-  font-size: 22px;
+  font-size: 1.35rem;
   line-height: 1;
   flex-shrink: 0;
 }
@@ -575,12 +663,12 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 }
 
 .vops-shortcut-copy strong {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--trk-green, #234B3A);
 }
 
 .vops-shortcut-copy small {
-  font-size: 12.5px;
+  font-size: 0.78rem;
   color: var(--muted, #5D6D63);
 }
 
@@ -602,10 +690,10 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 
 .vops-direct-fallback > summary {
   cursor: pointer;
-  min-height: 40px;
+  min-height: 44px;
   display: flex;
   align-items: center;
-  font-size: 13.5px;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--muted, #5D6D63);
 }
@@ -659,12 +747,12 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 }
 
 .vops-saved-item-head strong {
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--trk-green, #234B3A);
 }
 
 .vops-saved-item-meta {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted, #5D6D63);
   line-height: 1.4;
 }
@@ -677,10 +765,10 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 
 .vops-saved-item-actions button {
   width: auto;
-  min-height: 44px;
-  padding: 7px 12px;
+  min-height: 48px;
+  padding: 8px 13px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -728,13 +816,13 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 
 .vops-weekly-times input[type="time"] {
   flex: 1 1 104px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 10px;
-  font-size: 14.5px;
+  font-size: 0.9rem;
 }
 
 .vops-weekly-closed-lbl {
-  font-size: 13.5px;
+  font-size: 0.84rem;
   color: var(--muted, #5D6D63);
   font-weight: 600;
 }
@@ -744,6 +832,12 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.vops-pager-vendor-field input[readonly] {
+  background: var(--trk-soft, #F0F0E5);
+  color: var(--muted, #5D6D63);
+  font-weight: 600;
 }
 
 .vops-pager-demo-box {
@@ -757,7 +851,7 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted, #5D6D63);
 }
 
@@ -780,33 +874,53 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   border-radius: 14px;
   background: var(--trk-soft, #F0F0E5);
   border: 1px solid var(--trk-border, #D7DED3);
-  font-size: 13.5px;
+  font-size: 0.84rem;
   line-height: 1.45;
 }
 
-/* Signature Check-In Modal (`#vendorCheckinModal`) */
+/* Signature Check-In Modal (`#vendorCheckinModal`) — Zero-Scroll Sticky Footer + Progressive Disclosure */
 .vops-modal {
   width: min(100%, 560px);
 }
 
+.vops-checkin-modal {
+  padding-top: 16px !important;
+  padding-bottom: 0 !important;
+}
+
+.vops-modal-head h2 {
+  font-size: clamp(1.3rem, 4vw, 1.65rem) !important;
+  margin: 2px 0 4px;
+}
+
 .vops-modal-sub {
-  margin: 6px 0 14px;
-  font-size: 14.5px;
+  margin: 2px 0 10px;
+  font-size: 0.875rem;
   color: var(--muted, #5D6D63);
 }
 
 .vops-checkin-section {
-  padding: 12px 0;
+  padding: 9px 0;
   border-top: 1px solid var(--trk-border, #D7DED3);
 }
 
 .vops-checkin-section label {
-  margin: 10px 0;
+  margin: 7px 0;
+  font-size: 0.84rem;
+}
+
+.vops-checkin-section input[type="text"],
+.vops-checkin-section input[type="search"],
+.vops-checkin-section input[type="time"],
+.vops-checkin-section select {
+  padding: 9px 11px;
+  min-height: 44px;
 }
 
 .vops-gps-btn {
-  min-height: 52px !important;
-  font-size: 15.5px !important;
+  min-height: 48px !important;
+  padding: 10px 14px !important;
+  font-size: 0.9375rem !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -814,10 +928,10 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 }
 
 .vops-gps-status {
-  margin: 8px 0 0;
-  padding: 9px 12px;
+  margin: 6px 0 0;
+  padding: 8px 11px;
   border-radius: 11px;
-  font-size: 13.5px;
+  font-size: 0.8125rem;
   font-weight: 600;
   background: var(--trk-sage, #E6EEE3);
   color: var(--trk-green, #234B3A);
@@ -832,12 +946,17 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 .vops-spot-pickers {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.vops-spot-pickers:empty {
+  display: none;
+  margin-bottom: 0;
 }
 
 .vops-spot-group-label {
-  font-size: 12px;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -847,24 +966,24 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 .vops-chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 8px 0;
+  gap: 6px;
+  margin: 6px 0;
 }
 
 .vops-spot-chip,
 .vops-mini-chip {
   width: auto;
-  min-height: 44px;
-  padding: 8px 13px;
+  min-height: 40px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--trk-border, #D7DED3);
   background: #FFFFFF;
   color: var(--trk-green, #234B3A);
-  font-size: 13.5px;
+  font-size: 0.8125rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   text-align: left;
 }
 
@@ -881,12 +1000,12 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 }
 
 .vops-coord-pill {
-  margin: 8px 0;
-  padding: 9px 12px;
-  border-radius: 11px;
-  font-size: 13px;
+  margin: 6px 0 4px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: 0.8rem;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.38;
 }
 
 .vops-coord-pill.is-confirmed {
@@ -902,13 +1021,13 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 }
 
 .vops-checkin-map-wrap {
-  margin: 8px 0 10px;
+  margin: 6px 0 4px;
 }
 
 .vops-checkin-minimap {
-  height: 165px;
+  height: 132px;
   width: 100%;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid var(--trk-border, #D7DED3);
   background: #DCE8D4;
   overflow: hidden;
@@ -916,8 +1035,8 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 
 .vops-map-caption {
   display: block;
-  margin-top: 5px;
-  font-size: 12.5px;
+  margin-top: 4px;
+  font-size: 0.76rem;
   color: var(--muted, #5D6D63);
 }
 
@@ -930,9 +1049,38 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   text-decoration: underline;
 }
 
+/* Progressive Optional Check-In Disclosure */
+.vops-optional-disclosure {
+  margin: 6px 0 8px;
+  padding: 6px 12px;
+  border-radius: 13px;
+  border: 1px dashed var(--trk-border, #D7DED3);
+  background: rgba(255, 253, 247, 0.72);
+}
+
+.vops-optional-disclosure > summary {
+  cursor: pointer;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--trk-green, #234B3A);
+}
+
+.vops-optional-body {
+  padding-top: 4px;
+  padding-bottom: 6px;
+}
+
+.vops-optional-body label {
+  margin: 8px 0;
+  font-size: 0.84rem;
+}
+
 .vops-coords-disclosure {
   margin-top: 8px;
-  padding: 8px 11px;
+  padding: 6px 11px;
   border-radius: 12px;
   border: 1px solid var(--trk-border, #D7DED3);
   background: rgba(255, 255, 255, 0.7);
@@ -943,7 +1091,7 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   min-height: 36px;
   display: flex;
   align-items: center;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--muted, #5D6D63);
 }
@@ -954,11 +1102,11 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .vops-provenance {
-  font-size: 12.5px;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--trk-rust, #A9543F);
 }
@@ -967,18 +1115,18 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .vops-mode-btn {
   width: 100%;
   min-height: 48px;
-  padding: 10px;
+  padding: 8px 10px;
   border-radius: 12px;
   border: 1.5px solid var(--trk-border, #D7DED3);
   background: #FFFFFF;
   color: var(--muted, #5D6D63);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
@@ -989,13 +1137,29 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 }
 
 .vops-remember-switch {
-  margin: 4px 0 !important;
+  margin: 2px 0 !important;
+  padding: 10px 12px !important;
+}
+
+/* Sticky Check-In Footer keeps `Go live on BiteShark` visible without scrolling */
+.vops-modal-sticky-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  margin: 4px -24px 0;
+  padding: 10px 24px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(255, 249, 237, 0.94) 0%, var(--cream, #FFF9ED) 20%);
+  border-top: 1px solid var(--trk-border, #D7DED3);
+}
+
+.vops-modal-sticky-footer .form-error {
+  margin: 0 0 8px;
 }
 
 .vops-publish-btn {
-  min-height: 56px !important;
-  font-size: 17px !important;
-  margin-top: 8px;
+  min-height: 52px !important;
+  font-size: 1.05rem !important;
+  margin-top: 0;
 }
 
 .detail-spot-note {
@@ -1010,9 +1174,9 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
 /* Mobile-first breakpoints (320px .. 749px) */
 @media (max-width: 749px) {
   #ownerScreen.page-screen {
-    padding-left: 14px;
-    padding-right: 14px;
-    padding-top: calc(var(--header) + 10px);
+    padding-left: 13px;
+    padding-right: 13px;
+    padding-top: calc(var(--header) + 8px);
   }
   .vops-today-two-col,
   .vops-schedule-grid {
@@ -1021,15 +1185,15 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
   .vops-tabs {
     gap: 4px;
     padding: 4px;
-    margin: 8px 0 12px;
+    margin: 6px 0 10px;
   }
   .vops-tab {
     min-height: 48px;
-    font-size: 13px;
+    font-size: 0.8125rem;
     padding: 6px 4px;
   }
   #ownerScreen .owner-card {
-    padding: 15px;
+    padding: 14px;
     border-radius: 18px;
   }
   .vops-weekly-row {
@@ -1044,17 +1208,125 @@ body:has(#bitesharkViewpointBanner:not([hidden])) #ownerScreen.page-screen {
     min-height: 38px;
     padding: 6px 8px;
   }
+  .vops-pager-form-row {
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+  }
+  .vops-pager-vendor-field {
+    margin: 4px 0 !important;
+    font-size: 0.78rem;
+  }
+  .vops-pager-vendor-field > input {
+    padding: 7px 10px;
+    font-size: 0.875rem;
+  }
+  .vops-modal-sticky-footer {
+    margin: 4px -20px 0;
+    padding: 10px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 @media (max-width: 375px) {
   #ownerScreen.page-screen {
-    padding-left: 11px;
-    padding-right: 11px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .vops-header {
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .vops-back-btn {
+    min-height: 36px;
+    font-size: 0.8125rem;
+  }
+  .vops-identity-row .owner-logo {
+    width: 2.375rem;
+    height: 2.375rem;
+    font-size: 1.25rem;
+  }
+  .vops-identity-copy p {
+    display: none;
+  }
+  .vops-hero-card h2 {
+    font-size: 1.2rem;
+  }
+  .vops-lead {
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+  }
+  .vops-checkin-cta {
+    min-height: 50px;
+    font-size: 0.98rem;
   }
   .vops-shortcuts-grid {
     grid-template-columns: 1fr;
   }
   .vops-tab {
-    font-size: 12px;
+    font-size: 0.75rem;
+  }
+}
+
+/* Short Landscape Phones (`844x390`, etc.) — keep Primary Check-In CTA 100% above the fold with >=48px targets */
+@media (max-height: 460px) and (orientation: landscape) {
+  #ownerScreen.page-screen {
+    padding-top: calc(var(--header) + 6px);
+  }
+  .vops-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 4px;
+  }
+  .vops-header-top {
+    order: 2;
+    gap: 8px;
+  }
+  .vops-identity-row {
+    order: 1;
+    flex: 1 1 auto;
+    gap: 8px;
+  }
+  .vops-identity-row .owner-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 1.15rem;
+  }
+  .vops-identity-copy small,
+  .vops-identity-copy p {
+    display: none;
+  }
+  .vops-identity-copy h1 {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+  .vops-tabs {
+    margin: 4px 0 6px;
+    padding: 3px;
+  }
+  .vops-tab {
+    min-height: 48px;
+    padding: 6px 8px;
+  }
+  #ownerScreen .vops-hero-card {
+    padding: 10px 14px;
+  }
+  .vops-hero-meta {
+    margin-bottom: 2px;
+  }
+  .vops-hero-card h2 {
+    font-size: 1.15rem;
+    margin: 1px 0 2px;
+  }
+  .vops-lead {
+    font-size: 0.84rem;
+    margin: 0 0 6px;
+  }
+  .vops-checkin-cta {
+    min-height: 48px;
+    padding: 10px 14px;
+    font-size: 0.95rem;
   }
 }

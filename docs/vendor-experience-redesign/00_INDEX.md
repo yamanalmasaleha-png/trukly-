@@ -23,3 +23,11 @@
 | [`11_SCREENSHOT_INDEX.md`](11_SCREENSHOT_INDEX.md) | Direct visual comparison index for `11` baseline (`before/`) and `18` redesigned (`after/`) screenshots across `360×800` through `1280×900`. |
 | [`12_DEFERRED_FEATURES_AND_ROADMAP.md`](12_DEFERRED_FEATURES_AND_ROADMAP.md) | Explicit engineering roadmaps for deferred follower push broadcasts (`F-17`), commercial vendor analytics (`F-18`), public menu photo storage, multi-shift future scheduling, and Spanish (`es`) i18n (`F-19`). |
 | [`13_FINAL_HANDOFF.md`](13_FINAL_HANDOFF.md) | Deployment, N-1 rollback safety, style-guide provisional decisions reminder (`DEC-VNDOPS-*`), and operator handoff guide. |
+
+---
+
+## Follow-On Refinement Packages
+
+| Package | Scope & Evidence |
+|---|---|
+| [`P-P1-usability/00_INDEX.md`](P-P1-usability/00_INDEX.md) | **P-P1 Vendor Experience Usability Audit & Refinement** — 7-viewport visual audit, 17-workflow friction measurements, 11 verified UX fixes (`P1-UX-001`..`P1-UX-011`), uncertain-write reconciliation, `200%` enlarged-text `rem` scaling, before/after visual comparisons, and physical iOS/Android test guide for Matt & Yaman. |

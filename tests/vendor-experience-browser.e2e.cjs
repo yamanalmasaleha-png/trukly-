@@ -516,9 +516,11 @@ async function signInThroughLoginUi(cdp, sessionId, baseUrl, mailboxSecret, emai
     // 2. RESPONSIVE LAYOUT, ABOVE-THE-FOLD, TOUCH TARGETS & KEYBOARD A11Y
     // =========================================================================
     const viewportSpecs = [
+      { w: 320, h: 568, mobile: true, shot: '00a-today-before-checkin-small-320x568.png' },
       { w: 360, h: 800, mobile: true, shot: '01-today-before-checkin-360x800.png' },
       { w: 390, h: 844, mobile: true, shot: '02-today-before-checkin-390x844.png' },
       { w: 430, h: 932, mobile: true, shot: '03-today-before-checkin-430x932.png' },
+      { w: 844, h: 390, mobile: true, shot: '03b-today-before-checkin-landscape-844x390.png' },
       { w: 768, h: 1024, mobile: false, shot: '04-today-before-checkin-tablet-768x1024.png' },
       { w: 1280, h: 900, mobile: false, shot: '05-today-before-checkin-desktop-1280x900.png' }
     ];
@@ -581,7 +583,28 @@ async function signInThroughLoginUi(cdp, sessionId, baseUrl, mailboxSecret, emai
     assert.equal(kbTabs.afterEnd, 'vopsTabBtnBusiness');
     assert.equal(kbTabs.bizVisible, true);
     assert.equal(kbTabs.afterHome, 'vopsTabBtnToday');
-    console.log('PASS [E2E 1/5]: /vendor continuity, 5-viewport above-the-fold layout, touch targets >=48px, and keyboard tabs verified');
+
+    // Enlarged system text (200% root font-size) scales via `rem` with zero horizontal overflow or truncated tab labels
+    await setViewport(cdp, ownerSess, 360, 800, true);
+    const enlargedA11y = await cdp.eval(
+      ownerSess,
+      `(() => {
+        document.documentElement.style.fontSize = '200%';
+        const os = document.getElementById('ownerScreen');
+        const overflowX = os.scrollWidth > os.clientWidth || document.documentElement.scrollWidth > window.innerWidth;
+        const headlinePx = parseFloat(getComputedStyle(document.getElementById('vopsTodayHeadline')).fontSize);
+        const anyTabTruncated = [...document.querySelectorAll('#vendorOpsTabs .vops-tab-label')].some(
+          el => el.scrollWidth > el.clientWidth + 1
+        );
+        document.documentElement.style.fontSize = '';
+        return { overflowX, headlinePx, anyTabTruncated };
+      })()`
+    );
+    assert.equal(enlargedA11y.overflowX, false, '200% enlarged root text must not cause horizontal overflow');
+    assert(enlargedA11y.headlinePx >= 32, `Expected rem-scaled headline >= 32px at 200%, got ${enlargedA11y.headlinePx}`);
+    assert.equal(enlargedA11y.anyTabTruncated, false, '4-tab bar wraps cleanly at 200% root text without ellipsis truncation');
+    await setViewport(cdp, ownerSess, 390, 844, true);
+    console.log('PASS [E2E 1/5]: /vendor continuity, 7-viewport above-the-fold layout, 200% enlarged text, touch targets >=48px, and keyboard tabs verified');
 
     // =========================================================================
     // 3. MULTI-BUSINESS SWITCHER & RETURNING VENDOR ONBOARDING BYPASS
@@ -640,6 +663,14 @@ async function signInThroughLoginUi(cdp, sessionId, baseUrl, mailboxSecret, emai
       () => cdp.eval(ownerSess, `document.getElementById('vendorCheckinModal')?.classList.contains('show')`),
       { label: 'Check-in modal open' }
     );
+    const modalZeroScroll = await cdp.eval(
+      ownerSess,
+      `(() => {
+        const pubRect = document.getElementById('vopsPublishCheckinBtn').getBoundingClientRect();
+        return pubRect.top >= 0 && pubRect.bottom <= window.innerHeight;
+      })()`
+    );
+    assert.equal(modalZeroScroll, true, 'Go live on BiteShark button must be visible immediately with 0px scroll on 390x844');
     await saveShot(cdp, ownerSess, '06-checkin-workflow-modal-390x844.png');
 
     // 4a. GPS permission denied -> clear fallback message, manual input works with honest text-only badge
@@ -727,8 +758,54 @@ async function signInThroughLoginUi(cdp, sessionId, baseUrl, mailboxSecret, emai
     assert.equal(failedSubmitState.stillInactiveOnDashboard, 'not_serving');
     await saveShot(cdp, ownerSess, '15-offline-failed-checkin-preserved-390x844.png');
 
-    // 4e. Retry `Go live on BiteShark` -> succeeds atomically!
-    await cdp.eval(ownerSess, `window.bitesharkVendorOps.submitCheckin()`);
+    // 4d-ii. Total blackout uncertain outcome (Case C) -> does NOT falsely claim listing wasn't updated; exposes Verify live status button
+    const uncertainBlackoutState = await cdp.eval(
+      ownerSess,
+      `(async () => {
+        const origFetch = window.fetch;
+        window.fetch = async (u, o) => {
+          if (String(u).includes('/api/vendor/')) throw new TypeError('Failed to fetch');
+          return origFetch(u, o);
+        };
+        try {
+          await window.bitesharkVendorOps.submitCheckin();
+        } finally {
+          window.fetch = origFetch;
+        }
+        const errTxt = document.getElementById('vopsCheckinError')?.textContent || '';
+        const hasVerifyBtn = Boolean(document.getElementById('vopsVerifyUncertainCheckinBtn'));
+        await window.bitesharkVendorOps.verifyUncertainStatus();
+        const verifiedTxt = document.getElementById('vopsCheckinError')?.textContent || '';
+        return { errTxt, hasVerifyBtn, verifiedTxt };
+      })()`
+    );
+    assert.equal(uncertainBlackoutState.hasVerifyBtn, true, 'Uncertain write blackout must render 1-tap Verify live status button');
+    assert(!uncertainBlackoutState.errTxt.includes('has not been updated'), 'Must not categorically claim failure when outcome is unknown');
+    assert(uncertainBlackoutState.verifiedTxt.includes('Verified: your public listing has not been updated yet'));
+
+    // 4e. Mid-flight response drop AFTER server commits (Case A) + Morning Operator early `opens_at` (`23:55`..`23:59`) -> reconciles automatically to `live_serving`!
+    await cdp.eval(
+      ownerSess,
+      `(async () => {
+        document.getElementById('vopsCheckinOpens').value = '23:56';
+        document.getElementById('vopsCheckinCloses').value = '23:58';
+        const origFetch = window.fetch;
+        let droppedOnce = false;
+        window.fetch = async (u, o) => {
+          if (!droppedOnce && String(u).includes('/api/vendor/checkin')) {
+            droppedOnce = true;
+            await origFetch(u, o); // Server commits!
+            throw new TypeError('Simulated post-commit response drop');
+          }
+          return origFetch(u, o);
+        };
+        try {
+          await window.bitesharkVendorOps.submitCheckin();
+        } finally {
+          window.fetch = origFetch;
+        }
+      })()`
+    );
     const liveDash = await waitForCondition(
       () =>
         cdp.eval(
@@ -816,12 +893,34 @@ async function signInThroughLoginUi(cdp, sessionId, baseUrl, mailboxSecret, emai
       { label: 'Change location modal open' }
     );
     await saveShot(cdp, ownerSess, '11-change-location-saved-spots-390x844.png');
-    await cdp.eval(
+    const savedChipBehavior = await cdp.eval(
       ownerSess,
       `(async () => {
         document.querySelector('#vopsQuickSpotPickers [data-spot-saved-id]').click();
+        const rememberHidden = document.getElementById('vopsRememberSection')?.hidden === true;
         await window.bitesharkVendorOps.submitCheckin();
+        return { rememberHidden };
       })()`
+    );
+    assert.equal(savedChipBehavior.rememberHidden, true, 'Selecting an existing Saved Spot hides redundant Remember this spot toggle');
+
+    // 5b-ii. Pause service -> 1-tap `Undo — Resume serving` banner restores `live_serving` immediately!
+    const pauseUndoCheck = await cdp.eval(
+      ownerSess,
+      `(async () => {
+        await window.bitesharkVendorOps.transitionServiceStatus('pause');
+        const pausedKey = window.bitesharkVendorOps.getSnapshot()?.live_service?.status_key;
+        const undoBtn = document.getElementById('vopsUndoStatusBtn');
+        const hasUndo = Boolean(undoBtn);
+        if (undoBtn) undoBtn.click();
+        return { pausedKey, hasUndo };
+      })()`
+    );
+    assert.equal(pauseUndoCheck.pausedKey, 'paused');
+    assert.equal(pauseUndoCheck.hasUndo, true, 'Pause service renders 1-tap Undo — Resume serving banner');
+    await waitForCondition(
+      () => cdp.eval(ownerSess, `window.bitesharkVendorOps.getSnapshot()?.live_service?.status_key === 'live_serving'`),
+      { label: '1-tap Undo resumes live_serving' }
     );
 
     // 5c. Mark Sold Out -> Customer immediately sees `○ SOLD OUT` and Open Now excludes `iniguez`!
@@ -872,6 +971,26 @@ async function signInThroughLoginUi(cdp, sessionId, baseUrl, mailboxSecret, emai
     await new Promise(r => setTimeout(r, 200));
     await saveShot(cdp, ownerSess, '13-schedule-and-saved-spots-tab-390x844.png');
 
+    // Sticky 4-tab navigation remains reachable after scrolling Schedule + Saved Spot 2-tap delete guard
+    const scheduleErgonomics = await cdp.eval(
+      ownerSess,
+      `(() => {
+        const os = document.getElementById('ownerScreen');
+        os.scrollTop = 650;
+        const tabRect = document.getElementById('vendorOpsTabs').getBoundingClientRect();
+        const stickyTabsVisible = tabRect.top >= 50 && tabRect.bottom <= window.innerHeight;
+        const delBtn = document.querySelector('#vopsSavedSpotsList [data-delete-saved]');
+        delBtn.click();
+        const confirmingAfterFirstTap = delBtn.dataset.confirming === '1';
+        const spotStillPresent = window.bitesharkVendorOps.getSnapshot().saved_locations.length === 1;
+        os.scrollTop = 0;
+        return { stickyTabsVisible, confirmingAfterFirstTap, spotStillPresent };
+      })()`
+    );
+    assert.equal(scheduleErgonomics.stickyTabsVisible, true, 'Sticky 4-tab bar remains visible while scrolling Schedule');
+    assert.equal(scheduleErgonomics.confirmingAfterFirstTap, true, 'Saved Spot Remove requires 2-tap confirmation');
+    assert.equal(scheduleErgonomics.spotStillPresent, true, 'First tap on Remove does not immediately delete Saved Spot');
+
     // Customer submits real booking inquiry -> Today shortcut reflects `1 awaiting reply` -> Owner creates pickup pager ticket!
     await cdp.eval(
       customerSess,
@@ -913,9 +1032,15 @@ async function signInThroughLoginUi(cdp, sessionId, baseUrl, mailboxSecret, emai
     );
     await saveShot(cdp, ownerSess, '14-customers-tab-pager-and-inquiries-390x844.png');
 
-    // Business tab screenshot
+    // Business tab screenshot + logical owner card priority (`Profile` -> `Team` -> `Photos` -> `Support`)
     await cdp.eval(ownerSess, `window.bitesharkVendorOps.switchTab('business'); true`);
     await new Promise(r => setTimeout(r, 200));
+    const bizOrder = await cdp.eval(
+      ownerSess,
+      `[...document.querySelectorAll('#vopsBusinessGrid > article')].filter(a => !a.hidden).map(a => a.id || 'photo-manager')`
+    );
+    assert.equal(bizOrder[0], 'vopsBusinessProfileCard');
+    assert.equal(bizOrder[1], 'ownerTeamCard', 'Owner Team management card placed directly after Profile ahead of local photo preview');
     await saveShot(cdp, ownerSess, '16-business-tab-profile-team-support-390x844.png');
     console.log('PASS [E2E 4/5]: Schedule tab, real Pickup Pager queue, Event Inquiries shortcut, and Business tab verified');
 

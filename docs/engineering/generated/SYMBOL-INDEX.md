@@ -5,7 +5,7 @@
 > - **Repository**: `https://github.com/yamanalmasaleha-png/trukly-`
 > - **Provenance Mode**: `committed_source_digest` *(branch/detached-HEAD invariant; commit-bound runs use `npm run registry:scan -- --include-timestamp`)*
 > - **Generator**: `biteshark-code-registry@2.0.0` (`biteshark.code-registry.v2`)
-> - **Source Analysis Digest**: `cbd84b4510d9534d9bc3c82852a6df28269b74d9afe62965c36d83f6dc33f9d1`
+> - **Source Analysis Digest**: `04a4fb94035f1c8cef4cf992b6fecb5f051b51bd3f60b4cfc5398ce4844a6897`
 > - **Analysis Scope & Limits**: Static AST, HTML, CSS, and SQL analysis without executing application modules. Relationships distinguish confirmed_static, documented_wrapper, inferred_candidate, and dynamic_unresolved; static analysis does not prove runtime behavioral correctness.
 
 ## Coverage Summary
@@ -14,11 +14,11 @@
 |---|---:|
 | JavaScript / CJS / ESM Files Scanned | 153 |
 | Parse Failures | 0 |
-| Functions, Methods & Handlers | 3538 |
+| Functions, Methods & Handlers | 3554 |
 | Classes | 25 |
 | Top-Level Constants | 775 |
 | Browser Globals & Window Registrations | 675 |
-| Confirmed Static Call Edges | 8924 |
+| Confirmed Static Call Edges | 8985 |
 | Inferred Candidate Call Edges | 65 |
 
 > **Navigation & Exact Lookup**: Every module and symbol is listed **without truncation** in the 5 area catalogs below. For connected terminal/assistant lookups (showing callers, callees, contracts, routes, tables, and test evidence), run `npm run registry:locate -- <identifier>`.
@@ -28,9 +28,9 @@
 | Area Catalog | Modules | Indexed Symbols | Exports |
 |---|---:|---:|---:|
 | [Server & Runtime Adapter (`server/`, `packages/`)](symbols/server-and-runtime.md) | 8 | 161 | 28 |
-| [Shared Backend Libraries (`lib/`)](symbols/shared-libraries.md) | 26 | 594 | 439 |
+| [Shared Backend Libraries (`lib/`)](symbols/shared-libraries.md) | 26 | 595 | 440 |
 | [Domain API Handlers (`api/`)](symbols/domain-api-handlers.md) | 30 | 63 | 91 |
-| [Browser Frontend Scripts (`public/`)](symbols/frontend-scripts.md) | 23 | 1319 | 0 |
+| [Browser Frontend Scripts (`public/`)](symbols/frontend-scripts.md) | 23 | 1334 | 0 |
 | [Operator Scripts & Code Registry Tooling (`scripts/`, `tools/`)](symbols/scripts-and-tooling.md) | 23 | 254 | 81 |
 
 ## Module Directory
@@ -69,7 +69,7 @@
 | [lib/style-guide-admin.js](../../../lib/style-guide-admin.js) | [shared-libraries.md](symbols/shared-libraries.md) | 42 | `StyleGuideAdminError`, `resolveStyleGuideReleaseRoot`, `resolveStyleGuideStorageDir`, `inspectPersistenceHealth`, `resolveGitHubPushConfig`, `hasSavedDecisionContent`, `summarizeDecisionValuePreview`, `computeStyleGuideChangeReport` |
 | [lib/style-guide-core.js](../../../lib/style-guide-core.js) | [shared-libraries.md](symbols/shared-libraries.md) | 31 | `STYLE_GUIDE_GENERATOR_VERSION`, `STYLE_GUIDE_SCHEMA_REL_PATH`, `STYLE_GUIDE_DECISIONS_REL_PATH`, `STYLE_GUIDE_DIR_REL_PATH`, `normalizePlaceholderCandidate`, `isPlaceholderString`, `containsPlaceholderOrBlankLeaf`, `anchorSlug` |
 | [lib/support-tickets.js](../../../lib/support-tickets.js) | [shared-libraries.md](symbols/shared-libraries.md) | 14 | `VENDOR_SUPPORT_CATEGORIES`, `CATEGORY_LABELS`, `VALID_DB_CATEGORIES`, `CATEGORY_ALIASES`, `REPORTER_URGENCY_LABELS`, `VALID_REPORTER_URGENCIES`, `STAFF_PRIORITY_LABELS`, `VALID_STAFF_PRIORITIES` |
-| [lib/vendor-operations.js](../../../lib/vendor-operations.js) | [shared-libraries.md](symbols/shared-libraries.md) | 28 | `WEEKDAY_ORDER`, `MIN_SHIFT_EXPIRY_MINUTES`, `MAX_SHIFT_EXPIRY_MINUTES`, `DEFAULT_SHIFT_EXPIRY_MINUTES`, `MAX_SAVED_LOCATIONS_PER_VENDOR`, `VendorOpsError`, `resolveCheckinExpiration`, `normalizeRegularWeeklyHoursMap` |
+| [lib/vendor-operations.js](../../../lib/vendor-operations.js) | [shared-libraries.md](symbols/shared-libraries.md) | 29 | `WEEKDAY_ORDER`, `MIN_SHIFT_EXPIRY_MINUTES`, `MAX_SHIFT_EXPIRY_MINUTES`, `DEFAULT_SHIFT_EXPIRY_MINUTES`, `MAX_SAVED_LOCATIONS_PER_VENDOR`, `VendorOpsError`, `snapOpensAtForImmediateService`, `resolveCheckinExpiration` |
 | [lib/webpush-crypto.js](../../../lib/webpush-crypto.js) | [shared-libraries.md](symbols/shared-libraries.md) | 9 | `toBase64Url`, `fromBase64Url`, `generateVapidKeys`, `validateVapidKeyPair`, `createVapidHeaders`, `verifyVapidJwt`, `validateSubscriberKeys`, `encryptWebPushPayload` |
 | [api/bookings/create.js](../../../api/bookings/create.js) | [domain-api-handlers.md](symbols/domain-api-handlers.md) | 6 | `access`, `methods`, `formatBookingResponse`, `default` |
 | [api/bookings/list.js](../../../api/bookings/list.js) | [domain-api-handlers.md](symbols/domain-api-handlers.md) | 1 | `access`, `methods`, `default` |
@@ -123,7 +123,7 @@
 | [public/smart.js](../../../public/smart.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 45 | `window.smartMode`, `window.currentTrailOffset`, `window.currentTrailOffset`, `window.finderRotationOffset`, `window.currentTrailTown`, `window.currentTrailTheme`, `window.currentTrailOffset`, `window.currentTrailPreview` |
 | [public/street-whispers.js](../../../public/street-whispers.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 17 | `window.streetQuizIndex`, `window.streetCurrentPick`, `window.streetMissionIndex` |
 | [public/sw.js](../../../public/sw.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 3 | — |
-| [public/vendor-ops.js](../../../public/vendor-ops.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 101 | `window.bitesharkVendorOps` |
+| [public/vendor-ops.js](../../../public/vendor-ops.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 116 | `window.bitesharkVendorOps` |
 | [scripts/bootstrap-top-admin.cjs](../../../scripts/bootstrap-top-admin.cjs) | [scripts-and-tooling.md](symbols/scripts-and-tooling.md) | 6 | — |
 | [scripts/build-linux-release-tarball.cjs](../../../scripts/build-linux-release-tarball.cjs) | [scripts-and-tooling.md](symbols/scripts-and-tooling.md) | 2 | — |
 | [scripts/dev-server.cjs](../../../scripts/dev-server.cjs) | [scripts-and-tooling.md](symbols/scripts-and-tooling.md) | 23 | `window.__BITESHARK_RUNTIME__` |
