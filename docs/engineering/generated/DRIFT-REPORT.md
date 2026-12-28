@@ -5,7 +5,7 @@
 > - **Repository**: `https://github.com/yamanalmasaleha-png/trukly-`
 > - **Provenance Mode**: `committed_source_digest` *(branch/detached-HEAD invariant; commit-bound runs use `npm run registry:scan -- --include-timestamp`)*
 > - **Generator**: `biteshark-code-registry@2.0.0` (`biteshark.code-registry.v2`)
-> - **Source Analysis Digest**: `04a4fb94035f1c8cef4cf992b6fecb5f051b51bd3f60b4cfc5398ce4844a6897`
+> - **Source Analysis Digest**: `cb94e7c1d15bfd519ffb55cb9974a042af935c10544718188feb75a2e3144a88`
 > - **Analysis Scope & Limits**: Static AST, HTML, CSS, and SQL analysis without executing application modules. Relationships distinguish confirmed_static, documented_wrapper, inferred_candidate, and dynamic_unresolved; static analysis does not prove runtime behavioral correctness.
 
 - **Active Findings**: **10** *(compared against audited baseline debt in [drift-baseline.json](../schemas/drift-baseline.json) during `npm run registry:validate`)*
@@ -109,5 +109,5 @@
 
 ## 2. Audited Scoped Suppressions (2)
 
-- **`DRIFT:COMPETING_BROWSER_GLOBAL:applyFilters`** (Suppression `SUPP-GLOBAL-WRAP-APPLY-FILTERS`): Intentional post-render decorator chain: public/characters.js wraps applyFilters defined in public/app.js to refresh mascot state after filtering. Documented in FRONTEND-MAP.md. — *Evidence*: Browser global "applyFilters" is defined or reassigned across multiple scripts loaded in public/index.html: public/app.js:L1339 (top_level_browser_function), public/characters.js:L14 (browser_global_reassignment).
-- **`DRIFT:COMPETING_BROWSER_GLOBAL:openDetail`** (Suppression `SUPP-GLOBAL-WRAP-OPEN-DETAIL`): Intentional post-render decorator chain: public/listing-highlights.js and public/smart.js wrap window.openDetail defined in public/app.js. Documented as a load-order invariant in FRONTEND-MAP.md. — *Evidence*: Browser global "openDetail" is defined or reassigned across multiple scripts loaded in public/index.html: public/app.js:L1557 (top_level_browser_function), public/listing-highlights.js:L91 (browser_global_reassignment), public/smart.js:L933 (browser_global_reassignment).
+- **`DRIFT:COMPETING_BROWSER_GLOBAL:applyFilters`** (Suppression `SUPP-GLOBAL-WRAP-APPLY-FILTERS`): Intentional post-render decorator chain: public/characters.js wraps applyFilters defined in public/app.js to refresh mascot state after filtering. Documented in FRONTEND-MAP.md. — *Evidence*: Browser global "applyFilters" is defined or reassigned across multiple scripts loaded in public/index.html: public/app.js:L1451 (top_level_browser_function), public/characters.js:L14 (browser_global_reassignment).
+- **`DRIFT:COMPETING_BROWSER_GLOBAL:openDetail`** (Suppression `SUPP-GLOBAL-WRAP-OPEN-DETAIL`): Intentional post-render decorator chain: public/listing-highlights.js and public/smart.js wrap window.openDetail defined in public/app.js. Documented as a load-order invariant in FRONTEND-MAP.md. — *Evidence*: Browser global "openDetail" is defined or reassigned across multiple scripts loaded in public/index.html: public/app.js:L1700 (top_level_browser_function), public/listing-highlights.js:L91 (browser_global_reassignment), public/smart.js:L933 (browser_global_reassignment).

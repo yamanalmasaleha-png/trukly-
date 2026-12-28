@@ -355,6 +355,9 @@ const LEAFLET_FIXTURE_JS = `
     map._addMarker(this);
     return this;
   };
+  Marker.prototype.getElement = function () {
+    return this._el;
+  };
 
   function MapInstance(id, options) {
     Evented.call(this);
@@ -423,9 +426,18 @@ const LEAFLET_FIXTURE_JS = `
   };
   MapInstance.prototype._addMarker = function (marker) {
     var wrap = document.createElement('div');
-    wrap.className = 'leaflet-marker-icon';
+    var extraClass = marker.options.icon && marker.options.icon.className ? ' ' + marker.options.icon.className : '';
+    wrap.className = 'leaflet-marker-icon' + extraClass;
     wrap.innerHTML = (marker.options.icon && marker.options.icon.html) || '';
+    if (marker.options.title) wrap.setAttribute('title', marker.options.title);
+    if (marker.options.keyboard !== false) wrap.setAttribute('tabindex', '0');
+    if (typeof marker.options.zIndexOffset === 'number' && marker.options.zIndexOffset !== 0) {
+      wrap.style.zIndex = String(100 + marker.options.zIndexOffset);
+    }
     wrap.addEventListener('click', function () { marker.fire('click'); });
+    wrap.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); marker.fire('click'); }
+    });
     this._markerPane.appendChild(wrap);
     marker._el = wrap;
     this._markers.push(marker);
@@ -437,7 +449,7 @@ const LEAFLET_FIXTURE_JS = `
     var w = Math.max(320, rect.width || 800);
     var h = Math.max(320, rect.height || 520);
     var pt = latLngToPixelOffset(marker._latlng[0], marker._latlng[1], this._center[0], this._center[1], this._zoom, w, h);
-    var anchor = (marker.options.icon && marker.options.icon.iconAnchor) || [12, 24];
+    var anchor = marker.options.icon && Array.isArray(marker.options.icon.iconAnchor) ? marker.options.icon.iconAnchor : [0, 0];
     marker._el.style.transform = 'translate(' + (pt.x - anchor[0]) + 'px, ' + (pt.y - anchor[1]) + 'px)';
   };
   MapInstance.prototype._repositionAllMarkers = function () {
@@ -1043,6 +1055,233 @@ function rectsOverlap(a, b) {
     if (screenshotDir) {
       const shot = await cdp.send('Page.captureScreenshot', { format: 'png' }, mainTab.sessionId);
       fs.writeFileSync(path.join(screenshotDir, 'map-normal-mocked-desktop.png'), Buffer.from(shot.data, 'base64'));
+    }
+
+    // =========================================================================
+    // [13] Map Marker Identification, Geographic Anchoring, Selection, Stable-ID
+    // Focus Restoration, Filter/Refresh/Zoom Persistence, XSS & Mobile Targets
+    // =========================================================================
+    const desktopMarkerAudit = await cdp.eval(
+      mainTab.sessionId,
+      `(() => {
+        const hosts = Array.from(document.querySelectorAll('#map .truck-pin-icon'));
+        const details = hosts.map(host => {
+          const pin = host.querySelector('.truck-pin');
+          const nameEl = host.querySelector('.truck-pin-name');
+          const statusEl = host.querySelector('.truck-pin-status');
+          const hostRect = host.getBoundingClientRect();
+          const pinRect = pin ? pin.getBoundingClientRect() : null;
+          const id = host.dataset.truckId || '';
+          const catalogItem = trucks.find(t => t.id === id);
+          return {
+            id,
+            catalogName: catalogItem ? catalogItem.name : null,
+            nameText: nameEl ? nameEl.textContent.trim() : '',
+            statusText: statusEl ? statusEl.textContent.trim() : '',
+            role: host.getAttribute('role'),
+            ariaLabel: host.getAttribute('aria-label') || '',
+            ariaPressed: host.getAttribute('aria-pressed'),
+            title: host.getAttribute('title') || '',
+            selected: Boolean(pin && pin.classList.contains('selected')),
+            hostX: hostRect.left,
+            hostY: hostRect.top,
+            pinWidth: pinRect ? pinRect.width : 0,
+            pinHeight: pinRect ? pinRect.height : 0,
+            anchorDx: pinRect ? Math.abs((pinRect.left + pinRect.width / 2) - hostRect.left) : 999,
+            anchorDy: pinRect ? Math.abs((pinRect.bottom + 6) - hostRect.top) : 999
+          };
+        });
+        return { count: hosts.length, details };
+      })()`
+    );
+    assert(desktopMarkerAudit.count >= 10, `Expected >= 10 rendered desktop map markers, got ${desktopMarkerAudit.count}`);
+    for (const m of desktopMarkerAudit.details) {
+      assert(m.catalogName, `Rendered marker ${m.id} must match a canonical catalog item`);
+      assert.equal(m.nameText, m.catalogName, `Marker primary label must match business name for ${m.id}`);
+      assert(!/^(HOURS|CHECK)$/i.test(m.nameText), `Marker label must never be bare HOURS/CHECK (${m.id})`);
+      assert(m.statusText.length > 0, `Marker must include concise secondary status for ${m.id}`);
+      assert.equal(m.role, 'button');
+      assert(m.ariaLabel.includes(m.catalogName), `aria-label must include full name for ${m.id}`);
+      assert.equal(m.title, m.catalogName, `title attribute must hold full name for ${m.id}`);
+      assert(m.anchorDx <= 2.5, `Marker horizontal anchor drift too large for ${m.id}: ${m.anchorDx}px`);
+      assert(m.anchorDy <= 2.5, `Marker vertical anchor drift too large for ${m.id}: ${m.anchorDy}px`);
+      assert(m.pinWidth <= (m.selected ? 236 : 180), `Marker width exceeded cap for ${m.id}: ${m.pinWidth}px`);
+    }
+
+    // Verify actual pointer hit area on the visual pill (not just synthetic host.click)
+    // and visible keyboard focus indicator given the zero-dimension .truck-pin-icon wrapper
+    const selectedMarkerGeom = await cdp.eval(
+      mainTab.sessionId,
+      `(() => {
+        const host = document.querySelector('#map .truck-pin-icon .truck-pin.selected')?.closest('.truck-pin-icon');
+        if (!host) return null;
+        const pin = host.querySelector('.truck-pin');
+        const r = pin.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const hitEl = document.elementFromPoint(cx, cy);
+        return {
+          id: host.dataset.truckId,
+          cx,
+          cy,
+          hitInsideMarker: Boolean(hitEl && host.contains(hitEl)),
+          hitClass: hitEl ? hitEl.className : null
+        };
+      })()`
+    );
+    assert(selectedMarkerGeom && selectedMarkerGeom.hitInsideMarker, 'Visual center of .truck-pin must hit inside the marker host');
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: selectedMarkerGeom.cx, y: selectedMarkerGeom.cy, button: 'left', clickCount: 1 }, mainTab.sessionId);
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: selectedMarkerGeom.cx, y: selectedMarkerGeom.cy, button: 'left', clickCount: 1 }, mainTab.sessionId);
+    const pointerOpenCheck = await cdp.eval(
+      mainTab.sessionId,
+      `(() => {
+        const opened = document.getElementById('detailModal').classList.contains('show');
+        const title = (document.getElementById('detailDialogTitle')?.textContent || '').trim();
+        closeModal();
+        const active = document.activeElement;
+        const pin = active?.querySelector?.('.truck-pin');
+        const outlineStyle = pin ? getComputedStyle(pin).outlineStyle : null;
+        const outlineWidth = pin ? parseFloat(getComputedStyle(pin).outlineWidth) : 0;
+        return { opened, title, restoredId: active?.dataset?.truckId || null, outlineStyle, outlineWidth };
+      })()`
+    );
+    assert.equal(pointerOpenCheck.opened, true, 'Real pointer click on .truck-pin visual center must open #detailModal');
+    assert.equal(pointerOpenCheck.restoredId, selectedMarkerGeom.id, 'Closing modal after real pointer click must restore focus to live marker by stable ID');
+
+    // Activate a non-selected marker via click, verify detail modal & stable-ID focus restoration after close
+    const targetMarkerId = desktopMarkerAudit.details.find(m => !m.selected)?.id || desktopMarkerAudit.details[0].id;
+    const clickAndRestore = await cdp.eval(
+      mainTab.sessionId,
+      `(() => {
+        const host = document.querySelector('#map .truck-pin-icon[data-truck-id="${targetMarkerId}"]');
+        if (!host) return { error: 'missing target host' };
+        host.focus();
+        host.click();
+        const modalOpen = document.getElementById('detailModal').classList.contains('show');
+        const dialogTitle = (document.getElementById('detailDialogTitle')?.textContent || '').trim();
+        const liveHostAfterClick = document.querySelector('#map .truck-pin-icon[data-truck-id="${targetMarkerId}"]');
+        const hostReplaced = liveHostAfterClick !== host;
+        const selectedAfterClick = Boolean(liveHostAfterClick?.querySelector('.truck-pin.selected'));
+        closeModal();
+        const active = document.activeElement;
+        return {
+          modalOpen,
+          dialogTitle,
+          hostReplaced,
+          selectedAfterClick,
+          restoredId: active?.dataset?.truckId || null,
+          restoredConnected: Boolean(active && document.contains(active))
+        };
+      })()`
+    );
+    const expectedTargetName = desktopMarkerAudit.details.find(m => m.id === targetMarkerId).catalogName;
+    assert.equal(clickAndRestore.modalOpen, true, 'Clicking marker must open #detailModal');
+    assert.equal(clickAndRestore.dialogTitle, expectedTargetName, 'Detail modal title must match clicked marker');
+    assert.equal(clickAndRestore.hostReplaced, true, 'selectTruck/applyFilters recreates markers');
+    assert.equal(clickAndRestore.selectedAfterClick, true, 'Clicked marker must be marked selected');
+    assert.equal(clickAndRestore.restoredId, targetMarkerId, 'Closing modal must restore focus to live marker by stable business ID');
+    assert.equal(clickAndRestore.restoredConnected, true, 'Restored focus target must be connected in the live DOM');
+
+    // Verify Space-key activation, search/cuisine filtering, catalog refresh & zoom persistence, and XSS/missing-name safety
+    const interactionPersistence = await cdp.eval(
+      mainTab.sessionId,
+      `(async () => {
+        const search = document.getElementById('searchInput');
+        search.value = 'Jalapeño';
+        applyFilters();
+        const jalNames = Array.from(document.querySelectorAll('#map .truck-pin-name')).map(el => el.textContent.trim());
+
+        search.value = "El Roy's";
+        applyFilters();
+        const elRoyNames = Array.from(document.querySelectorAll('#map .truck-pin-name')).map(el => el.textContent.trim());
+
+        search.value = '';
+        await refreshDiscoveryCatalog({ fresh: true });
+        map.flyTo([38.43, -122.70], 14);
+        const zoomedNames = Array.from(document.querySelectorAll('#map .truck-pin-name')).map(el => el.textContent.trim());
+
+        // Space key activation on currently focused marker
+        const firstHost = document.querySelector('#map .truck-pin-icon');
+        const firstId = firstHost?.dataset?.truckId || null;
+        firstHost.focus();
+        firstHost.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+        const spaceOpenedTitle = (document.getElementById('detailDialogTitle')?.textContent || '').trim();
+        closeModal();
+        const spaceRestoredId = document.activeElement?.dataset?.truckId || null;
+
+        // Synthetic XSS + missing-name safety check
+        window.__mapPinXssFired = false;
+        const origTrucks = trucks.slice();
+        trucks = [
+          { id: 'syn-xss', name: '<img src=x onerror="window.__mapPinXssFired=true"> "Taco" & Co', emoji: '🌮', color: '#ff6b5f', lat: 38.43, lng: -122.70, open: true, verified: true, location_accuracy: 'owner_reported_coords' },
+          { id: 'syn-noname', name: '', canonical_name: '', emoji: '🚚', color: '#4caf50', lat: 38.44, lng: -122.71, open: null, listing_type: 'Fixed truck / venue', location_accuracy: 'illustrative_pin' }
+        ];
+        applyFilters();
+        const xssName = document.querySelector('#map .truck-pin-icon[data-truck-id="syn-xss"] .truck-pin-name')?.textContent || '';
+        const xssImgs = document.querySelectorAll('#map .truck-pin-icon[data-truck-id="syn-xss"] img').length;
+        const fallbackName = document.querySelector('#map .truck-pin-icon[data-truck-id="syn-noname"] .truck-pin-name')?.textContent || '';
+        const xssFired = Boolean(window.__mapPinXssFired);
+
+        // Offline fallback catalog marker check
+        trucks = OFFLINE_FALLBACK_TRUCKS.map(t => ({ ...t }));
+        applyFilters();
+        const offlineNames = Array.from(document.querySelectorAll('#map .truck-pin-name')).map(el => el.textContent.trim());
+
+        // Restore canonical catalog
+        trucks = origTrucks;
+        applyFilters();
+
+        return { jalNames, elRoyNames, zoomedNames, firstId, spaceOpenedTitle, spaceRestoredId, xssName, xssImgs, fallbackName, xssFired, offlineNames };
+      })()`
+    );
+    assert(interactionPersistence.jalNames.some(n => n.includes('Jalapeño')), 'Accented search result must keep business name on map');
+    assert(interactionPersistence.elRoyNames.some(n => n.includes("El Roy's")), 'Apostrophe search result must keep business name on map');
+    assert(interactionPersistence.zoomedNames.length >= 10 && interactionPersistence.zoomedNames.every(n => !/^(HOURS|CHECK)$/i.test(n)), 'Zoomed/refreshed markers must display business names');
+    assert(interactionPersistence.spaceOpenedTitle.length > 0, 'Space key on focused marker must open detail modal');
+    assert.equal(interactionPersistence.spaceRestoredId, interactionPersistence.firstId, 'Space activation + close must restore focus to same marker');
+    assert.equal(interactionPersistence.xssFired, false, 'Vendor-controlled HTML-like name must never execute script');
+    assert.equal(interactionPersistence.xssImgs, 0, 'Vendor-controlled HTML tags must be escaped, not parsed as DOM');
+    assert(interactionPersistence.xssName.includes('<img src=x'), 'Escaped HTML-like name must render as literal text');
+    assert.equal(interactionPersistence.fallbackName, 'Local spot', 'Missing name must fall back to Local spot, never HOURS/CHECK');
+    assert(interactionPersistence.offlineNames.includes('Mitote Food Park'), 'Offline fallback markers must show business names');
+
+    // Mobile viewport (375x812) touch-target & named marker verification
+    const mobilePinTab = await openIsolatedTab({ leafletMode: 'fixture', width: 375, height: 812, mobile: true });
+    await cdp.send('Page.navigate', { url: `${baseUrl}/` }, mobilePinTab.sessionId);
+    await waitForCondition(
+      () => cdp.eval(mobilePinTab.sessionId, `Boolean(window.bitesharkReady && window.bitesharkFeatures?.isLoaded() && trucks.length === 59)`),
+      { label: 'Mobile pin tab ready' }
+    );
+    await cdp.eval(mobilePinTab.sessionId, `document.getElementById('mapMode').click(); true;`);
+    const mobilePinAudit = await waitForCondition(
+      async () =>
+        cdp.eval(
+          mobilePinTab.sessionId,
+          `(() => {
+            if (mapRuntimeState.loadedCount < 1) return null;
+            const pins = Array.from(document.querySelectorAll('#map .truck-pin')).map(pin => {
+              const r = pin.getBoundingClientRect();
+              return {
+                name: pin.querySelector('.truck-pin-name')?.textContent?.trim() || '',
+                width: r.width,
+                height: r.height,
+                selected: pin.classList.contains('selected')
+              };
+            });
+            return pins.length ? { count: pins.length, pins } : null;
+          })()`
+        ),
+      { label: 'Mobile map markers rendered' }
+    );
+    assert(mobilePinAudit.count >= 10, `Expected >= 10 mobile map markers, got ${mobilePinAudit.count}`);
+    for (const mp of mobilePinAudit.pins) {
+      assert(mp.name.length > 0 && !/^(HOURS|CHECK)$/i.test(mp.name), `Mobile marker must show business name, got "${mp.name}"`);
+      assert(mp.height >= 44, `Mobile marker touch height must be >= 44px, got ${mp.height}px for "${mp.name}"`);
+      assert(mp.width <= (mp.selected ? 216 : 160), `Mobile marker width exceeded cap for "${mp.name}": ${mp.width}px`);
+    }
+    if (screenshotDir) {
+      const mShot = await cdp.send('Page.captureScreenshot', { format: 'png' }, mobilePinTab.sessionId);
+      fs.writeFileSync(path.join(screenshotDir, 'map-normal-mocked-mobile.png'), Buffer.from(mShot.data, 'base64'));
     }
 
     // =========================================================================

@@ -5,7 +5,7 @@
 > - **Repository**: `https://github.com/yamanalmasaleha-png/trukly-`
 > - **Provenance Mode**: `committed_source_digest` *(branch/detached-HEAD invariant; commit-bound runs use `npm run registry:scan -- --include-timestamp`)*
 > - **Generator**: `biteshark-code-registry@2.0.0` (`biteshark.code-registry.v2`)
-> - **Source Analysis Digest**: `04a4fb94035f1c8cef4cf992b6fecb5f051b51bd3f60b4cfc5398ce4844a6897`
+> - **Source Analysis Digest**: `cb94e7c1d15bfd519ffb55cb9974a042af935c10544718188feb75a2e3144a88`
 > - **Analysis Scope & Limits**: Static AST, HTML, CSS, and SQL analysis without executing application modules. Relationships distinguish confirmed_static, documented_wrapper, inferred_candidate, and dynamic_unresolved; static analysis does not prove runtime behavioral correctness.
 
 ## HTML Document: [public/admin.html](../../../public/admin.html)
@@ -377,16 +377,16 @@
 | `cookie` | `<dynamic>` | `write` | `public/role-experience.js:L83` |
 | `cookie` | `truckly_debug_role` | `write` | `scripts/dev-workbench/debug-admin.js:L123` |
 | `localStorage` | `<constant_or_var>` | `getItem, removeItem, setItem` | `public/app.js:L108`, `public/app.js:L128`, `scripts/dev-workbench/debug-admin.js:L13`, `scripts/dev-workbench/debug-admin.js:L21` |
-| `localStorage` | `truckly_bookings` | `removeItem` | `public/app.js:L1779`, `public/app.js:L1847`, `public/auth-client.js:L24` |
-| `localStorage` | `truckly_catalog` | `removeItem` | `public/app.js:L423` |
-| `localStorage` | `truckly_catalog_v2` | `safeJSON, setItem` | `public/app.js:L424`, `public/app.js:L992` |
-| `localStorage` | `truckly_favs` | `removeItem, safeJSON, safeStorageSet` | `public/app.js:L1690`, `public/app.js:L1696`, `public/app.js:L1776`, `public/app.js:L1848` |
-| `localStorage` | `truckly_favs_scope` | `getItem, removeItem, safeStorageSet` | `public/app.js:L1667`, `public/app.js:L1691`, `public/app.js:L1697`, `public/app.js:L1774` |
+| `localStorage` | `truckly_bookings` | `removeItem` | `public/app.js:L1931`, `public/app.js:L1999`, `public/auth-client.js:L24` |
+| `localStorage` | `truckly_catalog` | `removeItem` | `public/app.js:L424` |
+| `localStorage` | `truckly_catalog_v2` | `safeJSON, setItem` | `public/app.js:L425`, `public/app.js:L993` |
+| `localStorage` | `truckly_favs` | `removeItem, safeJSON, safeStorageSet` | `public/app.js:L1842`, `public/app.js:L1848`, `public/app.js:L1928`, `public/app.js:L2000` |
+| `localStorage` | `truckly_favs_scope` | `getItem, removeItem, safeStorageSet` | `public/app.js:L1819`, `public/app.js:L1843`, `public/app.js:L1849`, `public/app.js:L1926` |
 | `localStorage` | `truckly_guide_passport_v1` | `getItem, removeItem, setItem` | `public/exploration-client.js:L644`, `public/exploration-client.js:L695`, `public/exploration-client.js:L697` |
-| `localStorage` | `truckly_notify` | `removeItem, safeJSON, safeStorageSet, setItem` | `public/app.js:L1850`, `public/app.js:L2117`, `public/app.js:L2139`, `public/app.js:L2173` |
-| `localStorage` | `truckly_owner_profile` | `removeItem, safeJSON, safeStorageSet` | `public/app.js:L1852`, `public/app.js:L2964`, `public/app.js:L3789`, `public/auth-client.js:L29` |
-| `localStorage` | `truckly_owner_schedule` | `removeItem, safeJSON, safeStorageSet` | `public/app.js:L1853`, `public/app.js:L2972`, `public/app.js:L3682`, `public/auth-client.js:L30` |
-| `localStorage` | `truckly_owner_truck_id` | `getItem, removeItem, setItem` | `public/app.js:L1851`, `public/app.js:L2957`, `public/app.js:L3160`, `public/auth-client.js:L28` |
+| `localStorage` | `truckly_notify` | `removeItem, safeJSON, safeStorageSet, setItem` | `public/app.js:L2002`, `public/app.js:L2269`, `public/app.js:L2291`, `public/app.js:L2325` |
+| `localStorage` | `truckly_owner_profile` | `removeItem, safeJSON, safeStorageSet` | `public/app.js:L2004`, `public/app.js:L3116`, `public/app.js:L3941`, `public/auth-client.js:L29` |
+| `localStorage` | `truckly_owner_schedule` | `removeItem, safeJSON, safeStorageSet` | `public/app.js:L2005`, `public/app.js:L3124`, `public/app.js:L3834`, `public/auth-client.js:L30` |
+| `localStorage` | `truckly_owner_truck_id` | `getItem, removeItem, setItem` | `public/app.js:L2003`, `public/app.js:L3109`, `public/app.js:L3312`, `public/auth-client.js:L28` |
 | `localStorage` | `truckly_pager_subs_v1` | `getItem, setItem` | `public/pager.js:L21`, `public/pager.js:L42` |
 | `sessionStorage` | `biteshark_admin_viewpoint_v1` | `getItem, removeItem, setItem` | `public/admin.js:L319`, `public/admin.js:L320`, `public/auth-client.js:L23`, `public/role-experience.js:L1207` |
 | `sessionStorage` | `biteshark_pending_invite_v1` | `getItem, removeItem, setItem` | `public/admin.js:L5123`, `public/role-experience.js:L100`, `public/role-experience.js:L92`, `public/role-experience.js:L96` |
@@ -400,7 +400,7 @@
 | [public/admin.css](../../../public/admin.css) | 18 | 5 | 13 |
 | [public/characters.css](../../../public/characters.css) | 0 | 3 | 1 |
 | [public/coffee-club.css](../../../public/coffee-club.css) | 0 | 2 | 0 |
-| [public/color-calm.css](../../../public/color-calm.css) | 18 | 4 | 4 |
+| [public/color-calm.css](../../../public/color-calm.css) | 18 | 4 | 7 |
 | [public/community.css](../../../public/community.css) | 0 | 3 | 1 |
 | [public/customer-profile.css](../../../public/customer-profile.css) | 0 | 2 | 2 |
 | [public/guide-passport.css](../../../public/guide-passport.css) | 2 | 4 | 2 |
