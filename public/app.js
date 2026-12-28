@@ -860,7 +860,10 @@ function bindMapResizeAndZoomListeners() {
     });
   }
   if (typeof map.on === 'function') {
-    map.on('zoomend', () => applyFilters());
+    map.on('zoomend moveend resize', () => {
+      if (globalThis.BiteSharkMapCards) renderMapCards(filtered());
+      else applyFilters();
+    });
   }
   const mapWrap = typeof document.querySelector === 'function' ? document.querySelector('.map-wrap') : null;
   if (mapWrap && typeof ResizeObserver !== 'undefined') {
@@ -1150,11 +1153,27 @@ function captureActiveMapMarkerId() {
   return markerHost && markerHost.dataset ? markerHost.dataset.truckId || null : null;
 }
 
+function findLiveMarkerElementById(id) {
+  if (!id) return null;
+  if (markers[id]) {
+    const direct = getMarkerElement(markers[id]);
+    if (direct) return direct;
+  }
+  const allMarkers = Object.values(markers);
+  for (let i = 0; i < allMarkers.length; i += 1) {
+    const el = getMarkerElement(allMarkers[i]);
+    if (!el || !el.dataset) continue;
+    if (el.dataset.truckId === id) return el;
+    if (el.dataset.memberIds && el.dataset.memberIds.split(',').includes(id)) return el;
+  }
+  return null;
+}
+
 function focusMapMarkerById(id) {
   if (!id || typeof document === 'undefined') return false;
   const discover = document.getElementById('discoverScreen');
   if (discover && discover.classList && discover.classList.contains('list-mode')) return false;
-  const el = getMarkerElement(markers[id]);
+  const el = findLiveMarkerElementById(id);
   if (!el || !document.contains(el) || typeof el.focus !== 'function') return false;
   if (typeof el.closest === 'function' && el.closest('[hidden], [inert]')) return false;
   try {
@@ -1448,70 +1467,211 @@ function detailHoursNote(t) {
   return `Published/estimated · ${t.hours}`;
 }
 
-function applyFilters() {
-  const show = filtered();
-  const zoomLevel = map && typeof map.getZoom === 'function' ? map.getZoom() : 11;
-  const pinLimit = zoomLevel >= 14 ? 18 : (activeCuisine === 'All' ? 10 : 14);
-  const pinList = show
-    .filter(hasCoords)
-    .sort((a, b) => (b.id === selectedTruck) - (a.id === selectedTruck) || (Number(b.open === true) - Number(a.open === true)) || ((a.distance ?? 999) - (b.distance ?? 999)))
-    .slice(0, pinLimit);
-
-  if (map && typeof L !== 'undefined') {
-    const focusedMarkerId = captureActiveMapMarkerId();
-    Object.values(markers).forEach(m => map.removeLayer(m));
-    markers = {};
-
-    pinList.forEach(t => {
-      const isSelected = t.id === selectedTruck;
-      const pin = buildMapPinData(t, isSelected);
-      const icon = L.divIcon({
-        className: 'truck-pin-icon',
-        html: pin.html,
-        iconSize: null,
-        iconAnchor: [0, 0]
-      });
-      const m = L.marker([t.lat, t.lng], {
-        icon,
-        keyboard: true,
-        title: pin.name,
-        alt: pin.ariaLabel,
-        riseOnHover: true,
-        zIndexOffset: isSelected ? 1000 : 0
-      })
-        .addTo(map)
-        .on('click', () => {
-          selectTruck(t.id);
-          openDetail(t.id, getMarkerElement(markers[t.id]));
-        });
-      const markerEl = getMarkerElement(m);
-      if (markerEl) {
-        markerEl.setAttribute('role', 'button');
-        markerEl.setAttribute('aria-label', pin.ariaLabel);
-        markerEl.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-        markerEl.dataset.truckId = t.id;
-        markerEl.dataset.mapMarker = '1';
-        if (!markerEl.hasAttribute('tabindex')) markerEl.setAttribute('tabindex', '0');
-        markerEl.addEventListener('keydown', ev => {
-          if (ev.key === ' ') {
-            ev.preventDefault();
-            ev.stopPropagation();
-            if (typeof m.fire === 'function') m.fire('click');
-          }
-        });
-      }
-      markers[t.id] = m;
-    });
-
-    const detailModalEl = typeof document !== 'undefined' ? document.getElementById('detailModal') : null;
-    const detailOpen = Boolean(detailModalEl && detailModalEl.classList && detailModalEl.classList.contains('show'));
-    if (focusedMarkerId && !detailOpen) {
-      focusMapMarkerById(focusedMarkerId);
+function openMapCluster(group, latlng) {
+  // A bounded, scrollable member chooser also works at maximum zoom and for
+  // vendors sharing exactly the same location. Names here are never shortened.
+  const api = globalThis.BiteSharkMapCards;
+  if (!map || typeof L === 'undefined' || !api) return;
+  const content = document.createElement('div');
+  content.className = 'food-cluster-menu';
+  content.setAttribute('role', 'dialog');
+  content.setAttribute('aria-label', 'Choose a nearby vendor');
+  const intro = document.createElement('p');
+  intro.textContent = `${group.members.length} places nearby · choose a vendor`;
+  content.appendChild(intro);
+  const zoom = document.createElement('button');
+  zoom.type = 'button';
+  zoom.textContent = 'Zoom in to explore';
+  const maxZoom = typeof map.getMaxZoom === 'function' ? map.getMaxZoom() : 19;
+  zoom.disabled = typeof map.getZoom === 'function' ? map.getZoom() >= maxZoom : false;
+  zoom.addEventListener('click', () => {
+    if (typeof map.closePopup === 'function') map.closePopup();
+    if (typeof map.setView === 'function') {
+      map.setView(latlng, Math.min(maxZoom, map.getZoom() + 2), { animate: !isReducedMotion() });
     }
+  });
+  content.appendChild(zoom);
+  group.members.forEach(({ vendor }) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.clusterVendorId = vendor.id;
+    button.textContent = `${resolveMapPinLabel(vendor)} · ${api.status(vendor).label}`;
+    button.addEventListener('click', () => {
+      if (typeof map.closePopup === 'function') map.closePopup();
+      selectTruck(vendor.id);
+      openDetail(vendor.id, findLiveMarkerElementById(vendor.id));
+    });
+    content.appendChild(button);
+  });
+  L.popup({ maxWidth: 270, className: 'food-cluster-popup' }).setLatLng(latlng).setContent(content).openOn(map);
+  content.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+}
+
+function renderMapCards(show) {
+  const api = globalThis.BiteSharkMapCards;
+  if (!map || typeof L === 'undefined' || !api) return;
+  const focusKey = typeof document !== 'undefined' ? document.activeElement?.dataset?.mapKey : null;
+  const focusedMarkerId = captureActiveMapMarkerId();
+  Object.values(markers).forEach(m => map.removeLayer(m));
+  markers = {};
+  const size = map.getSize();
+  const points = show
+    .filter(hasCoords)
+    .map(vendor => ({ vendor, ...map.latLngToContainerPoint([vendor.lat, vendor.lng]) }))
+    .filter(p => p.x >= -api.WIDTH && p.y >= -api.HEIGHT && p.x <= size.x + api.WIDTH && p.y <= size.y + api.HEIGHT);
+  const groups = api.layout(points, selectedTruck);
+  groups.forEach(group => {
+    const selected = group.members.find(p => p.vendor.id === selectedTruck);
+    const t = api.representative(group, selectedTruck).vendor;
+    const clustered = group.members.length > 1;
+    const state = api.status(t);
+    const fullName = resolveMapPinLabel(t);
+    const locCue = pinLocationConfidenceLabel(t);
+    const name = api.shortName(fullName);
+    const label = clustered
+      ? `${fullName}${selected ? ', selected' : ''} and ${group.members.length - 1} more vendors nearby. ${locCue}. Illustrated cuisine trucks. Choose a vendor.`
+      : `${fullName}. ${state.label}. ${locCue}.${selected ? ' Selected.' : ''} Illustrated cuisine truck, not the vendor's actual vehicle. View details.`;
+    const html =
+      `<div class="food-map-card is-${state.state}${selected ? ' is-selected' : ''}${clustered ? ' food-map-cluster' : ''}">` +
+      `<span class="food-map-art">${api.truckIcon(t)}</span>` +
+      `<span class="food-map-copy"><span class="food-map-name">${esc(name)}</span></span>` +
+      (clustered ? `<span class="food-map-cluster-count" aria-hidden="true">+${group.members.length - 1}</span>` : '') +
+      `</div>`;
+    const latlng = map.containerPointToLatLng([group.x, group.y]);
+    const key = group.members.map(p => p.vendor.id).sort().join('|');
+    const marker = L.marker(latlng, {
+      icon: L.divIcon({
+        className: 'food-map-icon',
+        html,
+        iconSize: [api.WIDTH, api.HEIGHT],
+        iconAnchor: [api.WIDTH / 2, api.HEIGHT / 2]
+      }),
+      keyboard: true,
+      title: fullName,
+      alt: label,
+      riseOnHover: true,
+      zIndexOffset: selected ? 1000 : 0
+    })
+      .addTo(map)
+      .on('click', () => {
+        if (clustered) {
+          openMapCluster(group, latlng);
+        } else {
+          selectTruck(t.id);
+          openDetail(t.id, findLiveMarkerElementById(t.id));
+        }
+      });
+    const element = getMarkerElement(marker);
+    if (element) {
+      element.setAttribute('role', 'button');
+      element.setAttribute('aria-label', label);
+      element.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      if (clustered) element.setAttribute('aria-haspopup', 'dialog');
+      element.dataset.mapKey = key;
+      element.dataset.truckId = t.id;
+      element.dataset.memberIds = group.members.map(p => p.vendor.id).join(',');
+      element.dataset.mapMarker = '1';
+      if (!element.hasAttribute('tabindex')) element.setAttribute('tabindex', '0');
+      // Leaflet handles Enter; add Space for button-equivalent keyboard access.
+      element.addEventListener('keydown', event => {
+        if (event.key === ' ') {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof marker.fire === 'function') marker.fire('click');
+        }
+      });
+      const detailModalEl = typeof document !== 'undefined' ? document.getElementById('detailModal') : null;
+      const detailOpen = Boolean(detailModalEl && detailModalEl.classList && detailModalEl.classList.contains('show'));
+      if (!detailOpen && focusKey && focusKey === key) {
+        element.focus({ preventScroll: true });
+      }
+    }
+    markers[key] = marker;
+  });
+
+  const detailModalEl = typeof document !== 'undefined' ? document.getElementById('detailModal') : null;
+  const detailOpen = Boolean(detailModalEl && detailModalEl.classList && detailModalEl.classList.contains('show'));
+  if (!detailOpen && focusedMarkerId && (!focusKey || !markers[focusKey])) {
+    focusMapMarkerById(focusedMarkerId);
   }
 
   const isListMode = document.getElementById('discoverScreen').classList.contains('list-mode');
-  document.getElementById('nearbyCount').textContent = `${show.length} ${show.length === 1 ? 'place' : 'places'}${isListMode ? ' to explore' : ' · ' + pinList.length + ' on map'}`;
+  const represented = groups.reduce((count, g) => count + g.members.length, 0);
+  const count = document.getElementById('nearbyCount');
+  if (count) {
+    count.textContent = `${show.length} ${show.length === 1 ? 'place' : 'places'}${isListMode ? ' to explore' : ` · ${represented} on map`}`;
+  }
+}
+
+function applyFilters() {
+  const show = filtered();
+  const hasMapCards = Boolean(map && typeof L !== 'undefined' && globalThis.BiteSharkMapCards);
+  if (hasMapCards) {
+    renderMapCards(show);
+  } else {
+    const zoomLevel = map && typeof map.getZoom === 'function' ? map.getZoom() : 11;
+    const pinLimit = zoomLevel >= 14 ? 18 : (activeCuisine === 'All' ? 10 : 14);
+    const pinList = show
+      .filter(hasCoords)
+      .sort((a, b) => (b.id === selectedTruck) - (a.id === selectedTruck) || (Number(b.open === true) - Number(a.open === true)) || ((a.distance ?? 999) - (b.distance ?? 999)))
+      .slice(0, pinLimit);
+
+    if (map && typeof L !== 'undefined') {
+      const focusedMarkerId = captureActiveMapMarkerId();
+      Object.values(markers).forEach(m => map.removeLayer(m));
+      markers = {};
+
+      pinList.forEach(t => {
+        const isSelected = t.id === selectedTruck;
+        const pin = buildMapPinData(t, isSelected);
+        const icon = L.divIcon({
+          className: 'truck-pin-icon',
+          html: pin.html,
+          iconSize: null,
+          iconAnchor: [0, 0]
+        });
+        const m = L.marker([t.lat, t.lng], {
+          icon,
+          keyboard: true,
+          title: pin.name,
+          alt: pin.ariaLabel,
+          riseOnHover: true,
+          zIndexOffset: isSelected ? 1000 : 0
+        })
+          .addTo(map)
+          .on('click', () => {
+            selectTruck(t.id);
+            openDetail(t.id, getMarkerElement(markers[t.id]));
+          });
+        const markerEl = getMarkerElement(m);
+        if (markerEl) {
+          markerEl.setAttribute('role', 'button');
+          markerEl.setAttribute('aria-label', pin.ariaLabel);
+          markerEl.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          markerEl.dataset.truckId = t.id;
+          markerEl.dataset.mapMarker = '1';
+          if (!markerEl.hasAttribute('tabindex')) markerEl.setAttribute('tabindex', '0');
+          markerEl.addEventListener('keydown', ev => {
+            if (ev.key === ' ') {
+              ev.preventDefault();
+              ev.stopPropagation();
+              if (typeof m.fire === 'function') m.fire('click');
+            }
+          });
+        }
+        markers[t.id] = m;
+      });
+
+      const detailModalEl = typeof document !== 'undefined' ? document.getElementById('detailModal') : null;
+      const detailOpen = Boolean(detailModalEl && detailModalEl.classList && detailModalEl.classList.contains('show'));
+      if (focusedMarkerId && !detailOpen) {
+        focusMapMarkerById(focusedMarkerId);
+      }
+    }
+
+    const isListMode = document.getElementById('discoverScreen').classList.contains('list-mode');
+    document.getElementById('nearbyCount').textContent = `${show.length} ${show.length === 1 ? 'place' : 'places'}${isListMode ? ' to explore' : ' · ' + pinList.length + ' on map'}`;
+  }
 
   const hoursNote = document.getElementById('openHoursNote');
   if (hoursNote) {

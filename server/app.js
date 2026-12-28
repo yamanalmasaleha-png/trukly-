@@ -88,6 +88,8 @@ const NO_CACHE_STATIC_FILES = new Set([
   '/vendor-ops.css',
   '/vendor-ops.js',
   '/diagnostics-client.js',
+  '/map-cards.js',
+  '/map-cards.css',
   '/app.js',
   '/pager.js',
   '/pager.css',

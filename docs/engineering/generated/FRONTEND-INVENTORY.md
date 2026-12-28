@@ -5,7 +5,7 @@
 > - **Repository**: `https://github.com/yamanalmasaleha-png/trukly-`
 > - **Provenance Mode**: `committed_source_digest` *(branch/detached-HEAD invariant; commit-bound runs use `npm run registry:scan -- --include-timestamp`)*
 > - **Generator**: `biteshark-code-registry@2.0.0` (`biteshark.code-registry.v2`)
-> - **Source Analysis Digest**: `cb94e7c1d15bfd519ffb55cb9974a042af935c10544718188feb75a2e3144a88`
+> - **Source Analysis Digest**: `bbd275eda279dd0217d5763f72c4785b1c9df7f43cb422513b4981812573220c`
 > - **Analysis Scope & Limits**: Static AST, HTML, CSS, and SQL analysis without executing application modules. Relationships distinguish confirmed_static, documented_wrapper, inferred_candidate, and dynamic_unresolved; static analysis does not prove runtime behavioral correctness.
 
 ## HTML Document: [public/admin.html](../../../public/admin.html)
@@ -36,19 +36,19 @@
 
 | Element ID | Tag | Default Active | Classes | Line |
 |---|---|---|---|---:|
-| `#discoverScreen` | `<main>` | Yes | `screen active list-mode` | L50 |
-| `#communityScreen` | `<main>` | No | `screen page-screen` | L119 |
-| `#guidesScreen` | `<main>` | No | `screen page-screen` | L204 |
-| `#smartScreen` | `<main>` | No | `screen page-screen` | L249 |
-| `#pagerScreen` | `<main>` | No | `screen page-screen` | L265 |
-| `#favoritesScreen` | `<main>` | No | `screen page-screen` | L297 |
-| `#bookingsScreen` | `<main>` | No | `screen page-screen` | L307 |
-| `#ownerScreen` | `<main>` | No | `screen page-screen owner-page` | L313 |
-| `#welcomeScreen` | `<main>` | No | `screen page-screen welcome-screen` | L624 |
-| `#vendorIntroScreen` | `<main>` | No | `screen page-screen vendor-intro-screen` | L664 |
-| `#profileScreen` | `<main>` | No | `screen page-screen` | L708 |
+| `#discoverScreen` | `<main>` | Yes | `screen active list-mode` | L51 |
+| `#communityScreen` | `<main>` | No | `screen page-screen` | L121 |
+| `#guidesScreen` | `<main>` | No | `screen page-screen` | L206 |
+| `#smartScreen` | `<main>` | No | `screen page-screen` | L251 |
+| `#pagerScreen` | `<main>` | No | `screen page-screen` | L267 |
+| `#favoritesScreen` | `<main>` | No | `screen page-screen` | L299 |
+| `#bookingsScreen` | `<main>` | No | `screen page-screen` | L309 |
+| `#ownerScreen` | `<main>` | No | `screen page-screen owner-page` | L315 |
+| `#welcomeScreen` | `<main>` | No | `screen page-screen welcome-screen` | L626 |
+| `#vendorIntroScreen` | `<main>` | No | `screen page-screen vendor-intro-screen` | L666 |
+| `#profileScreen` | `<main>` | No | `screen page-screen` | L710 |
 
-### Stylesheet Load Order (18)
+### Stylesheet Load Order (19)
 
 1. `https://unpkg.com/leaflet@1.9.4/dist/leaflet.css` *(external CDN)* (L7)
 2. `/theme.css` (L8)
@@ -68,202 +68,204 @@
 16. `/role-experience.css` (L22)
 17. `/customer-profile.css` (L23)
 18. `/vendor-ops.css` (L24)
+19. `/map-cards.css` (L25)
 
-### Script Load Order (20)
+### Script Load Order (21)
 
-1. `https://unpkg.com/leaflet@1.9.4/dist/leaflet.js` *(external CDN)* (L884)
-2. `/diagnostics-client.js` (L885)
-3. `/auth-client.js` (L886)
-4. `/exploration-client.js` (L887)
-5. `/profile-client.js` (L888)
-6. `/role-experience.js` (L889)
-7. `/app.js` (L890)
-8. `/listing-highlights.js` (L891)
-9. `/pager.js` (L892)
-10. `/smart.js` (L893)
-11. `/characters.js` (L894)
-12. `/coffee-club.js` (L895)
-13. `/local-guides.js` (L896)
-14. `/guide-passport.js` (L897)
-15. `/community.js` (L898)
-16. `/street-whispers.js` (L899)
-17. `/customer-profile.js` (L900)
-18. `/greatest-hits.js` (L901)
-19. `/greatest-hits-sharing.js` (L902)
-20. `/vendor-ops.js` (L903)
+1. `https://unpkg.com/leaflet@1.9.4/dist/leaflet.js` *(external CDN)* (L886)
+2. `/diagnostics-client.js` (L887)
+3. `/auth-client.js` (L888)
+4. `/exploration-client.js` (L889)
+5. `/profile-client.js` (L890)
+6. `/role-experience.js` (L891)
+7. `/map-cards.js` (L892)
+8. `/app.js` (L893)
+9. `/listing-highlights.js` (L894)
+10. `/pager.js` (L895)
+11. `/smart.js` (L896)
+12. `/characters.js` (L897)
+13. `/coffee-club.js` (L898)
+14. `/local-guides.js` (L899)
+15. `/guide-passport.js` (L900)
+16. `/community.js` (L901)
+17. `/street-whispers.js` (L902)
+18. `/customer-profile.js` (L903)
+19. `/greatest-hits.js` (L904)
+20. `/greatest-hits-sharing.js` (L905)
+21. `/vendor-ops.js` (L906)
 
 ### Inline Event Handlers (168)
 
 | Line | Tag / ID | Attribute | Expression | Called Functions |
 |---:|---|---|---|---|
-| L29 | `<button>` | `onclick` | `showScreen('owner')` | `showScreen` |
-| L30 | `<button#locationPillBtn>` | `onclick` | `openAreaPicker()` | `openAreaPicker` |
-| L32 | `<button>` | `onclick` | `openLocalGuides()` | `openLocalGuides` |
-| L33 | `<button>` | `onclick` | `openPager()` | `openPager` |
-| L34 | `<button>` | `onclick` | `showScreen('discover')` | `showScreen` |
-| L40 | `<button>` | `onclick` | `showScreen('favorites');this.closest('details').open=false` | `showScreen`, `this.closest` |
-| L41 | `<button>` | `onclick` | `showScreen('bookings');this.closest('details').open=false` | `showScreen`, `this.closest` |
-| L42 | `<button>` | `onclick` | `this.closest('details').open=false;openCommunity()` | `openCommunity`, `this.closest` |
-| L44 | `<button#authSignOutBtn>` | `onclick` | `signOutUser();this.closest('details').open=false` | `signOutUser`, `this.closest` |
-| L60 | `<button#mapFallbackListBtn>` | `onclick` | `continueInListFromMapFallback()` | `continueInListFromMapFallback` |
-| L61 | `<button#mapFallbackRetryBtn>` | `onclick` | `retryInteractiveMap()` | `retryInteractiveMap` |
-| L66 | `<button#mapMode>` | `onclick` | `setMode('map')` | `setMode` |
-| L66 | `<button#listMode>` | `onclick` | `setMode('list')` | `setMode` |
-| L68 | `<input#searchInput>` | `oninput` | `applyFilters()` | `applyFilters` |
-| L68 | `<button#searchLocateBtn>` | `onclick` | `locateMe()` | `locateMe` |
-| L72 | `<button#openNow>` | `onclick` | `toggleOpen()` | `toggleOpen` |
-| L72 | `<button#distanceFilterBtn>` | `onclick` | `openDistance()` | `openDistance` |
-| L72 | `<button#refreshCatalogBtn>` | `onclick` | `refreshDiscoveryCatalog({fresh:true,announce:true})` | `refreshDiscoveryCatalog` |
-| L81 | `<button>` | `onclick` | `surpriseMe()` | `surpriseMe` |
-| L84 | `<button>` | `onclick` | `openCommunity()` | `openCommunity` |
-| L86 | `<button>` | `onclick` | `chooseKind('All')` | `chooseKind` |
-| L87 | `<button>` | `onclick` | `chooseKind('Pop-ups')` | `chooseKind` |
-| L88 | `<button>` | `onclick` | `chooseKind('Markets')` | `chooseKind` |
-| L89 | `<button>` | `onclick` | `chooseKind('Food Trucks')` | `chooseKind` |
-| L90 | `<button>` | `onclick` | `chooseKind('Coffee')` | `chooseKind` |
-| L91 | `<button>` | `onclick` | `chooseKind('Farm Stands')` | `chooseKind` |
-| L101 | `<button#discoverOpenTrailsBtn>` | `onclick` | `openSmart('trail')` | `openSmart` |
-| L108 | `<button>` | `onclick` | `chooseKind('Farm Stands')` | `chooseKind` |
-| L109 | `<button>` | `onclick` | `chooseKind('All');chooseCuisine('Sweets');setMode('list');document.getElementById('resultsHeading').scrollIntoView({block:'start',behavior:'smooth'})` | `chooseCuisine`, `chooseKind`, `document.getElementById`, `setMode` |
-| L110 | `<button>` | `onclick` | `chooseKind('Coffee')` | `chooseKind` |
-| L113 | `<button>` | `onclick` | `openSmart('finder')` | `openSmart` |
-| L113 | `<button>` | `onclick` | `openSmart('trail')` | `openSmart` |
-| L123 | `<button>` | `onclick` | `communityStartPost('review')` | `communityStartPost` |
-| L124 | `<button>` | `onclick` | `communityToggleMy()` | `communityToggleMy` |
-| L132 | `<button>` | `onclick` | `communityStartPost('review')` | `communityStartPost` |
-| L133 | `<button>` | `onclick` | `communityStartPost('tip')` | `communityStartPost` |
-| L134 | `<button>` | `onclick` | `communityStartPost('question')` | `communityStartPost` |
-| L138 | `<button>` | `onclick` | `communityStartPost('tip','A hidden gem worth finding')` | `communityStartPost` |
-| L139 | `<button>` | `onclick` | `communityStartPost('review','My favorite bite here')` | `communityStartPost` |
-| L140 | `<button>` | `onclick` | `communityStartPost('tip','A great budget-friendly order')` | `communityStartPost` |
-| L141 | `<button>` | `onclick` | `communityStartPost('tip','My local coffee tip')` | `communityStartPost` |
-| L142 | `<button>` | `onclick` | `communityStartPost('tip','Weekend market finds')` | `communityStartPost` |
-| L143 | `<button>` | `onclick` | `communityStartPost('question','What should I try at this spot?')` | `communityStartPost` |
-| L157 | `<button>` | `onclick` | `streetMysteryPick()` | `streetMysteryPick` |
-| L158 | `<button>` | `onclick` | `streetNextMission()` | `streetNextMission` |
-| L161 | `<button>` | `onclick` | `streetOpenWhisper()` | `streetOpenWhisper` |
-| L166 | `<button>` | `onclick` | `communityClosePost()` | `communityClosePost` |
-| L168 | `<form#communityPostForm>` | `onsubmit` | `communitySubmitPost(event)` | `communitySubmitPost` |
-| L170 | `<select#communityKind>` | `onchange` | `communityKindChange()` | `communityKindChange` |
-| L185 | `<button>` | `onclick` | `communitySetFilter('all')` | `communitySetFilter` |
-| L186 | `<button>` | `onclick` | `communitySetFilter('review')` | `communitySetFilter` |
-| L187 | `<button>` | `onclick` | `communitySetFilter('tip')` | `communitySetFilter` |
-| L188 | `<button>` | `onclick` | `communitySetFilter('question')` | `communitySetFilter` |
-| L189 | `<button>` | `onclick` | `communitySetFilter('whisper')` | `communitySetFilter` |
-| L190 | `<select#communityTownFilter>` | `onchange` | `communityState.town=this.value;communityRender()` | `communityRender` |
-| L191 | `<select#communitySort>` | `onchange` | `communityState.sort=this.value;communityRender()` | `communityRender` |
-| L192 | `<input#communitySearch>` | `oninput` | `communityState.search=this.value.toLowerCase().trim();communityRender()` | `communityRender`, `this.value.toLowerCase` |
-| L197 | `<button>` | `onclick` | `openLocalGuides('passport')` | `openLocalGuides` |
-| L198 | `<button>` | `onclick` | `openLocalGuides('stories')` | `openLocalGuides` |
-| L199 | `<button>` | `onclick` | `showScreen('discover')` | `showScreen` |
-| L211 | `<button#guidesOpenTrailsBtn>` | `onclick` | `openSmart('trail')` | `openSmart` |
-| L214 | `<button#guideTabPassport>` | `onclick` | `showGuidesTab('passport')` | `showGuidesTab` |
-| L215 | `<button#guideTabStories>` | `onclick` | `showGuidesTab('stories')` | `showGuidesTab` |
-| L216 | `<button#guideTabPhotos>` | `onclick` | `showGuidesTab('photos')` | `showGuidesTab` |
-| L233 | `<form>` | `onsubmit` | `saveDishPhoto(event)` | `saveDishPhoto` |
-| L258 | `<button>` | `onclick` | `openSmart('trail')` | `openSmart` |
-| L259 | `<button>` | `onclick` | `openSmart('finder')` | `openSmart` |
-| L274 | `<button>` | `onclick` | `startPagerDemo()` | `startPagerDemo` |
-| L281 | `<form>` | `onsubmit` | `joinPager(event)` | `joinPager` |
-| L300 | `<input#nearbyAlertToggle>` | `onchange` | `saveNotificationSettings()` | `saveNotificationSettings` |
-| L301 | `<select#nearbyAlertRadius>` | `onchange` | `saveNotificationSettings()` | `saveNotificationSettings` |
-| L317 | `<button>` | `onclick` | `showScreen('discover')` | `showScreen` |
-| L320 | `<select#ownerTruckSelect>` | `onchange` | `selectOwnerTruck(this.value)` | `selectOwnerTruck` |
-| L342 | `<button#vopsTabBtnToday>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.switchTab('today')` | `window.bitesharkVendorOps.switchTab` |
-| L345 | `<button#vopsTabBtnSchedule>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.switchTab('schedule')` | `window.bitesharkVendorOps.switchTab` |
-| L348 | `<button#vopsTabBtnCustomers>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.switchTab('customers')` | `window.bitesharkVendorOps.switchTab` |
-| L352 | `<button#vopsTabBtnBusiness>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.switchTab('business')` | `window.bitesharkVendorOps.switchTab` |
-| L370 | `<button#vopsPrimaryCheckinBtn>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.openCheckinModal()` | `window.bitesharkVendorOps.openCheckinModal` |
-| L382 | `<button#vopsEditTodayHoursBtn>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.openHoursModal()` | `window.bitesharkVendorOps.openHoursModal` |
-| L390 | `<button#vopsShortcutPager>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.openKitchenQueueShortcut()` | `window.bitesharkVendorOps.openKitchenQueueShortcut` |
-| L397 | `<button#vopsShortcutInquiries>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.openInquiriesShortcut()` | `window.bitesharkVendorOps.openInquiriesShortcut` |
-| L414 | `<button#vopsOpenFullPreviewBtn>` | `onclick` | `openDetail(ownerTruckId, this)` | `openDetail` |
-| L432 | `<button#ownerUpdateLocationBtn>` | `onclick` | `updateOwnerLocation()` | `updateOwnerLocation` |
-| L446 | `<input#ownerScheduleDate>` | `onchange` | `syncOwnerScheduleDay()` | `syncOwnerScheduleDay` |
-| L449 | `<input#ownerIsOpen>` | `onchange` | `window.bitesharkVendorOps?window.bitesharkVendorOps.onScheduleOpenCheckboxChange():toggleOwnerOpenStatus()` | `toggleOwnerOpenStatus`, `window.bitesharkVendorOps.onScheduleOpenCheckboxChange` |
-| L451 | `<button#ownerSaveScheduleBtn>` | `onclick` | `saveOwnerSchedule()` | `saveOwnerSchedule` |
-| L462 | `<button#vopsAddSavedSpotToggleBtn>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.toggleSavedSpotForm()` | `window.bitesharkVendorOps.toggleSavedSpotForm` |
-| L465 | `<form#vopsSavedSpotForm>` | `onsubmit` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.submitSavedSpot(event)` | `window.bitesharkVendorOps.submitSavedSpot` |
-| L480 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.fillSavedSpotGps()` | `window.bitesharkVendorOps.fillSavedSpotGps` |
-| L485 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.toggleSavedSpotForm(false)` | `window.bitesharkVendorOps.toggleSavedSpotForm` |
-| L497 | `<button#vopsCopyMonWeekdaysBtn>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.copyMondayToWeekdays()` | `window.bitesharkVendorOps.copyMondayToWeekdays` |
-| L503 | `<button#vopsSaveWeeklyHoursBtn>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.saveWeeklyHours()` | `window.bitesharkVendorOps.saveWeeklyHours` |
-| L516 | `<input#vopsCateringGlobalToggle>` | `onchange` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.toggleGlobalCateringAvailability(this.checked)` | `window.bitesharkVendorOps.toggleGlobalCateringAvailability` |
-| L532 | `<button>` | `onclick` | `loadKitchen()` | `loadKitchen` |
-| L536 | `<form#pagerCreateForm>` | `onsubmit` | `createPager(event)` | `createPager` |
-| L548 | `<button>` | `onclick` | `openPager();startPagerDemo()` | `openPager`, `startPagerDemo` |
-| L559 | `<button>` | `onclick` | `setOwnerRequestFilter('pending')` | `setOwnerRequestFilter` |
-| L560 | `<button>` | `onclick` | `setOwnerRequestFilter('accepted')` | `setOwnerRequestFilter` |
-| L561 | `<button>` | `onclick` | `setOwnerRequestFilter('all')` | `setOwnerRequestFilter` |
-| L579 | `<button>` | `onclick` | `shareOwnerLocation()` | `shareOwnerLocation` |
-| L580 | `<button>` | `onclick` | `openOwnerMarketingKit()` | `openOwnerMarketingKit` |
-| L595 | `<button#ownerEditProfileBtn>` | `onclick` | `openOwnerProfileModal()` | `openOwnerProfileModal` |
-| L596 | `<button>` | `onclick` | `openDetail(ownerTruckId, this)` | `openDetail` |
-| L597 | `<button>` | `onclick` | `openBooking(ownerTruckId)` | `openBooking` |
-| L605 | `<input>` | `onchange` | `previewOwnerPhotos(event)` | `previewOwnerPhotos` |
-| L616 | `<button>` | `onclick` | `communityOpenModeration()` | `communityOpenModeration` |
-| L713 | `<button>` | `onclick` | `showScreen('discover')` | `showScreen` |
-| L714 | `<button>` | `onclick` | `showScreen('favorites')` | `showScreen` |
-| L715 | `<button>` | `onclick` | `openBooking()` | `openBooking` |
-| L716 | `<button>` | `onclick` | `openLocalGuides('passport')` | `openLocalGuides` |
-| L717 | `<button>` | `onclick` | `showScreen('bookings')` | `showScreen` |
-| L718 | `<button>` | `onclick` | `surpriseMe()` | `surpriseMe` |
-| L722 | `<div#detailModal>` | `onclick` | `if(event.target===this)closeModal()` | `closeModal` |
-| L723 | `<div#bookingModal>` | `onclick` | `if(event.target===this)closeBooking()` | `closeBooking` |
-| L723 | `<form>` | `onsubmit` | `submitBooking(event)` | `submitBooking` |
-| L724 | `<button>` | `onclick` | `closeBooking()` | `closeBooking` |
-| L727 | `<select#bookingTruck>` | `onchange` | `onBookingTruckChange()` | `onBookingTruckChange` |
-| L728 | `<fieldset>` | `onchange` | `validateBookingChoice()` | `validateBookingChoice` |
-| L733 | `<input#eventDate>` | `onchange` | `checkBookingAvailability()` | `checkBookingAvailability` |
-| L733 | `<input#guestCount>` | `oninput` | `validateBookingChoice()` | `validateBookingChoice` |
-| L738 | `<div#ownerProfileModal>` | `onclick` | `if(event.target===this)closeOwnerProfileModal()` | `closeOwnerProfileModal` |
-| L738 | `<form>` | `onsubmit` | `saveOwnerProfile(event)` | `saveOwnerProfile` |
-| L739 | `<button>` | `onclick` | `closeOwnerProfileModal()` | `closeOwnerProfileModal` |
-| L747 | `<div#distanceModal>` | `onclick` | `if(event.target===this)closeDistanceModal()` | `closeDistanceModal` |
-| L747 | `<button>` | `onclick` | `closeDistanceModal()` | `closeDistanceModal` |
-| L747 | `<input#distanceRange>` | `oninput` | `setDistance(this.value)` | `setDistance` |
-| L747 | `<button>` | `onclick` | `closeDistanceModal();applyFilters()` | `applyFilters`, `closeDistanceModal` |
-| L748 | `<div#areaModal>` | `onclick` | `if(event.target===this)closeAreaModal()` | `closeAreaModal` |
-| L748 | `<button>` | `onclick` | `closeAreaModal()` | `closeAreaModal` |
-| L748 | `<button#areaUseLocationBtn>` | `onclick` | `closeAreaModal();locateMe()` | `closeAreaModal`, `locateMe` |
-| L748 | `<button#areaAllSonomaBtn>` | `onclick` | `selectManualArea('')` | `selectManualArea` |
-| L748 | `<button>` | `onclick` | `selectManualArea('Santa Rosa')` | `selectManualArea` |
-| L748 | `<button>` | `onclick` | `selectManualArea('Petaluma')` | `selectManualArea` |
-| L748 | `<button>` | `onclick` | `selectManualArea('Rohnert Park')` | `selectManualArea` |
-| L748 | `<button>` | `onclick` | `selectManualArea('Cotati')` | `selectManualArea` |
-| L748 | `<button>` | `onclick` | `selectManualArea('Sonoma')` | `selectManualArea` |
-| L748 | `<button>` | `onclick` | `selectManualArea('Sebastopol')` | `selectManualArea` |
-| L748 | `<button>` | `onclick` | `selectManualArea('Healdsburg')` | `selectManualArea` |
-| L749 | `<div#vendorCheckinModal>` | `onclick` | `if(event.target===this&&window.bitesharkVendorOps)window.bitesharkVendorOps.closeCheckinModal()` | `window.bitesharkVendorOps.closeCheckinModal` |
-| L750 | `<form#vopsCheckinForm>` | `onsubmit` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.submitCheckin(event)` | `window.bitesharkVendorOps.submitCheckin` |
-| L752 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.closeCheckinModal()` | `window.bitesharkVendorOps.closeCheckinModal` |
-| L760 | `<button#vopsUseGpsBtn>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.requestCheckinGps()` | `window.bitesharkVendorOps.requestCheckinGps` |
-| L764 | `<input#vopsCheckinLocation>` | `oninput` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.onManualLocationInput()` | `window.bitesharkVendorOps.onManualLocationInput` |
-| L769 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.clearCheckinCoordinates()` | `window.bitesharkVendorOps.clearCheckinCoordinates` |
-| L779 | `<button#vopsModeServingNow>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.setCheckinMode('serving_now')` | `window.bitesharkVendorOps.setCheckinMode` |
-| L780 | `<button#vopsModeOpeningLater>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.setCheckinMode('opening_later')` | `window.bitesharkVendorOps.setCheckinMode` |
-| L783 | `<input#vopsCheckinOpens>` | `oninput` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.updateExpirationPreview()` | `window.bitesharkVendorOps.updateExpirationPreview` |
-| L784 | `<input#vopsCheckinCloses>` | `oninput` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.updateExpirationPreview()` | `window.bitesharkVendorOps.updateExpirationPreview` |
-| L787 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.applyShiftPreset('11:00','15:00')` | `window.bitesharkVendorOps.applyShiftPreset` |
-| L788 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.applyShiftPreset('11:00','20:00')` | `window.bitesharkVendorOps.applyShiftPreset` |
-| L789 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.applyShiftPreset('16:00','21:00')` | `window.bitesharkVendorOps.applyShiftPreset` |
-| L797 | `<input#vopsCheckinRemember>` | `onchange` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.onRememberToggle(this.checked)` | `window.bitesharkVendorOps.onRememberToggle` |
-| L813 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Fresh batch ready')` | `window.bitesharkVendorOps.applyQuickNote` |
-| L814 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Open late tonight')` | `window.bitesharkVendorOps.applyQuickNote` |
-| L815 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Parked near main entrance')` | `window.bitesharkVendorOps.applyQuickNote` |
-| L819 | `<input#vopsCheckinPlaceSearch>` | `oninput` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.filterSpotSuggestions(this.value)` | `window.bitesharkVendorOps.filterSpotSuggestions` |
-| L824 | `<select#vopsCheckinExpiryMode>` | `onchange` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.updateExpirationPreview()` | `window.bitesharkVendorOps.updateExpirationPreview` |
-| L836 | `<input#vopsCheckinLat>` | `oninput` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.onManualCoordsInput()` | `window.bitesharkVendorOps.onManualCoordsInput` |
-| L837 | `<input#vopsCheckinLng>` | `oninput` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.onManualCoordsInput()` | `window.bitesharkVendorOps.onManualCoordsInput` |
-| L850 | `<div#vendorHoursModal>` | `onclick` | `if(event.target===this&&window.bitesharkVendorOps)window.bitesharkVendorOps.closeHoursModal()` | `window.bitesharkVendorOps.closeHoursModal` |
-| L851 | `<form>` | `onsubmit` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.submitQuickHours(event)` | `window.bitesharkVendorOps.submitQuickHours` |
-| L852 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.closeHoursModal()` | `window.bitesharkVendorOps.closeHoursModal` |
-| L861 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.extendQuickClosing(60)` | `window.bitesharkVendorOps.extendQuickClosing` |
-| L862 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.extendQuickClosing(-60)` | `window.bitesharkVendorOps.extendQuickClosing` |
-| L869 | `<div#vendorEndServiceModal>` | `onclick` | `if(event.target===this&&window.bitesharkVendorOps)window.bitesharkVendorOps.closeEndServiceModal()` | `window.bitesharkVendorOps.closeEndServiceModal` |
-| L871 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.closeEndServiceModal()` | `window.bitesharkVendorOps.closeEndServiceModal` |
-| L877 | `<button#vopsConfirmEndServiceBtn>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.confirmEndService()` | `window.bitesharkVendorOps.confirmEndService` |
-| L878 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.closeEndServiceModal()` | `window.bitesharkVendorOps.closeEndServiceModal` |
+| L30 | `<button>` | `onclick` | `showScreen('owner')` | `showScreen` |
+| L31 | `<button#locationPillBtn>` | `onclick` | `openAreaPicker()` | `openAreaPicker` |
+| L33 | `<button>` | `onclick` | `openLocalGuides()` | `openLocalGuides` |
+| L34 | `<button>` | `onclick` | `openPager()` | `openPager` |
+| L35 | `<button>` | `onclick` | `showScreen('discover')` | `showScreen` |
+| L41 | `<button>` | `onclick` | `showScreen('favorites');this.closest('details').open=false` | `showScreen`, `this.closest` |
+| L42 | `<button>` | `onclick` | `showScreen('bookings');this.closest('details').open=false` | `showScreen`, `this.closest` |
+| L43 | `<button>` | `onclick` | `this.closest('details').open=false;openCommunity()` | `openCommunity`, `this.closest` |
+| L45 | `<button#authSignOutBtn>` | `onclick` | `signOutUser();this.closest('details').open=false` | `signOutUser`, `this.closest` |
+| L61 | `<button#mapFallbackListBtn>` | `onclick` | `continueInListFromMapFallback()` | `continueInListFromMapFallback` |
+| L62 | `<button#mapFallbackRetryBtn>` | `onclick` | `retryInteractiveMap()` | `retryInteractiveMap` |
+| L67 | `<button#mapMode>` | `onclick` | `setMode('map')` | `setMode` |
+| L67 | `<button#listMode>` | `onclick` | `setMode('list')` | `setMode` |
+| L69 | `<input#searchInput>` | `oninput` | `applyFilters()` | `applyFilters` |
+| L69 | `<button#searchLocateBtn>` | `onclick` | `locateMe()` | `locateMe` |
+| L73 | `<button#openNow>` | `onclick` | `toggleOpen()` | `toggleOpen` |
+| L73 | `<button#distanceFilterBtn>` | `onclick` | `openDistance()` | `openDistance` |
+| L73 | `<button#refreshCatalogBtn>` | `onclick` | `refreshDiscoveryCatalog({fresh:true,announce:true})` | `refreshDiscoveryCatalog` |
+| L83 | `<button>` | `onclick` | `surpriseMe()` | `surpriseMe` |
+| L86 | `<button>` | `onclick` | `openCommunity()` | `openCommunity` |
+| L88 | `<button>` | `onclick` | `chooseKind('All')` | `chooseKind` |
+| L89 | `<button>` | `onclick` | `chooseKind('Pop-ups')` | `chooseKind` |
+| L90 | `<button>` | `onclick` | `chooseKind('Markets')` | `chooseKind` |
+| L91 | `<button>` | `onclick` | `chooseKind('Food Trucks')` | `chooseKind` |
+| L92 | `<button>` | `onclick` | `chooseKind('Coffee')` | `chooseKind` |
+| L93 | `<button>` | `onclick` | `chooseKind('Farm Stands')` | `chooseKind` |
+| L103 | `<button#discoverOpenTrailsBtn>` | `onclick` | `openSmart('trail')` | `openSmart` |
+| L110 | `<button>` | `onclick` | `chooseKind('Farm Stands')` | `chooseKind` |
+| L111 | `<button>` | `onclick` | `chooseKind('All');chooseCuisine('Sweets');setMode('list');document.getElementById('resultsHeading').scrollIntoView({block:'start',behavior:'smooth'})` | `chooseCuisine`, `chooseKind`, `document.getElementById`, `setMode` |
+| L112 | `<button>` | `onclick` | `chooseKind('Coffee')` | `chooseKind` |
+| L115 | `<button>` | `onclick` | `openSmart('finder')` | `openSmart` |
+| L115 | `<button>` | `onclick` | `openSmart('trail')` | `openSmart` |
+| L125 | `<button>` | `onclick` | `communityStartPost('review')` | `communityStartPost` |
+| L126 | `<button>` | `onclick` | `communityToggleMy()` | `communityToggleMy` |
+| L134 | `<button>` | `onclick` | `communityStartPost('review')` | `communityStartPost` |
+| L135 | `<button>` | `onclick` | `communityStartPost('tip')` | `communityStartPost` |
+| L136 | `<button>` | `onclick` | `communityStartPost('question')` | `communityStartPost` |
+| L140 | `<button>` | `onclick` | `communityStartPost('tip','A hidden gem worth finding')` | `communityStartPost` |
+| L141 | `<button>` | `onclick` | `communityStartPost('review','My favorite bite here')` | `communityStartPost` |
+| L142 | `<button>` | `onclick` | `communityStartPost('tip','A great budget-friendly order')` | `communityStartPost` |
+| L143 | `<button>` | `onclick` | `communityStartPost('tip','My local coffee tip')` | `communityStartPost` |
+| L144 | `<button>` | `onclick` | `communityStartPost('tip','Weekend market finds')` | `communityStartPost` |
+| L145 | `<button>` | `onclick` | `communityStartPost('question','What should I try at this spot?')` | `communityStartPost` |
+| L159 | `<button>` | `onclick` | `streetMysteryPick()` | `streetMysteryPick` |
+| L160 | `<button>` | `onclick` | `streetNextMission()` | `streetNextMission` |
+| L163 | `<button>` | `onclick` | `streetOpenWhisper()` | `streetOpenWhisper` |
+| L168 | `<button>` | `onclick` | `communityClosePost()` | `communityClosePost` |
+| L170 | `<form#communityPostForm>` | `onsubmit` | `communitySubmitPost(event)` | `communitySubmitPost` |
+| L172 | `<select#communityKind>` | `onchange` | `communityKindChange()` | `communityKindChange` |
+| L187 | `<button>` | `onclick` | `communitySetFilter('all')` | `communitySetFilter` |
+| L188 | `<button>` | `onclick` | `communitySetFilter('review')` | `communitySetFilter` |
+| L189 | `<button>` | `onclick` | `communitySetFilter('tip')` | `communitySetFilter` |
+| L190 | `<button>` | `onclick` | `communitySetFilter('question')` | `communitySetFilter` |
+| L191 | `<button>` | `onclick` | `communitySetFilter('whisper')` | `communitySetFilter` |
+| L192 | `<select#communityTownFilter>` | `onchange` | `communityState.town=this.value;communityRender()` | `communityRender` |
+| L193 | `<select#communitySort>` | `onchange` | `communityState.sort=this.value;communityRender()` | `communityRender` |
+| L194 | `<input#communitySearch>` | `oninput` | `communityState.search=this.value.toLowerCase().trim();communityRender()` | `communityRender`, `this.value.toLowerCase` |
+| L199 | `<button>` | `onclick` | `openLocalGuides('passport')` | `openLocalGuides` |
+| L200 | `<button>` | `onclick` | `openLocalGuides('stories')` | `openLocalGuides` |
+| L201 | `<button>` | `onclick` | `showScreen('discover')` | `showScreen` |
+| L213 | `<button#guidesOpenTrailsBtn>` | `onclick` | `openSmart('trail')` | `openSmart` |
+| L216 | `<button#guideTabPassport>` | `onclick` | `showGuidesTab('passport')` | `showGuidesTab` |
+| L217 | `<button#guideTabStories>` | `onclick` | `showGuidesTab('stories')` | `showGuidesTab` |
+| L218 | `<button#guideTabPhotos>` | `onclick` | `showGuidesTab('photos')` | `showGuidesTab` |
+| L235 | `<form>` | `onsubmit` | `saveDishPhoto(event)` | `saveDishPhoto` |
+| L260 | `<button>` | `onclick` | `openSmart('trail')` | `openSmart` |
+| L261 | `<button>` | `onclick` | `openSmart('finder')` | `openSmart` |
+| L276 | `<button>` | `onclick` | `startPagerDemo()` | `startPagerDemo` |
+| L283 | `<form>` | `onsubmit` | `joinPager(event)` | `joinPager` |
+| L302 | `<input#nearbyAlertToggle>` | `onchange` | `saveNotificationSettings()` | `saveNotificationSettings` |
+| L303 | `<select#nearbyAlertRadius>` | `onchange` | `saveNotificationSettings()` | `saveNotificationSettings` |
+| L319 | `<button>` | `onclick` | `showScreen('discover')` | `showScreen` |
+| L322 | `<select#ownerTruckSelect>` | `onchange` | `selectOwnerTruck(this.value)` | `selectOwnerTruck` |
+| L344 | `<button#vopsTabBtnToday>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.switchTab('today')` | `window.bitesharkVendorOps.switchTab` |
+| L347 | `<button#vopsTabBtnSchedule>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.switchTab('schedule')` | `window.bitesharkVendorOps.switchTab` |
+| L350 | `<button#vopsTabBtnCustomers>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.switchTab('customers')` | `window.bitesharkVendorOps.switchTab` |
+| L354 | `<button#vopsTabBtnBusiness>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.switchTab('business')` | `window.bitesharkVendorOps.switchTab` |
+| L372 | `<button#vopsPrimaryCheckinBtn>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.openCheckinModal()` | `window.bitesharkVendorOps.openCheckinModal` |
+| L384 | `<button#vopsEditTodayHoursBtn>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.openHoursModal()` | `window.bitesharkVendorOps.openHoursModal` |
+| L392 | `<button#vopsShortcutPager>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.openKitchenQueueShortcut()` | `window.bitesharkVendorOps.openKitchenQueueShortcut` |
+| L399 | `<button#vopsShortcutInquiries>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.openInquiriesShortcut()` | `window.bitesharkVendorOps.openInquiriesShortcut` |
+| L416 | `<button#vopsOpenFullPreviewBtn>` | `onclick` | `openDetail(ownerTruckId, this)` | `openDetail` |
+| L434 | `<button#ownerUpdateLocationBtn>` | `onclick` | `updateOwnerLocation()` | `updateOwnerLocation` |
+| L448 | `<input#ownerScheduleDate>` | `onchange` | `syncOwnerScheduleDay()` | `syncOwnerScheduleDay` |
+| L451 | `<input#ownerIsOpen>` | `onchange` | `window.bitesharkVendorOps?window.bitesharkVendorOps.onScheduleOpenCheckboxChange():toggleOwnerOpenStatus()` | `toggleOwnerOpenStatus`, `window.bitesharkVendorOps.onScheduleOpenCheckboxChange` |
+| L453 | `<button#ownerSaveScheduleBtn>` | `onclick` | `saveOwnerSchedule()` | `saveOwnerSchedule` |
+| L464 | `<button#vopsAddSavedSpotToggleBtn>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.toggleSavedSpotForm()` | `window.bitesharkVendorOps.toggleSavedSpotForm` |
+| L467 | `<form#vopsSavedSpotForm>` | `onsubmit` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.submitSavedSpot(event)` | `window.bitesharkVendorOps.submitSavedSpot` |
+| L482 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.fillSavedSpotGps()` | `window.bitesharkVendorOps.fillSavedSpotGps` |
+| L487 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.toggleSavedSpotForm(false)` | `window.bitesharkVendorOps.toggleSavedSpotForm` |
+| L499 | `<button#vopsCopyMonWeekdaysBtn>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.copyMondayToWeekdays()` | `window.bitesharkVendorOps.copyMondayToWeekdays` |
+| L505 | `<button#vopsSaveWeeklyHoursBtn>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.saveWeeklyHours()` | `window.bitesharkVendorOps.saveWeeklyHours` |
+| L518 | `<input#vopsCateringGlobalToggle>` | `onchange` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.toggleGlobalCateringAvailability(this.checked)` | `window.bitesharkVendorOps.toggleGlobalCateringAvailability` |
+| L534 | `<button>` | `onclick` | `loadKitchen()` | `loadKitchen` |
+| L538 | `<form#pagerCreateForm>` | `onsubmit` | `createPager(event)` | `createPager` |
+| L550 | `<button>` | `onclick` | `openPager();startPagerDemo()` | `openPager`, `startPagerDemo` |
+| L561 | `<button>` | `onclick` | `setOwnerRequestFilter('pending')` | `setOwnerRequestFilter` |
+| L562 | `<button>` | `onclick` | `setOwnerRequestFilter('accepted')` | `setOwnerRequestFilter` |
+| L563 | `<button>` | `onclick` | `setOwnerRequestFilter('all')` | `setOwnerRequestFilter` |
+| L581 | `<button>` | `onclick` | `shareOwnerLocation()` | `shareOwnerLocation` |
+| L582 | `<button>` | `onclick` | `openOwnerMarketingKit()` | `openOwnerMarketingKit` |
+| L597 | `<button#ownerEditProfileBtn>` | `onclick` | `openOwnerProfileModal()` | `openOwnerProfileModal` |
+| L598 | `<button>` | `onclick` | `openDetail(ownerTruckId, this)` | `openDetail` |
+| L599 | `<button>` | `onclick` | `openBooking(ownerTruckId)` | `openBooking` |
+| L607 | `<input>` | `onchange` | `previewOwnerPhotos(event)` | `previewOwnerPhotos` |
+| L618 | `<button>` | `onclick` | `communityOpenModeration()` | `communityOpenModeration` |
+| L715 | `<button>` | `onclick` | `showScreen('discover')` | `showScreen` |
+| L716 | `<button>` | `onclick` | `showScreen('favorites')` | `showScreen` |
+| L717 | `<button>` | `onclick` | `openBooking()` | `openBooking` |
+| L718 | `<button>` | `onclick` | `openLocalGuides('passport')` | `openLocalGuides` |
+| L719 | `<button>` | `onclick` | `showScreen('bookings')` | `showScreen` |
+| L720 | `<button>` | `onclick` | `surpriseMe()` | `surpriseMe` |
+| L724 | `<div#detailModal>` | `onclick` | `if(event.target===this)closeModal()` | `closeModal` |
+| L725 | `<div#bookingModal>` | `onclick` | `if(event.target===this)closeBooking()` | `closeBooking` |
+| L725 | `<form>` | `onsubmit` | `submitBooking(event)` | `submitBooking` |
+| L726 | `<button>` | `onclick` | `closeBooking()` | `closeBooking` |
+| L729 | `<select#bookingTruck>` | `onchange` | `onBookingTruckChange()` | `onBookingTruckChange` |
+| L730 | `<fieldset>` | `onchange` | `validateBookingChoice()` | `validateBookingChoice` |
+| L735 | `<input#eventDate>` | `onchange` | `checkBookingAvailability()` | `checkBookingAvailability` |
+| L735 | `<input#guestCount>` | `oninput` | `validateBookingChoice()` | `validateBookingChoice` |
+| L740 | `<div#ownerProfileModal>` | `onclick` | `if(event.target===this)closeOwnerProfileModal()` | `closeOwnerProfileModal` |
+| L740 | `<form>` | `onsubmit` | `saveOwnerProfile(event)` | `saveOwnerProfile` |
+| L741 | `<button>` | `onclick` | `closeOwnerProfileModal()` | `closeOwnerProfileModal` |
+| L749 | `<div#distanceModal>` | `onclick` | `if(event.target===this)closeDistanceModal()` | `closeDistanceModal` |
+| L749 | `<button>` | `onclick` | `closeDistanceModal()` | `closeDistanceModal` |
+| L749 | `<input#distanceRange>` | `oninput` | `setDistance(this.value)` | `setDistance` |
+| L749 | `<button>` | `onclick` | `closeDistanceModal();applyFilters()` | `applyFilters`, `closeDistanceModal` |
+| L750 | `<div#areaModal>` | `onclick` | `if(event.target===this)closeAreaModal()` | `closeAreaModal` |
+| L750 | `<button>` | `onclick` | `closeAreaModal()` | `closeAreaModal` |
+| L750 | `<button#areaUseLocationBtn>` | `onclick` | `closeAreaModal();locateMe()` | `closeAreaModal`, `locateMe` |
+| L750 | `<button#areaAllSonomaBtn>` | `onclick` | `selectManualArea('')` | `selectManualArea` |
+| L750 | `<button>` | `onclick` | `selectManualArea('Santa Rosa')` | `selectManualArea` |
+| L750 | `<button>` | `onclick` | `selectManualArea('Petaluma')` | `selectManualArea` |
+| L750 | `<button>` | `onclick` | `selectManualArea('Rohnert Park')` | `selectManualArea` |
+| L750 | `<button>` | `onclick` | `selectManualArea('Cotati')` | `selectManualArea` |
+| L750 | `<button>` | `onclick` | `selectManualArea('Sonoma')` | `selectManualArea` |
+| L750 | `<button>` | `onclick` | `selectManualArea('Sebastopol')` | `selectManualArea` |
+| L750 | `<button>` | `onclick` | `selectManualArea('Healdsburg')` | `selectManualArea` |
+| L751 | `<div#vendorCheckinModal>` | `onclick` | `if(event.target===this&&window.bitesharkVendorOps)window.bitesharkVendorOps.closeCheckinModal()` | `window.bitesharkVendorOps.closeCheckinModal` |
+| L752 | `<form#vopsCheckinForm>` | `onsubmit` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.submitCheckin(event)` | `window.bitesharkVendorOps.submitCheckin` |
+| L754 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.closeCheckinModal()` | `window.bitesharkVendorOps.closeCheckinModal` |
+| L762 | `<button#vopsUseGpsBtn>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.requestCheckinGps()` | `window.bitesharkVendorOps.requestCheckinGps` |
+| L766 | `<input#vopsCheckinLocation>` | `oninput` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.onManualLocationInput()` | `window.bitesharkVendorOps.onManualLocationInput` |
+| L771 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.clearCheckinCoordinates()` | `window.bitesharkVendorOps.clearCheckinCoordinates` |
+| L781 | `<button#vopsModeServingNow>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.setCheckinMode('serving_now')` | `window.bitesharkVendorOps.setCheckinMode` |
+| L782 | `<button#vopsModeOpeningLater>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.setCheckinMode('opening_later')` | `window.bitesharkVendorOps.setCheckinMode` |
+| L785 | `<input#vopsCheckinOpens>` | `oninput` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.updateExpirationPreview()` | `window.bitesharkVendorOps.updateExpirationPreview` |
+| L786 | `<input#vopsCheckinCloses>` | `oninput` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.updateExpirationPreview()` | `window.bitesharkVendorOps.updateExpirationPreview` |
+| L789 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.applyShiftPreset('11:00','15:00')` | `window.bitesharkVendorOps.applyShiftPreset` |
+| L790 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.applyShiftPreset('11:00','20:00')` | `window.bitesharkVendorOps.applyShiftPreset` |
+| L791 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.applyShiftPreset('16:00','21:00')` | `window.bitesharkVendorOps.applyShiftPreset` |
+| L799 | `<input#vopsCheckinRemember>` | `onchange` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.onRememberToggle(this.checked)` | `window.bitesharkVendorOps.onRememberToggle` |
+| L815 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Fresh batch ready')` | `window.bitesharkVendorOps.applyQuickNote` |
+| L816 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Open late tonight')` | `window.bitesharkVendorOps.applyQuickNote` |
+| L817 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.applyQuickNote('Parked near main entrance')` | `window.bitesharkVendorOps.applyQuickNote` |
+| L821 | `<input#vopsCheckinPlaceSearch>` | `oninput` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.filterSpotSuggestions(this.value)` | `window.bitesharkVendorOps.filterSpotSuggestions` |
+| L826 | `<select#vopsCheckinExpiryMode>` | `onchange` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.updateExpirationPreview()` | `window.bitesharkVendorOps.updateExpirationPreview` |
+| L838 | `<input#vopsCheckinLat>` | `oninput` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.onManualCoordsInput()` | `window.bitesharkVendorOps.onManualCoordsInput` |
+| L839 | `<input#vopsCheckinLng>` | `oninput` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.onManualCoordsInput()` | `window.bitesharkVendorOps.onManualCoordsInput` |
+| L852 | `<div#vendorHoursModal>` | `onclick` | `if(event.target===this&&window.bitesharkVendorOps)window.bitesharkVendorOps.closeHoursModal()` | `window.bitesharkVendorOps.closeHoursModal` |
+| L853 | `<form>` | `onsubmit` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.submitQuickHours(event)` | `window.bitesharkVendorOps.submitQuickHours` |
+| L854 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.closeHoursModal()` | `window.bitesharkVendorOps.closeHoursModal` |
+| L863 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.extendQuickClosing(60)` | `window.bitesharkVendorOps.extendQuickClosing` |
+| L864 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.extendQuickClosing(-60)` | `window.bitesharkVendorOps.extendQuickClosing` |
+| L871 | `<div#vendorEndServiceModal>` | `onclick` | `if(event.target===this&&window.bitesharkVendorOps)window.bitesharkVendorOps.closeEndServiceModal()` | `window.bitesharkVendorOps.closeEndServiceModal` |
+| L873 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.closeEndServiceModal()` | `window.bitesharkVendorOps.closeEndServiceModal` |
+| L879 | `<button#vopsConfirmEndServiceBtn>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.confirmEndService()` | `window.bitesharkVendorOps.confirmEndService` |
+| L880 | `<button>` | `onclick` | `window.bitesharkVendorOps&&window.bitesharkVendorOps.closeEndServiceModal()` | `window.bitesharkVendorOps.closeEndServiceModal` |
 
 ### Static `data-*` Attributes (16)
 
@@ -271,7 +273,7 @@
 
 ### Static HTML Element IDs (317)
 
-`#app` (L27), `#locationPillBtn` (L30), `#locationLabel` (L30), `#profileMenu` (L35), `#profileAvatar` (L36), `#profileHeading` (L38), `#profileSub` (L39), `#authSignInLink` (L43), `#authSignOutBtn` (L44), `#discoverScreen` (L50), `#map` (L52), `#mapFallback` (L53), `#mapFallbackStatus` (L55), `#mapFallbackTitle` (L57), `#mapFallbackCopy` (L58), `#mapFallbackListBtn` (L60), `#mapFallbackRetryBtn` (L61), `#mapFallbackHint` (L63), `#mapMode` (L66), `#listMode` (L66), `#searchInput` (L68), `#searchLocateBtn` (L68), `#filters` (L69), `#extraFilters` (L72), `#openNow` (L72), `#distanceFilterBtn` (L72), `#distanceText` (L72), `#refreshCatalogBtn` (L72), `#nearbyCount` (L73), `#coarseAreaBanner` (L74), `#openHoursNote` (L75), `#catalogOfflineNote` (L76), `#mapEmpty` (L78), `#truckSheet` (L79), `#neighborhoodHeading` (L81), `#characterHeroSlogan` (L82), `#resultsHeading` (L94), `#flavorGuide` (L95), `#flavorGuideText` (L95), `#discoverSuggestedTrailsBar` (L96), `#discoverOpenTrailsBtn` (L101), `#truckCards` (L103), `#discoverExtras` (L104), `#discoverStoriesStrip` (L112), `#smartInvite` (L113), `#communityScreen` (L119), `#communitySuccess` (L127), `#streetSectionTitle` (L149), `#streetQuiz` (L153), `#streetMysteryResult` (L157), `#streetMissionResult` (L158), `#streetFiles` (L162), `#communityCompose` (L165), `#communityPostForm` (L168), `#communityKind` (L170), `#communityNickname` (L171), `#communityPlace` (L173), `#communityRatingRow` (L174), `#communityRating` (L174), `#communityTitle` (L175), `#communityBody` (L176), `#communitySubmit` (L178), `#communityActionMessage` (L178), `#communityMyPosts` (L181), `#communityCount` (L183), `#communityTownFilter` (L190), `#communitySort` (L191), `#communitySearch` (L192), `#communityFeed` (L194), `#guidesScreen` (L204), `#guidesOpenTrailsBtn` (L211), `#guideTabPassport` (L214), `#guideTabStories` (L215), `#guideTabPhotos` (L216), `#guidePassportSection` (L218), `#guidePassport` (L218), `#guideStories` (L219), `#guideStoryGrid` (L221), `#guidePhotoSection` (L223), `#dishPhotoCountBadge` (L229), `#guidePhotoAuthGate` (L231), `#guidePhotoFormWrap` (L232), `#dishPhotoVendor` (L235), `#dishPhotoCaption` (L236), `#dishPhotoFile` (L238), `#dishPhotoProgress` (L239), `#dishPhotoSave` (L240), `#dishPhotoMessage` (L244), `#dishPhotoGrid` (L245), `#smartScreen` (L249), `#smartBody` (L261), `#smartMessage` (L262), `#pagerScreen` (L265), `#pagerRealEntry` (L278), `#pagerCode` (L281), `#pagerMessage` (L284), `#pagerLiveStatus` (L285), `#pagerDisplay` (L287), `#favoritesScreen` (L297), `#nearbyAlertToggle` (L300), `#nearbyAlertMeta` (L300), `#nearbyAlertRadius` (L301), `#favoritesFeedback` (L303), `#favoriteGrid` (L304), `#bookingsScreen` (L307), `#bookingsFeedback` (L309), `#bookingList` (L310), `#ownerScreen` (L313), `#vopsSingleBusinessBadge` (L319), `#ownerTruckSelect` (L320), `#ownerLogo` (L325), `#vopsIdentityKicker` (L327), `#ownerTitle` (L328), `#ownerSubtitle` (L329), `#ownerStatusPill` (L333), `#ownerModeBanner` (L338), `#ownerFeedback` (L339), `#vendorOpsTabs` (L341), `#vopsTabBtnToday` (L342), `#vopsTabBtnSchedule` (L345), `#vopsTabBtnCustomers` (L348), `#vopsCustomersBadge` (L350), `#vopsTabBtnBusiness` (L352), `#vopsPanelToday` (L358), `#vopsSyncBanner` (L359), `#vopsTodayServiceCard` (L361), `#vopsTodayDateLabel` (L363), `#vopsLiveStateBadge` (L364), `#vopsTodayHeadline` (L366), `#vopsTodayLead` (L367), `#vopsActiveDetails` (L368), `#vopsPrimaryActionArea` (L369), `#vopsPrimaryCheckinBtn` (L370), `#vopsLiveControlsArea` (L372), `#vopsTodayHoursCard` (L376), `#vopsTodayHoursValue` (L380), `#vopsEditTodayHoursBtn` (L382), `#vopsTodayHoursSub` (L384), `#vopsShortcutPager` (L390), `#vopsShortcutPagerMeta` (L394), `#vopsShortcutInquiries` (L397), `#vopsShortcutInquiriesMeta` (L401), `#vopsListingPreviewCard` (L408), `#vopsOpenFullPreviewBtn` (L414), `#vopsCanonicalCardMount` (L417), `#vopsLegacyLocationDisclosure` (L420), `#ownerPinEmoji` (L425), `#ownerLocation` (L426), `#ownerLat` (L428), `#ownerLng` (L429), `#ownerLocationTtl` (L431), `#ownerUpdateLocationBtn` (L432), `#ownerLocationMsg` (L433), `#vopsPanelSchedule` (L439), `#vopsDatedScheduleCard` (L441), `#vopsScheduleSavedChips` (L445), `#ownerScheduleDate` (L446), `#vopsScheduleLocation` (L447), `#ownerScheduleWeekday` (L448), `#ownerOpensAt` (L448), `#ownerClosesAt` (L448), `#ownerIsOpen` (L449), `#vopsScheduleBlockCatering` (L450), `#ownerSaveScheduleBtn` (L451), `#ownerScheduleMsg` (L452), `#ownerScheduleList` (L453), `#vopsSavedLocationsCard` (L456), `#vopsAddSavedSpotToggleBtn` (L462), `#vopsSavedSpotForm` (L465), `#vopsSavedSpotEditId` (L466), `#vopsSavedSpotLabel` (L467), `#vopsSavedSpotAddress` (L468), `#vopsSavedSpotNote` (L469), `#vopsSavedSpotOpens` (L471), `#vopsSavedSpotCloses` (L472), `#vopsSavedSpotLat` (L477), `#vopsSavedSpotLng` (L478), `#vopsSavedSpotMsg` (L482), `#vopsSavedSpotSaveBtn` (L484), `#vopsSavedSpotsList` (L488), `#vopsWeeklyHoursCard` (L491), `#vopsCopyMonWeekdaysBtn` (L497), `#vopsWeeklyHoursRows` (L500), `#vopsWeeklyHoursMsg` (L501), `#vopsSaveWeeklyHoursBtn` (L503), `#vopsCateringAvailabilityCard` (L507), `#vopsCateringStatusLabel` (L513), `#vopsCateringStatusSub` (L514), `#vopsCateringGlobalToggle` (L516), `#vopsCateringMsg` (L518), `#vopsPanelCustomers` (L524), `#vopsPagerOwnerCard` (L526), `#kitchenPanel` (L535), `#pagerCreateForm` (L536), `#vopsPagerVendorField` (L538), `#pagerVendor` (L538), `#pagerTicket` (L539), `#pagerCreateButton` (L541), `#kitchenMessage` (L543), `#kitchenQueue` (L544), `#vopsInquiriesCard` (L552), `#ownerRequestCount` (L556), `#statTotalRequests` (L565), `#statPendingRequests` (L566), `#statAcceptedRequests` (L567), `#vopsStaffInquiryNotice` (L569), `#ownerRequests` (L570), `#vopsCustomersMarketingHost` (L573), `#ownerMarketingCard` (L574), `#ownerMarketingPanel` (L582), `#vopsPanelBusiness` (L589), `#vopsBusinessGrid` (L590), `#vopsBusinessProfileCard` (L591), `#vopsBusinessSummary` (L594), `#ownerEditProfileBtn` (L595), `#ownerEditProfileSub` (L595), `#ownerPhotoGrid` (L604), `#ownerPhotoMsg` (L609), `#ownerModerationCard` (L612), `#communityModeration` (L617), `#welcomeScreen` (L624), `#welcomeHeading` (L628), `#welcomeCustomerBtn` (L631), `#welcomeVendorBtn` (L639), `#welcomeRememberChoice` (L649), `#welcomeJustBrowseBtn` (L656), `#welcomeSignInLink` (L657), `#welcomeFeedbackMsg` (L659), `#vendorIntroScreen` (L664), `#viBackToBrowseBtn` (L667), `#viRememberedBadge` (L668), `#viForgetPrefBtn` (L670), `#vendorIntroHeading` (L675), `#viCapabilitiesList` (L677), `#viOnboardingPausedNotice` (L686), `#viListingPickerWrap` (L687), `#viListingSearch` (L690), `#viListingSelect` (L691), `#viClaimBusinessBtn` (L697), `#viAddBusinessBtn` (L698), `#viManageSignInLink` (L701), `#viJustExploreBtn` (L702), `#profileScreen` (L708), `#customerProfileRoot` (L709), `#detailModal` (L722), `#detailContent` (L722), `#bookingModal` (L723), `#bookingModalTitle` (L724), `#bookingTruckLabel` (L724), `#bookingAuthNotice` (L726), `#bookingTruck` (L727), `#eventType` (L732), `#eventDate` (L733), `#guestCount` (L733), `#eventLocation` (L734), `#eventNote` (L734), `#bookingError` (L735), `#bookingSubmitBtn` (L736), `#ownerProfileModal` (L738), `#ownerProfileModalTitle` (L739), `#ownerProfileName` (L740), `#ownerProfileCuisine` (L741), `#ownerProfileBio` (L742), `#ownerAcceptingBookings` (L743), `#ownerProfileError` (L744), `#ownerProfileSaveBtn` (L745), `#distanceModal` (L747), `#distanceModalTitle` (L747), `#distanceRange` (L747), `#rangeValue` (L747), `#areaModal` (L748), `#areaModalTitle` (L748), `#areaUseLocationBtn` (L748), `#areaAllSonomaBtn` (L748), `#vendorCheckinModal` (L749), `#vopsCheckinForm` (L750), `#vopsCheckinEyebrow` (L753), `#vopsCheckinModalTitle` (L754), `#vopsCheckinSubtitle` (L755), `#vopsQuickSpotPickers` (L759), `#vopsUseGpsBtn` (L760), `#vopsGpsStatusMsg` (L761), `#vopsCheckinLocation` (L764), `#vopsCoordConfirmBar` (L766), `#vopsCheckinMapWrap` (L767), `#vopsCheckinMiniMap` (L768), `#vopsHoursProvenanceNote` (L776), `#vopsModeServingNow` (L779), `#vopsModeOpeningLater` (L780), `#vopsCheckinOpens` (L783), `#vopsCheckinCloses` (L784), `#vopsExpirySummaryText` (L791), `#vopsRememberSection` (L794), `#vopsCheckinRemember` (L797), `#vopsRememberLabelWrap` (L799), `#vopsCheckinSaveLabel` (L801), `#vopsCheckinOptionalDetails` (L806), `#vopsCheckinNote` (L810), `#vopsCheckinPlaceSearch` (L819), `#vopsSpotSearchResults` (L821), `#vopsCheckinExpiryMode` (L824), `#vopsAdvancedCoordsDetails` (L833), `#vopsCheckinLat` (L836), `#vopsCheckinLng` (L837), `#vopsCheckinError` (L844), `#vopsPublishCheckinBtn` (L845), `#vendorHoursModal` (L850), `#vopsHoursModalTitle` (L854), `#vopsQuickOpens` (L857), `#vopsQuickCloses` (L858), `#vopsQuickHoursError` (L864), `#vopsSaveQuickHoursBtn` (L865), `#vendorEndServiceModal` (L869), `#vopsEndModalTitle` (L873), `#vopsEndServiceError` (L875), `#vopsConfirmEndServiceBtn` (L877), `#toast` (L883)
+`#app` (L28), `#locationPillBtn` (L31), `#locationLabel` (L31), `#profileMenu` (L36), `#profileAvatar` (L37), `#profileHeading` (L39), `#profileSub` (L40), `#authSignInLink` (L44), `#authSignOutBtn` (L45), `#discoverScreen` (L51), `#map` (L53), `#mapFallback` (L54), `#mapFallbackStatus` (L56), `#mapFallbackTitle` (L58), `#mapFallbackCopy` (L59), `#mapFallbackListBtn` (L61), `#mapFallbackRetryBtn` (L62), `#mapFallbackHint` (L64), `#mapMode` (L67), `#listMode` (L67), `#searchInput` (L69), `#searchLocateBtn` (L69), `#filters` (L70), `#extraFilters` (L73), `#openNow` (L73), `#distanceFilterBtn` (L73), `#distanceText` (L73), `#refreshCatalogBtn` (L73), `#nearbyCount` (L74), `#coarseAreaBanner` (L76), `#openHoursNote` (L77), `#catalogOfflineNote` (L78), `#mapEmpty` (L80), `#truckSheet` (L81), `#neighborhoodHeading` (L83), `#characterHeroSlogan` (L84), `#resultsHeading` (L96), `#flavorGuide` (L97), `#flavorGuideText` (L97), `#discoverSuggestedTrailsBar` (L98), `#discoverOpenTrailsBtn` (L103), `#truckCards` (L105), `#discoverExtras` (L106), `#discoverStoriesStrip` (L114), `#smartInvite` (L115), `#communityScreen` (L121), `#communitySuccess` (L129), `#streetSectionTitle` (L151), `#streetQuiz` (L155), `#streetMysteryResult` (L159), `#streetMissionResult` (L160), `#streetFiles` (L164), `#communityCompose` (L167), `#communityPostForm` (L170), `#communityKind` (L172), `#communityNickname` (L173), `#communityPlace` (L175), `#communityRatingRow` (L176), `#communityRating` (L176), `#communityTitle` (L177), `#communityBody` (L178), `#communitySubmit` (L180), `#communityActionMessage` (L180), `#communityMyPosts` (L183), `#communityCount` (L185), `#communityTownFilter` (L192), `#communitySort` (L193), `#communitySearch` (L194), `#communityFeed` (L196), `#guidesScreen` (L206), `#guidesOpenTrailsBtn` (L213), `#guideTabPassport` (L216), `#guideTabStories` (L217), `#guideTabPhotos` (L218), `#guidePassportSection` (L220), `#guidePassport` (L220), `#guideStories` (L221), `#guideStoryGrid` (L223), `#guidePhotoSection` (L225), `#dishPhotoCountBadge` (L231), `#guidePhotoAuthGate` (L233), `#guidePhotoFormWrap` (L234), `#dishPhotoVendor` (L237), `#dishPhotoCaption` (L238), `#dishPhotoFile` (L240), `#dishPhotoProgress` (L241), `#dishPhotoSave` (L242), `#dishPhotoMessage` (L246), `#dishPhotoGrid` (L247), `#smartScreen` (L251), `#smartBody` (L263), `#smartMessage` (L264), `#pagerScreen` (L267), `#pagerRealEntry` (L280), `#pagerCode` (L283), `#pagerMessage` (L286), `#pagerLiveStatus` (L287), `#pagerDisplay` (L289), `#favoritesScreen` (L299), `#nearbyAlertToggle` (L302), `#nearbyAlertMeta` (L302), `#nearbyAlertRadius` (L303), `#favoritesFeedback` (L305), `#favoriteGrid` (L306), `#bookingsScreen` (L309), `#bookingsFeedback` (L311), `#bookingList` (L312), `#ownerScreen` (L315), `#vopsSingleBusinessBadge` (L321), `#ownerTruckSelect` (L322), `#ownerLogo` (L327), `#vopsIdentityKicker` (L329), `#ownerTitle` (L330), `#ownerSubtitle` (L331), `#ownerStatusPill` (L335), `#ownerModeBanner` (L340), `#ownerFeedback` (L341), `#vendorOpsTabs` (L343), `#vopsTabBtnToday` (L344), `#vopsTabBtnSchedule` (L347), `#vopsTabBtnCustomers` (L350), `#vopsCustomersBadge` (L352), `#vopsTabBtnBusiness` (L354), `#vopsPanelToday` (L360), `#vopsSyncBanner` (L361), `#vopsTodayServiceCard` (L363), `#vopsTodayDateLabel` (L365), `#vopsLiveStateBadge` (L366), `#vopsTodayHeadline` (L368), `#vopsTodayLead` (L369), `#vopsActiveDetails` (L370), `#vopsPrimaryActionArea` (L371), `#vopsPrimaryCheckinBtn` (L372), `#vopsLiveControlsArea` (L374), `#vopsTodayHoursCard` (L378), `#vopsTodayHoursValue` (L382), `#vopsEditTodayHoursBtn` (L384), `#vopsTodayHoursSub` (L386), `#vopsShortcutPager` (L392), `#vopsShortcutPagerMeta` (L396), `#vopsShortcutInquiries` (L399), `#vopsShortcutInquiriesMeta` (L403), `#vopsListingPreviewCard` (L410), `#vopsOpenFullPreviewBtn` (L416), `#vopsCanonicalCardMount` (L419), `#vopsLegacyLocationDisclosure` (L422), `#ownerPinEmoji` (L427), `#ownerLocation` (L428), `#ownerLat` (L430), `#ownerLng` (L431), `#ownerLocationTtl` (L433), `#ownerUpdateLocationBtn` (L434), `#ownerLocationMsg` (L435), `#vopsPanelSchedule` (L441), `#vopsDatedScheduleCard` (L443), `#vopsScheduleSavedChips` (L447), `#ownerScheduleDate` (L448), `#vopsScheduleLocation` (L449), `#ownerScheduleWeekday` (L450), `#ownerOpensAt` (L450), `#ownerClosesAt` (L450), `#ownerIsOpen` (L451), `#vopsScheduleBlockCatering` (L452), `#ownerSaveScheduleBtn` (L453), `#ownerScheduleMsg` (L454), `#ownerScheduleList` (L455), `#vopsSavedLocationsCard` (L458), `#vopsAddSavedSpotToggleBtn` (L464), `#vopsSavedSpotForm` (L467), `#vopsSavedSpotEditId` (L468), `#vopsSavedSpotLabel` (L469), `#vopsSavedSpotAddress` (L470), `#vopsSavedSpotNote` (L471), `#vopsSavedSpotOpens` (L473), `#vopsSavedSpotCloses` (L474), `#vopsSavedSpotLat` (L479), `#vopsSavedSpotLng` (L480), `#vopsSavedSpotMsg` (L484), `#vopsSavedSpotSaveBtn` (L486), `#vopsSavedSpotsList` (L490), `#vopsWeeklyHoursCard` (L493), `#vopsCopyMonWeekdaysBtn` (L499), `#vopsWeeklyHoursRows` (L502), `#vopsWeeklyHoursMsg` (L503), `#vopsSaveWeeklyHoursBtn` (L505), `#vopsCateringAvailabilityCard` (L509), `#vopsCateringStatusLabel` (L515), `#vopsCateringStatusSub` (L516), `#vopsCateringGlobalToggle` (L518), `#vopsCateringMsg` (L520), `#vopsPanelCustomers` (L526), `#vopsPagerOwnerCard` (L528), `#kitchenPanel` (L537), `#pagerCreateForm` (L538), `#vopsPagerVendorField` (L540), `#pagerVendor` (L540), `#pagerTicket` (L541), `#pagerCreateButton` (L543), `#kitchenMessage` (L545), `#kitchenQueue` (L546), `#vopsInquiriesCard` (L554), `#ownerRequestCount` (L558), `#statTotalRequests` (L567), `#statPendingRequests` (L568), `#statAcceptedRequests` (L569), `#vopsStaffInquiryNotice` (L571), `#ownerRequests` (L572), `#vopsCustomersMarketingHost` (L575), `#ownerMarketingCard` (L576), `#ownerMarketingPanel` (L584), `#vopsPanelBusiness` (L591), `#vopsBusinessGrid` (L592), `#vopsBusinessProfileCard` (L593), `#vopsBusinessSummary` (L596), `#ownerEditProfileBtn` (L597), `#ownerEditProfileSub` (L597), `#ownerPhotoGrid` (L606), `#ownerPhotoMsg` (L611), `#ownerModerationCard` (L614), `#communityModeration` (L619), `#welcomeScreen` (L626), `#welcomeHeading` (L630), `#welcomeCustomerBtn` (L633), `#welcomeVendorBtn` (L641), `#welcomeRememberChoice` (L651), `#welcomeJustBrowseBtn` (L658), `#welcomeSignInLink` (L659), `#welcomeFeedbackMsg` (L661), `#vendorIntroScreen` (L666), `#viBackToBrowseBtn` (L669), `#viRememberedBadge` (L670), `#viForgetPrefBtn` (L672), `#vendorIntroHeading` (L677), `#viCapabilitiesList` (L679), `#viOnboardingPausedNotice` (L688), `#viListingPickerWrap` (L689), `#viListingSearch` (L692), `#viListingSelect` (L693), `#viClaimBusinessBtn` (L699), `#viAddBusinessBtn` (L700), `#viManageSignInLink` (L703), `#viJustExploreBtn` (L704), `#profileScreen` (L710), `#customerProfileRoot` (L711), `#detailModal` (L724), `#detailContent` (L724), `#bookingModal` (L725), `#bookingModalTitle` (L726), `#bookingTruckLabel` (L726), `#bookingAuthNotice` (L728), `#bookingTruck` (L729), `#eventType` (L734), `#eventDate` (L735), `#guestCount` (L735), `#eventLocation` (L736), `#eventNote` (L736), `#bookingError` (L737), `#bookingSubmitBtn` (L738), `#ownerProfileModal` (L740), `#ownerProfileModalTitle` (L741), `#ownerProfileName` (L742), `#ownerProfileCuisine` (L743), `#ownerProfileBio` (L744), `#ownerAcceptingBookings` (L745), `#ownerProfileError` (L746), `#ownerProfileSaveBtn` (L747), `#distanceModal` (L749), `#distanceModalTitle` (L749), `#distanceRange` (L749), `#rangeValue` (L749), `#areaModal` (L750), `#areaModalTitle` (L750), `#areaUseLocationBtn` (L750), `#areaAllSonomaBtn` (L750), `#vendorCheckinModal` (L751), `#vopsCheckinForm` (L752), `#vopsCheckinEyebrow` (L755), `#vopsCheckinModalTitle` (L756), `#vopsCheckinSubtitle` (L757), `#vopsQuickSpotPickers` (L761), `#vopsUseGpsBtn` (L762), `#vopsGpsStatusMsg` (L763), `#vopsCheckinLocation` (L766), `#vopsCoordConfirmBar` (L768), `#vopsCheckinMapWrap` (L769), `#vopsCheckinMiniMap` (L770), `#vopsHoursProvenanceNote` (L778), `#vopsModeServingNow` (L781), `#vopsModeOpeningLater` (L782), `#vopsCheckinOpens` (L785), `#vopsCheckinCloses` (L786), `#vopsExpirySummaryText` (L793), `#vopsRememberSection` (L796), `#vopsCheckinRemember` (L799), `#vopsRememberLabelWrap` (L801), `#vopsCheckinSaveLabel` (L803), `#vopsCheckinOptionalDetails` (L808), `#vopsCheckinNote` (L812), `#vopsCheckinPlaceSearch` (L821), `#vopsSpotSearchResults` (L823), `#vopsCheckinExpiryMode` (L826), `#vopsAdvancedCoordsDetails` (L835), `#vopsCheckinLat` (L838), `#vopsCheckinLng` (L839), `#vopsCheckinError` (L846), `#vopsPublishCheckinBtn` (L847), `#vendorHoursModal` (L852), `#vopsHoursModalTitle` (L856), `#vopsQuickOpens` (L859), `#vopsQuickCloses` (L860), `#vopsQuickHoursError` (L866), `#vopsSaveQuickHoursBtn` (L867), `#vendorEndServiceModal` (L871), `#vopsEndModalTitle` (L875), `#vopsEndServiceError` (L877), `#vopsConfirmEndServiceBtn` (L879), `#toast` (L885)
 
 ## HTML Document: [public/login.html](../../../public/login.html)
 
@@ -377,22 +379,22 @@
 | `cookie` | `<dynamic>` | `write` | `public/role-experience.js:L83` |
 | `cookie` | `truckly_debug_role` | `write` | `scripts/dev-workbench/debug-admin.js:L123` |
 | `localStorage` | `<constant_or_var>` | `getItem, removeItem, setItem` | `public/app.js:L108`, `public/app.js:L128`, `scripts/dev-workbench/debug-admin.js:L13`, `scripts/dev-workbench/debug-admin.js:L21` |
-| `localStorage` | `truckly_bookings` | `removeItem` | `public/app.js:L1931`, `public/app.js:L1999`, `public/auth-client.js:L24` |
+| `localStorage` | `truckly_bookings` | `removeItem` | `public/app.js:L2091`, `public/app.js:L2159`, `public/auth-client.js:L24` |
 | `localStorage` | `truckly_catalog` | `removeItem` | `public/app.js:L424` |
-| `localStorage` | `truckly_catalog_v2` | `safeJSON, setItem` | `public/app.js:L425`, `public/app.js:L993` |
-| `localStorage` | `truckly_favs` | `removeItem, safeJSON, safeStorageSet` | `public/app.js:L1842`, `public/app.js:L1848`, `public/app.js:L1928`, `public/app.js:L2000` |
-| `localStorage` | `truckly_favs_scope` | `getItem, removeItem, safeStorageSet` | `public/app.js:L1819`, `public/app.js:L1843`, `public/app.js:L1849`, `public/app.js:L1926` |
+| `localStorage` | `truckly_catalog_v2` | `safeJSON, setItem` | `public/app.js:L425`, `public/app.js:L996` |
+| `localStorage` | `truckly_favs` | `removeItem, safeJSON, safeStorageSet` | `public/app.js:L2002`, `public/app.js:L2008`, `public/app.js:L2088`, `public/app.js:L2160` |
+| `localStorage` | `truckly_favs_scope` | `getItem, removeItem, safeStorageSet` | `public/app.js:L1979`, `public/app.js:L2003`, `public/app.js:L2009`, `public/app.js:L2086` |
 | `localStorage` | `truckly_guide_passport_v1` | `getItem, removeItem, setItem` | `public/exploration-client.js:L644`, `public/exploration-client.js:L695`, `public/exploration-client.js:L697` |
-| `localStorage` | `truckly_notify` | `removeItem, safeJSON, safeStorageSet, setItem` | `public/app.js:L2002`, `public/app.js:L2269`, `public/app.js:L2291`, `public/app.js:L2325` |
-| `localStorage` | `truckly_owner_profile` | `removeItem, safeJSON, safeStorageSet` | `public/app.js:L2004`, `public/app.js:L3116`, `public/app.js:L3941`, `public/auth-client.js:L29` |
-| `localStorage` | `truckly_owner_schedule` | `removeItem, safeJSON, safeStorageSet` | `public/app.js:L2005`, `public/app.js:L3124`, `public/app.js:L3834`, `public/auth-client.js:L30` |
-| `localStorage` | `truckly_owner_truck_id` | `getItem, removeItem, setItem` | `public/app.js:L2003`, `public/app.js:L3109`, `public/app.js:L3312`, `public/auth-client.js:L28` |
+| `localStorage` | `truckly_notify` | `removeItem, safeJSON, safeStorageSet, setItem` | `public/app.js:L2162`, `public/app.js:L2429`, `public/app.js:L2451`, `public/app.js:L2485` |
+| `localStorage` | `truckly_owner_profile` | `removeItem, safeJSON, safeStorageSet` | `public/app.js:L2164`, `public/app.js:L3276`, `public/app.js:L4101`, `public/auth-client.js:L29` |
+| `localStorage` | `truckly_owner_schedule` | `removeItem, safeJSON, safeStorageSet` | `public/app.js:L2165`, `public/app.js:L3284`, `public/app.js:L3994`, `public/auth-client.js:L30` |
+| `localStorage` | `truckly_owner_truck_id` | `getItem, removeItem, setItem` | `public/app.js:L2163`, `public/app.js:L3269`, `public/app.js:L3472`, `public/auth-client.js:L28` |
 | `localStorage` | `truckly_pager_subs_v1` | `getItem, setItem` | `public/pager.js:L21`, `public/pager.js:L42` |
 | `sessionStorage` | `biteshark_admin_viewpoint_v1` | `getItem, removeItem, setItem` | `public/admin.js:L319`, `public/admin.js:L320`, `public/auth-client.js:L23`, `public/role-experience.js:L1207` |
 | `sessionStorage` | `biteshark_pending_invite_v1` | `getItem, removeItem, setItem` | `public/admin.js:L5123`, `public/role-experience.js:L100`, `public/role-experience.js:L92`, `public/role-experience.js:L96` |
 | `sessionStorage` | `bs_support_draft_v1` | `getItem, removeItem, setItem` | `public/admin.js:L5122`, `public/auth-client.js:L22`, `public/role-experience.js:L106`, `public/role-experience.js:L109` |
 
-## CSS Stylesheets, Custom Properties & Responsive Breakpoints (22)
+## CSS Stylesheets, Custom Properties & Responsive Breakpoints (23)
 
 | Stylesheet | Custom Properties Defined | Media Queries | `!important` Declarations |
 |---|---:|---:|---:|
@@ -406,6 +408,7 @@
 | [public/guide-passport.css](../../../public/guide-passport.css) | 2 | 4 | 2 |
 | [public/layout-polish.css](../../../public/layout-polish.css) | 5 | 3 | 0 |
 | [public/local-guides.css](../../../public/local-guides.css) | 4 | 4 | 2 |
+| [public/map-cards.css](../../../public/map-cards.css) | 0 | 1 | 1 |
 | [public/mobile-scroll-fix.css](../../../public/mobile-scroll-fix.css) | 2 | 5 | 17 |
 | [public/neighborhood.css](../../../public/neighborhood.css) | 18 | 3 | 0 |
 | [public/pager-experience.css](../../../public/pager-experience.css) | 0 | 2 | 1 |
