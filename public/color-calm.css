@@ -592,6 +592,123 @@ body{background:var(--cream);color:var(--ink)}
  #neighborhoodHeading{max-width:100%;text-wrap:balance}
  #communityScreen .community-head h1,#guidesScreen .guides-hero h1{text-wrap:balance}
 }
+/* Map markers: compact named pill with bottom-center geographic anchor and 44px mobile touch target */
+.truck-pin-icon{
+  background:none;
+  border:0;
+  width:0!important;
+  height:0!important;
+  overflow:visible;
+}
+.truck-pin-icon:focus{
+  outline:none;
+}
+.truck-pin-icon:focus-visible{
+  outline:none!important;
+}
+.truck-pin-icon:focus-visible .truck-pin{
+  outline:3px solid var(--trk-green);
+  outline-offset:2px;
+}
+.truck-pin{
+  position:absolute;
+  left:0;
+  top:0;
+  transform:translate(-50%,calc(-100% - 6px));
+  height:auto;
+  min-height:40px;
+  min-width:96px;
+  max-width:176px;
+  padding:4px 10px 4px 5px;
+  border:2px solid var(--trk-paper);
+  border-radius:999px;
+  background:var(--trk-paper);
+  color:var(--ink);
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  box-shadow:0 4px 12px rgba(21,34,29,0.24),0 0 0 1px rgba(35,75,58,0.22);
+  white-space:nowrap;
+  cursor:pointer;
+  box-sizing:border-box;
+}
+.truck-pin::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:100%;
+  transform:translateX(-50%);
+  border:6px solid transparent;
+  border-top-color:var(--trk-paper);
+  pointer-events:none;
+}
+.truck-pin .truck-pin-emoji{
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:var(--pin,#d8e3d5);
+  font-size:15px;
+  line-height:1;
+}
+.truck-pin-text{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  gap:1px;
+  line-height:1.15;
+  text-align:left;
+}
+.truck-pin-name{
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  color:var(--ink);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  max-width:124px;
+}
+.truck-pin-status{
+  display:block;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:0.02em;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.truck-pin-status.is-open{
+  color:#1b5e3f;
+}
+.truck-pin-status.is-est{
+  color:#8a5300;
+}
+.truck-pin-status.is-closed{
+  color:#9a2c24;
+}
+.truck-pin-status.is-unknown{
+  color:var(--muted);
+}
+.truck-pin.selected{
+  background:var(--trk-green);
+  color:var(--trk-paper);
+  border-color:var(--trk-paper);
+  max-width:232px;
+  box-shadow:0 6px 18px rgba(21,34,29,0.34),0 0 0 2px var(--trk-green);
+}
+.truck-pin.selected::after{
+  border-top-color:var(--trk-green);
+}
+.truck-pin.selected .truck-pin-name{
+  color:var(--trk-paper);
+  max-width:180px;
+}
+.truck-pin.selected .truck-pin-status{
+  color:#e6f2e8;
+}
+
 /* Map resilience, visible attribution, and accessible outage fallback controls */
 .sr-only{
   position:absolute;width:1px;height:1px;padding:0;margin:-1px;
@@ -682,6 +799,21 @@ body{background:var(--cream);color:var(--ink)}
   font-weight:600;
 }
 @media(max-width:749px){
+  .truck-pin{
+    min-height:44px;
+    max-width:156px;
+    padding:5px 9px 5px 6px;
+  }
+  .truck-pin-name{
+    max-width:104px;
+    font-size:11.5px;
+  }
+  .truck-pin.selected{
+    max-width:212px;
+  }
+  .truck-pin.selected .truck-pin-name{
+    max-width:160px;
+  }
   #discoverScreen:not(.list-mode) .mode-switch{
     bottom:44px;
   }

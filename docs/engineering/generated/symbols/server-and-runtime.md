@@ -5,7 +5,7 @@
 > - **Repository**: `https://github.com/yamanalmasaleha-png/trukly-`
 > - **Provenance Mode**: `committed_source_digest` *(branch/detached-HEAD invariant; commit-bound runs use `npm run registry:scan -- --include-timestamp`)*
 > - **Generator**: `biteshark-code-registry@2.0.0` (`biteshark.code-registry.v2`)
-> - **Source Analysis Digest**: `04a4fb94035f1c8cef4cf992b6fecb5f051b51bd3f60b4cfc5398ce4844a6897`
+> - **Source Analysis Digest**: `bbd275eda279dd0217d5763f72c4785b1c9df7f43cb422513b4981812573220c`
 > - **Analysis Scope & Limits**: Static AST, HTML, CSS, and SQL analysis without executing application modules. Relationships distinguish confirmed_static, documented_wrapper, inferred_candidate, and dynamic_unresolved; static analysis does not prove runtime behavioral correctness.
 
 - [← Back to Symbol & Module Index](../SYMBOL-INDEX.md)
@@ -19,8 +19,8 @@
 | Symbol | Kind | Exported | Parameters (Observed Basis) | Returns / Throws | Confirmed Callers (Inferred in italics) | Contracts | Lines |
 |---|---|---|---|---|---|---|---|
 | `configureStandaloneAdapter` | `function` | Yes | `({ db, getUser }: object)` | `void_or_implicit` | `server/app.js:createStandaloneServer` | — | [packages/runtime-adapter/index.js:L13](../../../../packages/runtime-adapter/index.js#L13) |
-| `bindVerifiedRequestUser` | `function` | Yes | `(req: unknown, user: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L560C35`, `server/customer-profile-routes.js:handlePublicSharedPageRequest`, `server/customer-profile-routes.js:handlePublicSharedPhotoRequest` | — | [packages/runtime-adapter/index.js:L23](../../../../packages/runtime-adapter/index.js#L23) |
-| `runWithRequestContext` | `function` | Yes | `(context: unknown, fn: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [packages/runtime-adapter/index.js:L47](../../../../packages/runtime-adapter/index.js#L47) |
+| `bindVerifiedRequestUser` | `function` | Yes | `(req: unknown, user: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L562C35`, `server/customer-profile-routes.js:handlePublicSharedPageRequest`, `server/customer-profile-routes.js:handlePublicSharedPhotoRequest` | — | [packages/runtime-adapter/index.js:L23](../../../../packages/runtime-adapter/index.js#L23) |
+| `runWithRequestContext` | `function` | Yes | `(context: unknown, fn: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [packages/runtime-adapter/index.js:L47](../../../../packages/runtime-adapter/index.js#L47) |
 | `getActiveRequestContext` | `function` | Yes | `()` | `sync_value` | — | — | [packages/runtime-adapter/index.js:L51](../../../../packages/runtime-adapter/index.js#L51) |
 | `resolveActiveDb` | `function` | No | `()` | `sync_value (throws: thrown_value)` | `packages/runtime-adapter/index.js:db.connect`, `packages/runtime-adapter/index.js:db.query`, `packages/runtime-adapter/index.js:db.transaction` | — | [packages/runtime-adapter/index.js:L55](../../../../packages/runtime-adapter/index.js#L55) |
 | `db.query` | `object_method` | No | `(text: unknown, params: unknown)` | `sync_value` | — | — | [packages/runtime-adapter/index.js:L67](../../../../packages/runtime-adapter/index.js#L67) |
@@ -36,7 +36,7 @@
 
 | Symbol | Kind | Exported | Parameters (Observed Basis) | Returns / Throws | Confirmed Callers (Inferred in italics) | Contracts | Lines |
 |---|---|---|---|---|---|---|---|
-| `isGovernanceApiPath` | `function` | Yes | `(pathname: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/admin-routes.js:L190](../../../../server/admin-routes.js#L190) |
+| `isGovernanceApiPath` | `function` | Yes | `(pathname: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/admin-routes.js:L190](../../../../server/admin-routes.js#L190) |
 | `maskEmail` | `function` | No | `(email: unknown)` | `sync_value` | `server/admin-routes.js:handleGovernanceApiRequest>anon@L1052C49`, `server/admin-routes.js:handleGovernanceApiRequest>anon@L4332C49>anon@L4410C27`, `server/admin-routes.js:handleGovernanceApiRequest>anon@L5702C49>anon@L5717C45`, `server/admin-routes.js:handleGovernanceApiRequest>anon@L5702C49>formatAdminIssueRow` (+2) | — | [server/admin-routes.js:L200](../../../../server/admin-routes.js#L200) |
 | `validateIsoCalendarDate` | `function` | No | `(raw: unknown, { allowFuture }: object)` | `sync_value` | `server/admin-routes.js:handleGovernanceApiRequest` | — | [server/admin-routes.js:L228](../../../../server/admin-routes.js#L228) |
 | `serializeReadinessItemForActor` | `function` | No | `(row: unknown, actorRole: unknown, historyRows: array)` | `sync_value` | `server/admin-routes.js:handleGovernanceApiRequest>anon@L6782C49>anon@L6878C24`, `server/admin-routes.js:handleGovernanceApiRequest>anon@L6928C53`, `server/admin-routes.js:handleGovernanceApiRequest>anon@L7065C53` | — | [server/admin-routes.js:L253](../../../../server/admin-routes.js#L253) |
@@ -48,7 +48,7 @@
 | `recordAndDispatchSupportNotification` | `function` | No | `({ dbAdapter, issueId, ticketNumber, recipientUserId, recipientEmail, eventKind, dedupeKey, statusLabel, isCritical }: object)` | `async -> promise (throws: thrown_value)` | `server/admin-routes.js:handleGovernanceApiRequest` | — | [server/admin-routes.js:L488](../../../../server/admin-routes.js#L488) |
 | `recordAndDispatchSupportNotification>anon@L510C37` | `anonymous_function` | No | `(tx: unknown)` | `async -> promise` | — | — | [server/admin-routes.js:L510](../../../../server/admin-routes.js#L510) |
 | `recordAndDispatchSupportNotification>anon@L564C37` | `anonymous_function` | No | `(tx: unknown)` | `async -> promise` | — | — | [server/admin-routes.js:L564](../../../../server/admin-routes.js#L564) |
-| `handleGovernanceApiRequest` | `function` | Yes | `({ pathname, method, req, query, body, dbAdapter, sendJson, rawRes }: object)` | `async -> promise (throws: thrown_value)` | `server/app.js:createStandaloneServer>anon@L560C35>anon@L999C10>anon@L1008C14` | [CTR-SUPPORT-TICKETS](../CONTRACTS-CATALOG.md) | [server/admin-routes.js:L612](../../../../server/admin-routes.js#L612) |
+| `handleGovernanceApiRequest` | `function` | Yes | `({ pathname, method, req, query, body, dbAdapter, sendJson, rawRes }: object)` | `async -> promise (throws: thrown_value)` | `server/app.js:createStandaloneServer>anon@L562C35>anon@L1001C10>anon@L1010C14` | [CTR-SUPPORT-TICKETS](../CONTRACTS-CATALOG.md) | [server/admin-routes.js:L612](../../../../server/admin-routes.js#L612) |
 | `handleGovernanceApiRequest>anon@L682C50` | `anonymous_function` | No | `(tx: unknown)` | `async -> promise` | — | — | [server/admin-routes.js:L682](../../../../server/admin-routes.js#L682) |
 | `handleGovernanceApiRequest>anon@L793C24` | `anonymous_function` | No | `()` | `sync_value` | — | — | [server/admin-routes.js:L793](../../../../server/admin-routes.js#L793) |
 | `handleGovernanceApiRequest>anon@L871C39` | `anonymous_function` | No | `(tx: unknown)` | `async -> promise (throws: thrown_value)` | — | — | [server/admin-routes.js:L871](../../../../server/admin-routes.js#L871) |
@@ -129,46 +129,46 @@
 
 | Symbol | Kind | Exported | Parameters (Observed Basis) | Returns / Throws | Confirmed Callers (Inferred in italics) | Contracts | Lines |
 |---|---|---|---|---|---|---|---|
-| `safeDecodeSegment` | `function` | No | `(raw: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/app.js:L131](../../../../server/app.js#L131) |
-| `escapeHtml` | `function` | No | `(raw: unknown)` | `sync_value` | `server/app.js:renderAdminAccessDeniedHtml` | — | [server/app.js:L139](../../../../server/app.js#L139) |
-| `sanitizeLoggedRequestPath` | `function` | No | `(pathname: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/app.js:L148](../../../../server/app.js#L148) |
-| `renderProfileFeatureDisabledHtml` | `function` | No | `()` | `sync_value` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/app.js:L160](../../../../server/app.js#L160) |
-| `renderAdminAccessDeniedHtml` | `function` | No | `(userEmail: unknown, roleLabels: array)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/app.js:L193](../../../../server/app.js#L193) |
-| `parseActOnBehalfHeaders` | `function` | No | `(req: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/app.js:L234](../../../../server/app.js#L234) |
-| `applyBaselineSecurityHeaders` | `function` | No | `(res: unknown)` | `void_or_implicit` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/app.js:L261](../../../../server/app.js#L261) |
-| `appendSetCookie` | `function` | No | `(res: unknown, cookieValue: unknown)` | `void_or_implicit` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/app.js:L268](../../../../server/app.js#L268) |
-| `isIntentionalMaintenanceResponse` | `function` | No | `(statusCode: unknown, payload: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L560C35>res.__bsDiagHook` | — | [server/app.js:L280](../../../../server/app.js#L280) |
-| `sendJsonResponse` | `function` | No | `(res: unknown, statusCode: unknown, payload: unknown, extraHeaders: object)` | `void_or_implicit` | `server/app.js:createHandlerResponseAdapter>json`, `server/app.js:createHandlerResponseAdapter>send`, `server/app.js:createStandaloneServer>anon@L560C35`, `server/app.js:createStandaloneServer>anon@L560C35>anon@L1240C32` (+5) | — | [server/app.js:L288](../../../../server/app.js#L288) |
-| `createHandlerResponseAdapter` | `function` | No | `(rawRes: unknown, govState: null_or_object)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/app.js:L309](../../../../server/app.js#L309) |
-| `createHandlerResponseAdapter>setHeader` | `object_method` | No | `(name: unknown, value: unknown)` | `sync_value` | — | — | [server/app.js:L312](../../../../server/app.js#L312) |
-| `createHandlerResponseAdapter>getHeader` | `object_method` | No | `(name: unknown)` | `sync_value` | — | — | [server/app.js:L318](../../../../server/app.js#L318) |
-| `createHandlerResponseAdapter>status` | `object_method` | No | `(code: unknown)` | `sync_value` | — | — | [server/app.js:L321](../../../../server/app.js#L321) |
-| `createHandlerResponseAdapter>json` | `object_method` | No | `(payload: unknown)` | `sync_value` | — | — | [server/app.js:L326](../../../../server/app.js#L326) |
-| `createHandlerResponseAdapter>send` | `object_method` | No | `(payload: unknown)` | `sync_value` | — | — | [server/app.js:L343](../../../../server/app.js#L343) |
-| `createHandlerResponseAdapter>end` | `object_method` | No | `(chunk: unknown)` | `sync_value` | — | — | [server/app.js:L363](../../../../server/app.js#L363) |
-| `BodyParseError.constructor` | `constructor` | No | `(status: unknown, code: unknown, message: unknown)` | `void_or_implicit` | — | — | [server/app.js:L373](../../../../server/app.js#L373) |
-| `readBoundedJsonBody` | `function` | No | `(req: unknown, maxBytes: unknown)` | `async -> promise (throws: BodyParseError)` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/app.js:L380](../../../../server/app.js#L380) |
-| `parseQueryObject` | `function` | No | `(searchParams: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/app.js:L417](../../../../server/app.js#L417) |
-| `resolveSafePublicFile` | `function` | No | `(realPublicRoot: unknown, rawPathname: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/app.js:L431](../../../../server/app.js#L431) |
-| `readSafeSecurityFlag` | `function` | No | `(suffix: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/app.js:L506](../../../../server/app.js#L506) |
-| `createStandaloneServer` | `function` | Yes | `({ dbAdapter, publicDir, releaseSha, trustProxy, maxJsonBytes, logger }: object)` | `sync_value (throws: Error)` | `server/index.js:main` | — | [server/app.js:L514](../../../../server/app.js#L514) |
-| `createStandaloneServer>anon@L518C16` | `anonymous_function` | No | `()` | `sync_value` | — | — | [server/app.js:L518](../../../../server/app.js#L518) |
-| `createStandaloneServer>getUser` | `object_method` | No | `(req: unknown)` | `async -> promise` | — | — | [server/app.js:L536](../../../../server/app.js#L536) |
-| `createStandaloneServer>anon@L542C27` | `anonymous_function` | No | `()` | `sync_value` | — | — | [server/app.js:L542](../../../../server/app.js#L542) |
-| `createStandaloneServer>anon@L560C35` | `anonymous_function` | No | `(req: unknown, res: unknown)` | `async -> promise` | — | — | [server/app.js:L560](../../../../server/app.js#L560) |
-| `createStandaloneServer>anon@L560C35>res.__bsDiagHook` | `arrow_function` | No | `(statusCode: unknown, payload: unknown, extraHeaders: object)` | `async -> promise` | — | — | [server/app.js:L605](../../../../server/app.js#L605) |
-| `createStandaloneServer>anon@L560C35>anon@L999C10` | `anonymous_function` | No | `()` | `sync_value` | — | — | [server/app.js:L999](../../../../server/app.js#L999) |
-| `createStandaloneServer>anon@L560C35>anon@L999C10>anon@L1008C14` | `anonymous_function` | No | `()` | `sync_value` | — | — | [server/app.js:L1008](../../../../server/app.js#L1008) |
-| `createStandaloneServer>anon@L560C35>anon@L999C10>anon@L1008C14>sendJson` | `object_method` | No | `(status: unknown, payload: unknown, headers: unknown)` | `sync_value` | — | — | [server/app.js:L1016](../../../../server/app.js#L1016) |
-| `createStandaloneServer>anon@L560C35>anon@L1240C32` | `anonymous_function` | No | `()` | `void_or_implicit` | — | — | [server/app.js:L1240](../../../../server/app.js#L1240) |
-| `createStandaloneServer>anon@L560C35>anon@L1336C32` | `anonymous_function` | No | `()` | `void_or_implicit` | — | — | [server/app.js:L1336](../../../../server/app.js#L1336) |
-| `createStandaloneServer>anon@L560C35>anon@L1354C34` | `anonymous_function` | No | `()` | `sync_value` | — | — | [server/app.js:L1354](../../../../server/app.js#L1354) |
-| `createStandaloneServer>anon@L560C35>anon@L1399C32` | `anonymous_function` | No | `()` | `void_or_implicit` | — | — | [server/app.js:L1399](../../../../server/app.js#L1399) |
-| `createStandaloneServer>anon@L560C35>anon@L1489C29` | `anonymous_function` | No | `()` | `void_or_implicit` | — | — | [server/app.js:L1489](../../../../server/app.js#L1489) |
-| `createStandaloneServer>anon@L560C35>anon@L1513C29` | `anonymous_function` | No | `()` | `void_or_implicit` | — | — | [server/app.js:L1513](../../../../server/app.js#L1513) |
-| `createStandaloneServer>closeGracefully` | `function` | No | `(timeoutMs: number)` | `async -> promise` | — | — | [server/app.js:L1555](../../../../server/app.js#L1555) |
-| `createStandaloneServer>closeGracefully>anon@L1559C22` | `anonymous_function` | No | `(resolve: unknown)` | `void_or_implicit` | — | — | [server/app.js:L1559](../../../../server/app.js#L1559) |
-| `createStandaloneServer>closeGracefully>anon@L1559C22>anon@L1560C31` | `anonymous_function` | No | `()` | `void_or_implicit` | — | — | [server/app.js:L1560](../../../../server/app.js#L1560) |
+| `safeDecodeSegment` | `function` | No | `(raw: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/app.js:L133](../../../../server/app.js#L133) |
+| `escapeHtml` | `function` | No | `(raw: unknown)` | `sync_value` | `server/app.js:renderAdminAccessDeniedHtml` | — | [server/app.js:L141](../../../../server/app.js#L141) |
+| `sanitizeLoggedRequestPath` | `function` | No | `(pathname: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/app.js:L150](../../../../server/app.js#L150) |
+| `renderProfileFeatureDisabledHtml` | `function` | No | `()` | `sync_value` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/app.js:L162](../../../../server/app.js#L162) |
+| `renderAdminAccessDeniedHtml` | `function` | No | `(userEmail: unknown, roleLabels: array)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/app.js:L195](../../../../server/app.js#L195) |
+| `parseActOnBehalfHeaders` | `function` | No | `(req: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/app.js:L236](../../../../server/app.js#L236) |
+| `applyBaselineSecurityHeaders` | `function` | No | `(res: unknown)` | `void_or_implicit` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/app.js:L263](../../../../server/app.js#L263) |
+| `appendSetCookie` | `function` | No | `(res: unknown, cookieValue: unknown)` | `void_or_implicit` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/app.js:L270](../../../../server/app.js#L270) |
+| `isIntentionalMaintenanceResponse` | `function` | No | `(statusCode: unknown, payload: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L562C35>res.__bsDiagHook` | — | [server/app.js:L282](../../../../server/app.js#L282) |
+| `sendJsonResponse` | `function` | No | `(res: unknown, statusCode: unknown, payload: unknown, extraHeaders: object)` | `void_or_implicit` | `server/app.js:createHandlerResponseAdapter>json`, `server/app.js:createHandlerResponseAdapter>send`, `server/app.js:createStandaloneServer>anon@L562C35`, `server/app.js:createStandaloneServer>anon@L562C35>anon@L1001C10>anon@L1010C14>sendJson` (+5) | — | [server/app.js:L290](../../../../server/app.js#L290) |
+| `createHandlerResponseAdapter` | `function` | No | `(rawRes: unknown, govState: null_or_object)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/app.js:L311](../../../../server/app.js#L311) |
+| `createHandlerResponseAdapter>setHeader` | `object_method` | No | `(name: unknown, value: unknown)` | `sync_value` | — | — | [server/app.js:L314](../../../../server/app.js#L314) |
+| `createHandlerResponseAdapter>getHeader` | `object_method` | No | `(name: unknown)` | `sync_value` | — | — | [server/app.js:L320](../../../../server/app.js#L320) |
+| `createHandlerResponseAdapter>status` | `object_method` | No | `(code: unknown)` | `sync_value` | — | — | [server/app.js:L323](../../../../server/app.js#L323) |
+| `createHandlerResponseAdapter>json` | `object_method` | No | `(payload: unknown)` | `sync_value` | — | — | [server/app.js:L328](../../../../server/app.js#L328) |
+| `createHandlerResponseAdapter>send` | `object_method` | No | `(payload: unknown)` | `sync_value` | — | — | [server/app.js:L345](../../../../server/app.js#L345) |
+| `createHandlerResponseAdapter>end` | `object_method` | No | `(chunk: unknown)` | `sync_value` | — | — | [server/app.js:L365](../../../../server/app.js#L365) |
+| `BodyParseError.constructor` | `constructor` | No | `(status: unknown, code: unknown, message: unknown)` | `void_or_implicit` | — | — | [server/app.js:L375](../../../../server/app.js#L375) |
+| `readBoundedJsonBody` | `function` | No | `(req: unknown, maxBytes: unknown)` | `async -> promise (throws: BodyParseError)` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/app.js:L382](../../../../server/app.js#L382) |
+| `parseQueryObject` | `function` | No | `(searchParams: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/app.js:L419](../../../../server/app.js#L419) |
+| `resolveSafePublicFile` | `function` | No | `(realPublicRoot: unknown, rawPathname: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/app.js:L433](../../../../server/app.js#L433) |
+| `readSafeSecurityFlag` | `function` | No | `(suffix: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/app.js:L508](../../../../server/app.js#L508) |
+| `createStandaloneServer` | `function` | Yes | `({ dbAdapter, publicDir, releaseSha, trustProxy, maxJsonBytes, logger }: object)` | `sync_value (throws: Error)` | `server/index.js:main` | — | [server/app.js:L516](../../../../server/app.js#L516) |
+| `createStandaloneServer>anon@L520C16` | `anonymous_function` | No | `()` | `sync_value` | — | — | [server/app.js:L520](../../../../server/app.js#L520) |
+| `createStandaloneServer>getUser` | `object_method` | No | `(req: unknown)` | `async -> promise` | — | — | [server/app.js:L538](../../../../server/app.js#L538) |
+| `createStandaloneServer>anon@L544C27` | `anonymous_function` | No | `()` | `sync_value` | — | — | [server/app.js:L544](../../../../server/app.js#L544) |
+| `createStandaloneServer>anon@L562C35` | `anonymous_function` | No | `(req: unknown, res: unknown)` | `async -> promise` | — | — | [server/app.js:L562](../../../../server/app.js#L562) |
+| `createStandaloneServer>anon@L562C35>res.__bsDiagHook` | `arrow_function` | No | `(statusCode: unknown, payload: unknown, extraHeaders: object)` | `async -> promise` | — | — | [server/app.js:L607](../../../../server/app.js#L607) |
+| `createStandaloneServer>anon@L562C35>anon@L1001C10` | `anonymous_function` | No | `()` | `sync_value` | — | — | [server/app.js:L1001](../../../../server/app.js#L1001) |
+| `createStandaloneServer>anon@L562C35>anon@L1001C10>anon@L1010C14` | `anonymous_function` | No | `()` | `sync_value` | — | — | [server/app.js:L1010](../../../../server/app.js#L1010) |
+| `createStandaloneServer>anon@L562C35>anon@L1001C10>anon@L1010C14>sendJson` | `object_method` | No | `(status: unknown, payload: unknown, headers: unknown)` | `sync_value` | — | — | [server/app.js:L1018](../../../../server/app.js#L1018) |
+| `createStandaloneServer>anon@L562C35>anon@L1242C32` | `anonymous_function` | No | `()` | `void_or_implicit` | — | — | [server/app.js:L1242](../../../../server/app.js#L1242) |
+| `createStandaloneServer>anon@L562C35>anon@L1338C32` | `anonymous_function` | No | `()` | `void_or_implicit` | — | — | [server/app.js:L1338](../../../../server/app.js#L1338) |
+| `createStandaloneServer>anon@L562C35>anon@L1356C34` | `anonymous_function` | No | `()` | `sync_value` | — | — | [server/app.js:L1356](../../../../server/app.js#L1356) |
+| `createStandaloneServer>anon@L562C35>anon@L1401C32` | `anonymous_function` | No | `()` | `void_or_implicit` | — | — | [server/app.js:L1401](../../../../server/app.js#L1401) |
+| `createStandaloneServer>anon@L562C35>anon@L1491C29` | `anonymous_function` | No | `()` | `void_or_implicit` | — | — | [server/app.js:L1491](../../../../server/app.js#L1491) |
+| `createStandaloneServer>anon@L562C35>anon@L1515C29` | `anonymous_function` | No | `()` | `void_or_implicit` | — | — | [server/app.js:L1515](../../../../server/app.js#L1515) |
+| `createStandaloneServer>closeGracefully` | `function` | No | `(timeoutMs: number)` | `async -> promise` | — | — | [server/app.js:L1557](../../../../server/app.js#L1557) |
+| `createStandaloneServer>closeGracefully>anon@L1561C22` | `anonymous_function` | No | `(resolve: unknown)` | `void_or_implicit` | — | — | [server/app.js:L1561](../../../../server/app.js#L1561) |
+| `createStandaloneServer>closeGracefully>anon@L1561C22>anon@L1562C31` | `anonymous_function` | No | `()` | `void_or_implicit` | — | — | [server/app.js:L1562](../../../../server/app.js#L1562) |
 
 ## [server/customer-exploration-routes.js](../../../../server/customer-exploration-routes.js) (`module`)
 - **Imports / Dependencies**: `../lib/authz.js`, `../lib/customer-exploration.js`, `../lib/diagnostics.js`, `../lib/discovery.js`, `../lib/editorial-stories.js`, `../lib/feature-controls.js`, `../lib/photo-storage.js`, `@biteshark/runtime-adapter`
@@ -197,8 +197,8 @@
 | `sendProfileError` | `function` | No | `(sendJson: unknown, req: unknown, err: unknown)` | `sync_value` | `server/customer-profile-routes.js:handleCustomerProfileRoute` | — | [server/customer-profile-routes.js:L170](../../../../server/customer-profile-routes.js#L170) |
 | `handleCustomerProfileRoute` | `function` | Yes | `({ pathname, method, req, query, body, verifiedUser, dbAdapter, sendJson, rawRes }: object)` | `async -> promise (throws: CustomerProfileDomainError, thrown_value)` | `server/admin-routes.js:handleGovernanceApiRequest` | — | [server/customer-profile-routes.js:L192](../../../../server/customer-profile-routes.js#L192) |
 | `applyUnlistedSharedSecurityHeaders` | `function` | Yes | `(res: unknown)` | `void_or_implicit` | `server/customer-profile-routes.js:handlePublicSharedPageRequest` | — | [server/customer-profile-routes.js:L697](../../../../server/customer-profile-routes.js#L697) |
-| `handlePublicSharedPageRequest` | `function` | Yes | `({ rawToken, method, req, res, dbAdapter, viewerAuthenticated, viewerUser }: object)` | `async -> promise` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/customer-profile-routes.js:L715](../../../../server/customer-profile-routes.js#L715) |
-| `handlePublicSharedPhotoRequest` | `function` | Yes | `({ rawToken, attachmentId, method, req, res, dbAdapter, viewerUser }: object)` | `async -> promise` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/customer-profile-routes.js:L793](../../../../server/customer-profile-routes.js#L793) |
+| `handlePublicSharedPageRequest` | `function` | Yes | `({ rawToken, method, req, res, dbAdapter, viewerAuthenticated, viewerUser }: object)` | `async -> promise` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/customer-profile-routes.js:L715](../../../../server/customer-profile-routes.js#L715) |
+| `handlePublicSharedPhotoRequest` | `function` | Yes | `({ rawToken, attachmentId, method, req, res, dbAdapter, viewerUser }: object)` | `async -> promise` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/customer-profile-routes.js:L793](../../../../server/customer-profile-routes.js#L793) |
 
 ## [server/index.js](../../../../server/index.js) (`module`)
 - **Imports / Dependencies**: `../lib/env-compat.js`, `../lib/standalone-auth.js`, `./app.js`, `pg`
@@ -222,7 +222,7 @@
 | Symbol | Kind | Exported | Parameters (Observed Basis) | Returns / Throws | Confirmed Callers (Inferred in italics) | Contracts | Lines |
 |---|---|---|---|---|---|---|---|
 | `defineRoute` | `function` | No | `(pattern: unknown, mod: unknown, extra: object)` | `sync_value (throws: Error)` | `server/routes.js:<top_level>` | — | [server/routes.js:L35](../../../../server/routes.js#L35) |
-| `matchDomainApiRoute` | `function` | Yes | `(pathname: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L560C35` | — | [server/routes.js:L103](../../../../server/routes.js#L103) |
+| `matchDomainApiRoute` | `function` | Yes | `(pathname: unknown)` | `sync_value` | `server/app.js:createStandaloneServer>anon@L562C35` | — | [server/routes.js:L103](../../../../server/routes.js#L103) |
 
 ## [server/vendor-operations-routes.js](../../../../server/vendor-operations-routes.js) (`module`)
 - **Imports / Dependencies**: `../lib/authz.js`, `../lib/db-tx.js`, `../lib/diagnostics.js`, `../lib/vendor-operations.js`, `@biteshark/runtime-adapter`

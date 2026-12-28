@@ -5,7 +5,7 @@
 > - **Repository**: `https://github.com/yamanalmasaleha-png/trukly-`
 > - **Provenance Mode**: `committed_source_digest` *(branch/detached-HEAD invariant; commit-bound runs use `npm run registry:scan -- --include-timestamp`)*
 > - **Generator**: `biteshark-code-registry@2.0.0` (`biteshark.code-registry.v2`)
-> - **Source Analysis Digest**: `04a4fb94035f1c8cef4cf992b6fecb5f051b51bd3f60b4cfc5398ce4844a6897`
+> - **Source Analysis Digest**: `bbd275eda279dd0217d5763f72c4785b1c9df7f43cb422513b4981812573220c`
 > - **Analysis Scope & Limits**: Static AST, HTML, CSS, and SQL analysis without executing application modules. Relationships distinguish confirmed_static, documented_wrapper, inferred_candidate, and dynamic_unresolved; static analysis does not prove runtime behavioral correctness.
 
 - [← Back to Symbol & Module Index](../SYMBOL-INDEX.md)
@@ -170,7 +170,7 @@
 |---|---|---|---|---|---|---|---|
 | `timingSafeMatch` | `function` | No | `(a: unknown, b: unknown)` | `sync_value` | `scripts/staging-runtime-probe.js:default` | — | [scripts/staging-runtime-probe.js:L22](../../../../scripts/staging-runtime-probe.js#L22) |
 | `runWebPushCryptoSelfTest` | `function` | No | `()` | `sync_value` | `scripts/staging-runtime-probe.js:default` | — | [scripts/staging-runtime-probe.js:L29](../../../../scripts/staging-runtime-probe.js#L29) |
-| `default` | `function` | Yes | `(req: unknown, res: unknown)` | `async -> promise (throws: thrown_value)` | `server/app.js:createStandaloneServer>anon@L560C35>anon@L891C72>anon@L892C50` | — | [scripts/staging-runtime-probe.js:L56](../../../../scripts/staging-runtime-probe.js#L56) |
+| `default` | `function` | Yes | `(req: unknown, res: unknown)` | `async -> promise (throws: thrown_value)` | `server/app.js:createStandaloneServer>anon@L562C35>anon@L893C72>anon@L894C50` | — | [scripts/staging-runtime-probe.js:L56](../../../../scripts/staging-runtime-probe.js#L56) |
 | `default>anon@L93C42` | `anonymous_function` | No | `(tx: unknown)` | `async -> promise` | — | — | [scripts/staging-runtime-probe.js:L93](../../../../scripts/staging-runtime-probe.js#L93) |
 | `default>anon@L117C30` | `anonymous_function` | No | `(tx: unknown)` | `async -> promise (throws: Error)` | — | — | [scripts/staging-runtime-probe.js:L117](../../../../scripts/staging-runtime-probe.js#L117) |
 
