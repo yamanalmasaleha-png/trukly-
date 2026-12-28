@@ -1,14 +1,14 @@
 {
   "coverage_counts": {
-    "browser_globals_and_assignments": 675,
+    "browser_globals_and_assignments": 685,
     "classes": 25,
     "configuration_keys_observed": 66,
-    "confirmed_call_edges": 8985,
+    "confirmed_call_edges": 9005,
     "css_files_scanned": 22,
     "drift_findings_active": 10,
     "drift_findings_suppressed": 2,
     "feature_controls": 28,
-    "functions_and_methods": 3554,
+    "functions_and_methods": 3564,
     "html_element_ids": 670,
     "html_files_scanned": 12,
     "http_routes": 130,
@@ -16,7 +16,7 @@
     "js_files_scanned": 153,
     "js_parse_failures": 0,
     "shared_contracts": 14,
-    "significant_constants": 775,
+    "significant_constants": 776,
     "sql_migrations": 31,
     "sql_rls_policies": 72,
     "sql_tables": 60,
@@ -624,7 +624,7 @@
       "table_name": "worker_runtime_heartbeats"
     }
   ],
-  "deterministic_digest_sha256": "04a4fb94035f1c8cef4cf992b6fecb5f051b51bd3f60b4cfc5398ce4844a6897",
+  "deterministic_digest_sha256": "cb94e7c1d15bfd519ffb55cb9974a042af935c10544718188feb75a2e3144a88",
   "drift_summary": {
     "active_count": 10,
     "active_finding_ids": [
@@ -904,7 +904,7 @@
     "name": "biteshark-code-registry",
     "version": "2.0.0"
   },
-  "included_files_manifest_sha256": "42d9d5792c79b79a1a59980074bf7b07039e855325509c1a652f43ea289e7c61",
+  "included_files_manifest_sha256": "59e4195cf67f7003b9b6b1b751a717cace23c608de9ecd96cc8a2d4b70110f88",
   "modules": [
     {
       "exported_symbols": [
@@ -1981,6 +1981,7 @@
         "openOnly",
         "maxDistance",
         "selectedTruck",
+        "detailRestoreMarkerId",
         "manualAreaTown",
         "manualAreaOverridden",
         "isSignedIn",
@@ -2045,7 +2046,14 @@
         "selectedTruck",
         "foldText",
         "filtered",
+        "resolveMapPinLabel",
+        "pinStatusMeta",
+        "pinLocationConfidenceLabel",
+        "buildMapPinData",
         "pinStatusBadge",
+        "getMarkerElement",
+        "captureActiveMapMarkerId",
+        "focusMapMarkerById",
         "cardStatusInfo",
         "cardOpenBadge",
         "normalizeFocalPoint",
@@ -2080,8 +2088,10 @@
         "selectTruck",
         "selectedTruck",
         "openDetail",
+        "detailRestoreMarkerId",
         "selectedTruck",
         "closeModal",
+        "detailRestoreMarkerId",
         "initialsFromUser",
         "accountSyncState",
         "notifySyncState",
@@ -2274,7 +2284,7 @@
         "trucklyReady"
       ],
       "source_type": "script",
-      "symbol_count": 181
+      "symbol_count": 189
     },
     {
       "exported_symbols": [],
@@ -3062,14 +3072,14 @@
       "file": "tests/map-resilience-browser.e2e.cjs",
       "globals_assigned": [],
       "source_type": "script",
-      "symbol_count": 41
+      "symbol_count": 42
     },
     {
       "exported_symbols": [],
       "file": "tests/map-resilience.test.cjs",
       "globals_assigned": [],
       "source_type": "script",
-      "symbol_count": 0
+      "symbol_count": 1
     },
     {
       "exported_symbols": [],
@@ -6331,5 +6341,5 @@
     }
   ],
   "snapshot_schema_version": "biteshark.code-registry.v2",
-  "source_analysis_digest_sha256": "04a4fb94035f1c8cef4cf992b6fecb5f051b51bd3f60b4cfc5398ce4844a6897"
+  "source_analysis_digest_sha256": "cb94e7c1d15bfd519ffb55cb9974a042af935c10544718188feb75a2e3144a88"
 }

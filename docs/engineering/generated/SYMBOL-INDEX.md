@@ -5,7 +5,7 @@
 > - **Repository**: `https://github.com/yamanalmasaleha-png/trukly-`
 > - **Provenance Mode**: `committed_source_digest` *(branch/detached-HEAD invariant; commit-bound runs use `npm run registry:scan -- --include-timestamp`)*
 > - **Generator**: `biteshark-code-registry@2.0.0` (`biteshark.code-registry.v2`)
-> - **Source Analysis Digest**: `04a4fb94035f1c8cef4cf992b6fecb5f051b51bd3f60b4cfc5398ce4844a6897`
+> - **Source Analysis Digest**: `cb94e7c1d15bfd519ffb55cb9974a042af935c10544718188feb75a2e3144a88`
 > - **Analysis Scope & Limits**: Static AST, HTML, CSS, and SQL analysis without executing application modules. Relationships distinguish confirmed_static, documented_wrapper, inferred_candidate, and dynamic_unresolved; static analysis does not prove runtime behavioral correctness.
 
 ## Coverage Summary
@@ -14,11 +14,11 @@
 |---|---:|
 | JavaScript / CJS / ESM Files Scanned | 153 |
 | Parse Failures | 0 |
-| Functions, Methods & Handlers | 3554 |
+| Functions, Methods & Handlers | 3564 |
 | Classes | 25 |
-| Top-Level Constants | 775 |
-| Browser Globals & Window Registrations | 675 |
-| Confirmed Static Call Edges | 8985 |
+| Top-Level Constants | 776 |
+| Browser Globals & Window Registrations | 685 |
+| Confirmed Static Call Edges | 9005 |
 | Inferred Candidate Call Edges | 65 |
 
 > **Navigation & Exact Lookup**: Every module and symbol is listed **without truncation** in the 5 area catalogs below. For connected terminal/assistant lookups (showing callers, callees, contracts, routes, tables, and test evidence), run `npm run registry:locate -- <identifier>`.
@@ -30,7 +30,7 @@
 | [Server & Runtime Adapter (`server/`, `packages/`)](symbols/server-and-runtime.md) | 8 | 161 | 28 |
 | [Shared Backend Libraries (`lib/`)](symbols/shared-libraries.md) | 26 | 595 | 440 |
 | [Domain API Handlers (`api/`)](symbols/domain-api-handlers.md) | 30 | 63 | 91 |
-| [Browser Frontend Scripts (`public/`)](symbols/frontend-scripts.md) | 23 | 1334 | 0 |
+| [Browser Frontend Scripts (`public/`)](symbols/frontend-scripts.md) | 23 | 1342 | 0 |
 | [Operator Scripts & Code Registry Tooling (`scripts/`, `tools/`)](symbols/scripts-and-tooling.md) | 23 | 254 | 81 |
 
 ## Module Directory
@@ -103,7 +103,7 @@
 | [api/trucks/search.js](../../../api/trucks/search.js) | [domain-api-handlers.md](symbols/domain-api-handlers.md) | 3 | `access`, `methods`, `default` |
 | [public/admin-style-guide.js](../../../public/admin-style-guide.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 149 | `window.bitesharkAdminStyleGuide` |
 | [public/admin.js](../../../public/admin.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 216 | `window.location.href`, `window.location.href`, `window.location.href`, `window.location.href`, `window.location.href`, `window.location.href`, `window.inviteDraftKey`, `window.inviteDraftSig` |
-| [public/app.js](../../../public/app.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 181 | `window.activeKind`, `window.activeCuisine`, `window.activeCuisine`, `window.activeKind`, `window.trucks`, `window.catalogVersion`, `window.selectedTruck`, `window.activeTileLayer` |
+| [public/app.js](../../../public/app.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 189 | `window.activeKind`, `window.activeCuisine`, `window.activeCuisine`, `window.activeKind`, `window.trucks`, `window.catalogVersion`, `window.selectedTruck`, `window.activeTileLayer` |
 | [public/auth-client.js](../../../public/auth-client.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 12 | `window.bitesharkAuth`, `window.trucklyAuth`, `window.biteshark` |
 | [public/characters.js](../../../public/characters.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 3 | `window.applyFilters` |
 | [public/coffee-club.js](../../../public/coffee-club.js) | [frontend-scripts.md](symbols/frontend-scripts.md) | 2 | — |

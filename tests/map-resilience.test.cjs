@@ -13,6 +13,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { pathToFileURL } = require('node:url');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -249,8 +250,111 @@ const ROOT = path.resolve(__dirname, '..');
   assert(!/addEventListener\s*\(\s*['"]fetch['"]/i.test(swSource), 'sw.js must not intercept fetch or cache tiles');
   assert(!/caches\.open/i.test(swSource), 'sw.js must not open Cache Storage for map tiles');
 
+  // 8. Map marker identification, status truthfulness, location-confidence cues & XSS safety
+  const appSource = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
+  function extractFn(src, name) {
+    const start = src.indexOf(`function ${name}(`);
+    assert(start >= 0, `Expected function ${name} in public/app.js`);
+    let depth = 0;
+    let inBody = false;
+    for (let i = start; i < src.length; i += 1) {
+      const ch = src[i];
+      if (ch === '{') {
+        depth += 1;
+        inBody = true;
+      } else if (ch === '}') {
+        depth -= 1;
+        if (inBody && depth === 0) return src.slice(start, i + 1);
+      }
+    }
+    throw new Error(`Unterminated function ${name}`);
+  }
+
+  const pinCtx = vm.createContext({});
+  const extractedFns = [
+    'esc',
+    'safeThumbTint',
+    'cleanDisplayText',
+    'resolveMapPinLabel',
+    'pinStatusMeta',
+    'pinStatusBadge',
+    'pinLocationConfidenceLabel',
+    'buildMapPinData'
+  ]
+    .map(fnName => extractFn(appSource, fnName))
+    .join('\n\n');
+  vm.runInContext(extractedFns, pinCtx);
+
+  // Business name is always primary, never replaced by HOURS/CHECK
+  const fixedUnconfirmed = {
+    id: 'mitote',
+    name: 'Mitote Food Park',
+    canonical_name: 'Mitote Food Park',
+    emoji: '🎉',
+    color: '#f6bd4b',
+    listing_type: 'Fixed truck / venue',
+    open: null,
+    verified: false,
+    is_confirmed_service: false,
+    location_accuracy: 'venue_address'
+  };
+  const fixedPin = pinCtx.buildMapPinData(fixedUnconfirmed, false);
+  assert.equal(fixedPin.name, 'Mitote Food Park');
+  assert.equal(fixedPin.status.badge, 'HOURS');
+  assert(fixedPin.html.includes('<strong class="truck-pin-name">Mitote Food Park</strong>'));
+  assert(fixedPin.ariaLabel.includes('Mitote Food Park'));
+  assert(fixedPin.ariaLabel.includes('Hours unconfirmed'));
+  assert(fixedPin.ariaLabel.includes('Published venue address'));
+
+  // Missing name falls back to canonical_name, then 'Local spot' (never hours/status)
+  assert.equal(
+    pinCtx.resolveMapPinLabel({ name: '   ', canonical_name: 'Tacos Iñiguez', hours: '11 AM - 8 PM' }),
+    'Tacos Iñiguez'
+  );
+  assert.equal(
+    pinCtx.resolveMapPinLabel({ name: 'undefined', canonical_name: '', hours: '11 AM - 8 PM', listing_type: 'Fixed truck / venue' }),
+    'Local spot'
+  );
+
+  // Truthful availability distinctions preserved
+  assert.equal(pinCtx.pinStatusMeta({ schedule_status: 'sold_out_today' }).shortLabel, 'Sold out');
+  assert.equal(pinCtx.pinStatusMeta({ schedule_status: 'ended_today' }).shortLabel, 'Ended');
+  assert.equal(pinCtx.pinStatusMeta({ schedule_status: 'opening_soon' }).shortLabel, 'Soon');
+  assert.equal(pinCtx.pinStatusMeta({ verified: true, open: true }).shortLabel, 'Open');
+  assert.equal(pinCtx.pinStatusMeta({ is_confirmed_service: true, open: true, schedule_source: 'owner_schedule' }).shortLabel, 'Scheduled');
+  assert.equal(pinCtx.pinStatusMeta({ is_confirmed_service: true, open: true, schedule_source: 'owner_live' }).shortLabel, 'Live');
+  assert.equal(pinCtx.pinStatusMeta({ schedule_status: 'owner_paused_today' }).shortLabel, 'Closed');
+  assert.equal(pinCtx.pinStatusMeta({ schedule_source: 'vendor_weekly_hours', open: true }).shortLabel, 'Reg. hrs');
+  assert.equal(pinCtx.pinStatusMeta({ schedule_source: 'vendor_weekly_hours', open: false }).shortLabel, 'Closed');
+  assert.equal(pinCtx.pinStatusMeta({ open: true, verified: false, is_confirmed_service: false }).shortLabel, 'Est. open');
+  assert.equal(pinCtx.pinStatusMeta({ open: null, listing_type: 'Mobile / catering' }).shortLabel, 'Check');
+
+  // Location confidence cues preserved truthfully
+  assert.equal(pinCtx.pinLocationConfidenceLabel({ location_accuracy: 'verified_coordinate' }), 'Verified location pin');
+  assert.equal(pinCtx.pinLocationConfidenceLabel({ location_accuracy: 'owner_reported_coords' }), 'Vendor-reported live pin');
+  assert.equal(pinCtx.pinLocationConfidenceLabel({ location_accuracy: 'illustrative_pin' }), 'Approximate area pin');
+  assert.equal(pinCtx.pinLocationConfidenceLabel({ location_expired: true, location_accuracy: 'owner_reported_coords' }), 'Earlier live pin expired');
+
+  // Special characters & XSS payloads safely escaped
+  const xssVendor = {
+    id: 'xss',
+    name: `El Roy's <img src=x onerror="alert(1)"> & Jalapeño`,
+    emoji: '🌮',
+    color: 'javascript:alert(1)',
+    open: true,
+    verified: true
+  };
+  const xssPin = pinCtx.buildMapPinData(xssVendor, true);
+  assert(!xssPin.html.includes('<img'), 'HTML tags in vendor name must be escaped');
+  assert(xssPin.html.includes('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;'));
+  assert(xssPin.html.includes('El Roy&#39;s'));
+  assert(xssPin.html.includes('Jalapeño'));
+  assert(xssPin.html.includes('--pin:#D8E3D5'), 'Invalid color must fall back to safe hex tint');
+  assert(xssPin.html.includes('truck-pin selected'));
+  assert(xssPin.ariaLabel.includes('Selected.'));
+
   console.log(
-    'PASS: map provider allowlist, HTTPS & zoom bounds, secret-key rejection, fail-safe config, feature-control integration, and service-worker cache hygiene'
+    'PASS: map provider allowlist, HTTPS & zoom bounds, secret-key rejection, fail-safe config, feature-control integration, service-worker cache hygiene, and map marker identification/XSS safety'
   );
 })().catch(err => {
   console.error(err);
